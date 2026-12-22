@@ -16,7 +16,6 @@ fn every_public_function_has_export_javascript_and_type() {
     for source in sources {
         for declaration in source.split("\npub fn ").skip(1) {
             let name = declaration.split(['<', '(']).next().unwrap_or("");
-            let short = name.strip_prefix("write_").unwrap_or(name);
             let camel: String = name
                 .split('_')
                 .enumerate()
@@ -28,13 +27,18 @@ fn every_public_function_has_export_javascript_and_type() {
                     }
                 })
                 .collect();
-            let _ = short;
             assert!(exports.contains(&format!("fn rm_{name}(")), "export {name}");
             assert!(exports.contains(&format!("fn rm_{name}_f32(")) || name == "divide_rounded");
-            assert!(javascript.contains(&format!("export function {camel}("))
-                || javascript.contains(&format!("export const {camel} =")), "js {camel}");
-            assert!(types.contains(&format!("function {camel}("))
-                || types.contains(&format!("const {camel}:")), "type {camel}");
+            assert!(
+                javascript.contains(&format!("export function {camel}("))
+                    || javascript.contains(&format!("export const {camel} =")),
+                "js {camel}"
+            );
+            assert!(
+                types.contains(&format!("function {camel}("))
+                    || types.contains(&format!("const {camel}:")),
+                "type {camel}"
+            );
             count += 1;
         }
     }

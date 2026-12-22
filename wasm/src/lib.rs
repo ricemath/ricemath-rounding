@@ -3,8 +3,8 @@
 //! Numbers cross the boundary as wasm values. An error or a text result stays in a
 //! per-thread slot. The caller reads it with the getter exports, then calls `rm_release`.
 
+use core::cell::RefCell;
 use ricemath_rounding::{Error, Mode, Reading};
-use std::cell::RefCell;
 
 #[derive(Default)]
 struct Slot {
@@ -110,37 +110,49 @@ fn run_text(
 /// Round to decimal places (f64).
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_round_decimals(x: f64, decimals: i32, m: i32, r: i32) -> f64 {
-    run(m, r, |m, r| ricemath_rounding::round_decimals(x, decimals, m, r))
+    run(m, r, |m, r| {
+        ricemath_rounding::round_decimals(x, decimals, m, r)
+    })
 }
 
 /// Round to decimal places (f32).
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_round_decimals_f32(x: f32, decimals: i32, m: i32, r: i32) -> f32 {
-    run(m, r, |m, r| ricemath_rounding::round_decimals(x, decimals, m, r))
+    run(m, r, |m, r| {
+        ricemath_rounding::round_decimals(x, decimals, m, r)
+    })
 }
 
 /// Round to significant figures (f64).
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_round_significant(x: f64, figures: u32, m: i32, r: i32) -> f64 {
-    run(m, r, |m, r| ricemath_rounding::round_significant(x, figures, m, r))
+    run(m, r, |m, r| {
+        ricemath_rounding::round_significant(x, figures, m, r)
+    })
 }
 
 /// Round to significant figures (f32).
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_round_significant_f32(x: f32, figures: u32, m: i32, r: i32) -> f32 {
-    run(m, r, |m, r| ricemath_rounding::round_significant(x, figures, m, r))
+    run(m, r, |m, r| {
+        ricemath_rounding::round_significant(x, figures, m, r)
+    })
 }
 
 /// Round to a multiple of a step (f64).
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_round_to_multiple(x: f64, step: f64, m: i32, r: i32) -> f64 {
-    run(m, r, |m, r| ricemath_rounding::round_to_multiple(x, step, m, r))
+    run(m, r, |m, r| {
+        ricemath_rounding::round_to_multiple(x, step, m, r)
+    })
 }
 
 /// Round to a multiple of a step (f32).
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_round_to_multiple_f32(x: f32, step: f32, m: i32, r: i32) -> f32 {
-    run(m, r, |m, r| ricemath_rounding::round_to_multiple(x, step, m, r))
+    run(m, r, |m, r| {
+        ricemath_rounding::round_to_multiple(x, step, m, r)
+    })
 }
 
 /// Integer division with a rounding mode.
@@ -152,25 +164,33 @@ pub extern "C" fn rm_divide_rounded(a: i64, b: i64, m: i32) -> i64 {
 /// Write fixed text (f64). Returns the status; the text is read with `rm_text_ptr`.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_write_fixed(x: f64, decimals: u32, m: i32, r: i32) -> i32 {
-    run_text(m, r, |m, r, out| ricemath_rounding::write_fixed(x, decimals, m, r, out))
+    run_text(m, r, |m, r, out| {
+        ricemath_rounding::write_fixed(x, decimals, m, r, out)
+    })
 }
 
 /// Write fixed text (f32).
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_write_fixed_f32(x: f32, decimals: u32, m: i32, r: i32) -> i32 {
-    run_text(m, r, |m, r, out| ricemath_rounding::write_fixed(x, decimals, m, r, out))
+    run_text(m, r, |m, r, out| {
+        ricemath_rounding::write_fixed(x, decimals, m, r, out)
+    })
 }
 
 /// Write scientific text (f64).
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_write_scientific(x: f64, decimals: u32, m: i32, r: i32) -> i32 {
-    run_text(m, r, |m, r, out| ricemath_rounding::write_scientific(x, decimals, m, r, out))
+    run_text(m, r, |m, r, out| {
+        ricemath_rounding::write_scientific(x, decimals, m, r, out)
+    })
 }
 
 /// Write scientific text (f32).
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_write_scientific_f32(x: f32, decimals: u32, m: i32, r: i32) -> i32 {
-    run_text(m, r, |m, r, out| ricemath_rounding::write_scientific(x, decimals, m, r, out))
+    run_text(m, r, |m, r, out| {
+        ricemath_rounding::write_scientific(x, decimals, m, r, out)
+    })
 }
 
 /// The status of the last call: 0 success, 1 input, 2 length, 3 overflow, 5 internal.
