@@ -21,6 +21,9 @@ pub trait Float: Copy + Debug + Display + PartialOrd + private::Sealed {
     /// True when the sign bit is set.
     #[must_use]
     fn is_negative(self) -> bool;
+    /// The same value as an `f64`. The conversion is exact for both float sizes.
+    #[must_use]
+    fn to_f64(self) -> f64;
     /// The absolute value.
     #[must_use]
     fn abs(self) -> Self;
@@ -29,8 +32,16 @@ pub trait Float: Copy + Debug + Display + PartialOrd + private::Sealed {
     fn negate(self) -> Self;
 }
 
+fn widen(value: f32) -> f64 {
+    f64::from(value)
+}
+
+fn same(value: f64) -> f64 {
+    value
+}
+
 macro_rules! impl_float {
-    ($t:ty, $bits:ty) => {
+    ($t:ty, $bits:ty, $wide:path) => {
         impl Float for $t {
             #[inline]
             fn parse(text: &str) -> Option<Self> {
@@ -45,6 +56,10 @@ macro_rules! impl_float {
                 <$t>::is_sign_negative(self)
             }
             #[inline]
+            fn to_f64(self) -> f64 {
+                $wide(self)
+            }
+            #[inline]
             fn abs(self) -> Self {
                 <$t>::from_bits(self.to_bits() & !(1 << (<$bits>::BITS - 1)))
             }
@@ -56,5 +71,5 @@ macro_rules! impl_float {
     };
 }
 
-impl_float!(f32, u32);
-impl_float!(f64, u64);
+impl_float!(f32, u32, widen);
+impl_float!(f64, u64, same);
