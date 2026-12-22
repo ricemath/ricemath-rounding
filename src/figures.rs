@@ -7,6 +7,8 @@ use crate::{Error, Float, Mode, Reading};
 /// Leading zeros do not count. The result is the float nearest to the decimal
 /// result. Zero keeps its sign. A carry can add an integer digit.
 /// Every positive `figures` is valid; excess precision leaves `x` unchanged.
+/// With [`Reading::Exact`], a decimal result can become a nearby binary value.
+/// Directed rounding of that value a second time can change the result again.
 ///
 /// # Errors
 /// Returns [`Error::InvalidInput`] with the argument name when `x` is not finite

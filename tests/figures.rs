@@ -180,3 +180,39 @@ fn finite_bit_patterns_and_extreme_precisions_do_not_panic() {
         }
     }
 }
+
+#[test]
+fn shortest_nearest_rounding_is_idempotent_across_bit_patterns() {
+    let mut bits = 0xfedc_ba98_7654_3210_u64;
+    for _ in 0..512 {
+        bits = bits.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1);
+        let x = f64::from_bits(bits);
+        let single = f32::from_bits(u32::try_from(bits >> 32).unwrap());
+        for figures in [1, 2, 4, 5, 7, 8, 16, 17, 100, u32::MAX] {
+            if let Ok(first) = round_significant(x, figures, Mode::HalfEven, Reading::Shortest) {
+                assert_eq!(
+                    round_significant(first, figures, Mode::HalfEven, Reading::Shortest),
+                    Ok(first)
+                );
+            }
+            if let Ok(first) = round_significant(single, figures, Mode::HalfEven, Reading::Shortest)
+            {
+                assert_eq!(
+                    round_significant(first, figures, Mode::HalfEven, Reading::Shortest),
+                    Ok(first)
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn exact_directed_rounding_reads_the_binary_result_again() {
+    // 1.2 is stored below the exact decimal, so a second downward rounding changes it.
+    let first = round_significant(1.25_f64, 2, Mode::Down, Reading::Exact).unwrap();
+    assert_eq!(first, 1.2);
+    assert_eq!(
+        round_significant(first, 2, Mode::Down, Reading::Exact),
+        Ok(1.1)
+    );
+}
