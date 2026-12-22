@@ -13,9 +13,9 @@ const SIZE: usize = 1400;
 
 /// Decimal digits of a value (ASCII), with the place of the decimal point.
 pub(crate) struct Digits {
-    text: [u8; SIZE],
-    len: usize,
-    point: Option<usize>,
+    pub(crate) text: [u8; SIZE],
+    pub(crate) len: usize,
+    pub(crate) point: Option<usize>,
 }
 
 impl Write for Digits {
@@ -69,6 +69,22 @@ impl Digits {
                 *digit += 1;
                 return;
             }
+        }
+    }
+
+    /// Rounds the digits at `cut` (at least 1) in place. The digits from `cut` on are then
+    /// not meaningful. Does nothing when `cut` is not less than the length.
+    pub(crate) fn round_at(&mut self, negative: bool, cut: usize, mode: Mode) {
+        if cut >= self.len {
+            return;
+        }
+        let (half, zero) = self.dropped(cut);
+        let odd = cut
+            .checked_sub(1)
+            .and_then(|i| self.text.get(i))
+            .is_some_and(|d| d % 2 == 1);
+        if mode.increments(negative, odd, half, zero) {
+            self.increment(cut);
         }
     }
 
