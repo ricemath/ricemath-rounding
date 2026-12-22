@@ -210,7 +210,11 @@ struct Parts {
 fn split<T: Float>(x: T, reading: Reading) -> Option<Parts> {
     match reading {
         Reading::Exact => {
-            let bits = x.to_f64().to_bits();
+            // 1074 fraction places hold every bit of either supported float size.
+            // Parse the exact text as f64 so an f32 widens without a decimal rounding.
+            let mut text = Text::new();
+            write!(text, "{x:.1074}").ok()?;
+            let bits = text.text()?.parse::<f64>().ok()?.to_bits();
             let field = i32::try_from((bits >> 52) & 0x7ff).ok()?;
             let fraction = bits & ((1 << 52) - 1);
             Some(if field == 0 {
@@ -341,18 +345,20 @@ pub fn round_to_multiple<T: Float>(
             reason: "must be finite",
         });
     }
-    if !step.is_finite() || step.to_f64() <= 0.0 {
+    let overflow = Error::Overflow {
+        function: "round_to_multiple",
+    };
+    let zero = T::parse("0").ok_or(overflow)?;
+    if !step.is_finite() || step <= zero {
         return Err(Error::InvalidInput {
             name: "step",
             reason: "must be finite and greater than zero",
         });
     }
-    if x.abs().to_f64() <= 0.0 {
+    if x.abs() <= zero {
         return Ok(x);
     }
-    let size = multiple_of(x, step, mode, reading).ok_or(Error::Overflow {
-        function: "round_to_multiple",
-    })?;
+    let size = multiple_of(x, step, mode, reading).ok_or(overflow)?;
     Ok(if x.is_negative() { size.negate() } else { size })
 }
 

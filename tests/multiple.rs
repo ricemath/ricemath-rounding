@@ -145,6 +145,15 @@ fn exact_and_shortest_readings_differ_where_they_should() {
         round_to_multiple(0.3_f64, 0.1, Mode::Down, Reading::Shortest),
         Ok(0.3)
     );
+    // The f32 value of 0.7 is below seven times the f32 value of 0.1.
+    assert_eq!(
+        round_to_multiple(0.7_f32, 0.1, Mode::Down, Reading::Exact),
+        Ok(0.6)
+    );
+    assert_eq!(
+        round_to_multiple(0.7_f32, 0.1, Mode::Down, Reading::Shortest),
+        Ok(0.7)
+    );
 }
 
 #[test]
