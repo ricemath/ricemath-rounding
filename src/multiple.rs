@@ -235,7 +235,8 @@ fn split<T: Float>(x: T, reading: Reading) -> Option<Parts> {
                 .position(|&b| b == b'.')
                 .unwrap_or(bytes.len());
             let first = digits().position(|&b| b != b'0')?;
-            let last = digits().rposition(|&b| b != b'0')?;
+            let from_end = digits().rev().position(|&b| b != b'0')?;
+            let last = digits().count().checked_sub(from_end + 1)?;
             let mut mantissa: u64 = 0;
             for &b in digits().skip(first).take(last + 1 - first) {
                 mantissa = mantissa
