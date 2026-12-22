@@ -8,7 +8,13 @@ use crate::{Error, Float, Mode, Reading};
 /// result. Zero keeps its sign. A carry can add an integer digit.
 /// Every positive `figures` is valid; excess precision leaves `x` unchanged.
 /// With [`Reading::Exact`], a decimal result can become a nearby binary value.
-/// Directed rounding of that value a second time can change the result again.
+/// A second rounding with the same arguments changes nothing with
+/// [`Reading::Shortest`], with HalfEven, HalfUp or HalfDown, and when the result
+/// is an exact decimal number. With [`Reading::Exact`] and a directed mode
+/// (Up, Down, Ceiling, Floor) it can change the result, because the float nearest
+/// to a decimal can be a little above or below it. Example: 1.25 to two figures
+/// with Down gives 1.2. The float 1.2 is 1.1999999999999999556 in binary, so the
+/// same call on it gives 1.1.
 ///
 /// # Errors
 /// Returns [`Error::InvalidInput`] with the argument name when `x` is not finite
@@ -20,6 +26,8 @@ use crate::{Error, Float, Mode, Reading};
 /// use ricemath_rounding::{Mode, Reading, round_significant};
 /// assert_eq!(round_significant(9.99, 2, Mode::HalfEven, Reading::Shortest), Ok(10.0));
 /// assert_eq!(round_significant(0.0125, 2, Mode::HalfEven, Reading::Shortest), Ok(0.012));
+/// assert_eq!(round_significant(1.25_f64, 2, Mode::Down, Reading::Exact), Ok(1.2));
+/// assert_eq!(round_significant(1.2_f64, 2, Mode::Down, Reading::Exact), Ok(1.1));
 /// assert_eq!(round_significant(1250.0_f32, 2, Mode::HalfUp, Reading::Exact), Ok(1300.0));
 /// ```
 pub fn round_significant<T: Float>(
