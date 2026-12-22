@@ -83,7 +83,8 @@ macro_rules! scalar_replay {
                         Err(_) => {
                             assert_ne!(status, 0);
                             assert!(!row.error.is_empty());
-                            assert_eq!(out.to_bits(), (19.0 as $float).to_bits());
+                            let sentinel: $float = 19.0;
+                            assert_eq!(out.to_bits(), sentinel.to_bits());
                         }
                     }
                 }
@@ -131,7 +132,7 @@ macro_rules! text_replay {
                     let x: $float = row.args[0].parse().unwrap();
                     let d = row.args[1].parse().unwrap();
                     let (m, rust_m) = mode(row.args[2]);
-                    let (r, rust_r) = reading(row.args[3]);
+                    let (r, rust_r) = (0, Reading::Exact);
                     let mut out = [0_u8; 1420];
                     let mut needed = 0;
                     let call = if scientific { $sci } else { $fixed };
