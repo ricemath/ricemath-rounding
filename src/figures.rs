@@ -9,11 +9,11 @@ use crate::{Error, Float, Mode, Reading};
 /// Every positive `figures` is valid; excess precision leaves `x` unchanged.
 /// With [`Reading::Exact`], a decimal result can become a nearby binary value.
 /// A second rounding with the same arguments changes nothing with
-/// [`Reading::Shortest`], with HalfEven, HalfUp or HalfDown, and when the result
+/// [`Reading::Shortest`], with `HalfEven`, `HalfUp` or `HalfDown`, and when the result
 /// is an exact decimal number. With [`Reading::Exact`] and a directed mode
-/// (Up, Down, Ceiling, Floor) it can change the result, because the float nearest
+/// (`Up`, `Down`, `Ceiling`, `Floor`) it can change the result, because the float nearest
 /// to a decimal can be a little above or below it. Example: 1.25 to two figures
-/// with Down gives 1.2. The float 1.2 is 1.1999999999999999556 in binary, so the
+/// with `Down` gives 1.2. The float 1.2 is 1.1999999999999999556 in binary, so the
 /// same call on it gives 1.1.
 ///
 /// # Errors
