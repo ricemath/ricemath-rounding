@@ -10,7 +10,7 @@ extern "C" {
 typedef struct rm_rounding_detail {
     int32_t kind;
     uint8_t argument[32];
-    uint8_t reason[128];
+    uint8_t reason[80];
 } rm_rounding_detail;
 
 int32_t rm_rounding_round_decimals(double x, int32_t decimals, int32_t mode, int32_t reading, double * out, rm_rounding_detail * info);

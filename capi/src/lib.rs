@@ -12,7 +12,7 @@ pub struct Detail {
     /// Argument name, or the function name for overflow.
     pub argument: [u8; 32],
     /// The rule that failed.
-    pub reason: [u8; 128],
+    pub reason: [u8; 80],
 }
 
 impl Default for Detail {
@@ -20,7 +20,7 @@ impl Default for Detail {
         Self {
             kind: 0,
             argument: [0; 32],
-            reason: [0; 128],
+            reason: [0; 80],
         }
     }
 }
