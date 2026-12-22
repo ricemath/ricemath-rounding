@@ -6,10 +6,12 @@
 
 mod decimals;
 mod error;
+mod figures;
 mod float;
 mod mode;
 
 pub use decimals::{MAX_DECIMALS, round_decimals};
 pub use error::Error;
+pub use figures::round_significant;
 pub use float::Float;
 pub use mode::{Mode, Reading};

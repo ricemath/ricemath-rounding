@@ -12,7 +12,7 @@ pub const MAX_DECIMALS: i32 = 1100;
 const SIZE: usize = 1400;
 
 /// Decimal digits of a value (ASCII), with the place of the decimal point.
-struct Digits {
+pub(crate) struct Digits {
     text: [u8; SIZE],
     len: usize,
     point: Option<usize>,
@@ -34,7 +34,7 @@ impl Write for Digits {
 
 impl Digits {
     /// The digits of `size` (not negative) with one 0 in front, for a carry.
-    fn of<T: Float>(size: T, reading: Reading) -> Result<Self, fmt::Error> {
+    pub(crate) fn of<T: Float>(size: T, reading: Reading) -> Result<Self, fmt::Error> {
         let mut digits = Self {
             text: [0; SIZE],
             len: 0,
@@ -70,6 +70,49 @@ impl Digits {
                 return;
             }
         }
+    }
+
+    /// The first nonzero digit and the place of the decimal point.
+    pub(crate) fn significant_start(&self) -> Option<(usize, usize)> {
+        self.text
+            .iter()
+            .take(self.len)
+            .position(|&digit| digit != b'0')
+            .map(|first| (first, self.point.unwrap_or(self.len)))
+    }
+
+    /// Rounds the kept prefix and converts it to a float with the given exponent.
+    pub(crate) fn round<T: Float>(
+        mut self,
+        x: T,
+        cut: Option<usize>,
+        exponent: i32,
+        mode: Mode,
+        function: &'static str,
+    ) -> Result<T, Error> {
+        let overflow = Error::Overflow { function };
+        if cut.is_some_and(|c| c >= self.len) {
+            return Ok(x);
+        }
+        // With no digit kept, the dropped part starts with a 0: it is less than one half.
+        let (half, zero) =
+            cut.map_or_else(|| (Ordering::Less, self.dropped(0).1), |c| self.dropped(c));
+        let kept = cut.unwrap_or(0);
+        let last = kept.checked_sub(1).and_then(|i| self.text.get(i));
+        let odd = last.is_some_and(|d| d % 2 == 1);
+        if kept == 0 {
+            self.text = [b'0'; SIZE];
+        }
+        let kept = kept.max(1);
+        if mode.increments(x.is_negative(), odd, half, zero) {
+            self.increment(kept);
+        }
+        self.len = kept;
+        write!(self, "e{exponent}").map_err(|_| overflow)?;
+        let text = self.text.get(..self.len).ok_or(overflow)?;
+        let text = core::str::from_utf8(text).map_err(|_| overflow)?;
+        let size = T::parse(text).filter(|v| v.is_finite()).ok_or(overflow)?;
+        Ok(if x.is_negative() { size.negate() } else { size })
     }
 }
 
@@ -111,7 +154,7 @@ pub fn round_decimals<T: Float>(
     let overflow = Error::Overflow {
         function: "round_decimals",
     };
-    let mut digits = Digits::of(x.abs(), reading).map_err(|_| overflow)?;
+    let digits = Digits::of(x.abs(), reading).map_err(|_| overflow)?;
     let point = digits.point.unwrap_or(digits.len);
     let places = usize::try_from(decimals.unsigned_abs()).map_err(|_| overflow)?;
     let cut = if decimals >= 0 {
@@ -119,28 +162,5 @@ pub fn round_decimals<T: Float>(
     } else {
         point.checked_sub(places)
     };
-    if cut.is_some_and(|c| c >= digits.len) {
-        return Ok(x);
-    }
-    // With no digit kept, the dropped part starts with a 0: it is less than one half.
-    let (half, zero) = cut.map_or_else(
-        || (Ordering::Less, digits.dropped(0).1),
-        |c| digits.dropped(c),
-    );
-    let kept = cut.unwrap_or(0);
-    let last = kept.checked_sub(1).and_then(|i| digits.text.get(i));
-    let odd = last.is_some_and(|d| d % 2 == 1);
-    if kept == 0 {
-        digits.text = [b'0'; SIZE];
-    }
-    let kept = kept.max(1);
-    if mode.increments(x.is_negative(), odd, half, zero) {
-        digits.increment(kept);
-    }
-    digits.len = kept;
-    write!(digits, "e{}", -decimals).map_err(|_| overflow)?;
-    let text = digits.text.get(..digits.len).ok_or(overflow)?;
-    let text = core::str::from_utf8(text).map_err(|_| overflow)?;
-    let size = T::parse(text).filter(|v| v.is_finite()).ok_or(overflow)?;
-    Ok(if x.is_negative() { size.negate() } else { size })
+    digits.round(x, cut, -decimals, mode, "round_decimals")
 }
