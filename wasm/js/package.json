@@ -1,0 +1,13 @@
+{
+  "name": "@ricemath/rounding",
+  "version": "0.0.0",
+  "description": "Decimal rounding of f32 and f64 with a stated rule, for JavaScript and TypeScript.",
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "exports": { ".": { "types": "./index.d.ts", "default": "./index.js" }, "./ricemath_rounding.wasm": "./ricemath_rounding.wasm" },
+  "files": ["index.js", "index.d.ts", "ricemath_rounding.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE"],
+  "repository": "https://github.com/ricemath/ricemath-rounding",
+  "private": true
+}

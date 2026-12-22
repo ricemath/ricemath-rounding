@@ -1,0 +1,75 @@
+# @ricemath/rounding
+
+Decimal rounding of numbers with a stated rule. It runs in Node and in web pages through WebAssembly.
+It has seven modes, including banker's rounding. It reads the exact binary value of a number, or its shortest decimal text.
+
+## Install
+
+The package is not published yet. Build it from the repository:
+
+```text
+cargo build --release --target wasm32-unknown-unknown -p ricemath-rounding-wasm
+cp target/wasm32-unknown-unknown/release/ricemath_rounding_wasm.wasm wasm/js/ricemath_rounding.wasm
+```
+
+When it is published, use `npm install @ricemath/rounding`.
+
+## Example
+
+```js
+import { readFile } from "node:fs/promises";
+import { init, roundDecimals, divideRounded, writeFixed, RoundingError } from "./index.js";
+
+await init(await readFile(new URL("./ricemath_rounding.wasm", import.meta.url)));
+console.log(roundDecimals(2.675, 2, "halfUp", "exact"));
+console.log(roundDecimals(2.675, 2, "halfUp", "shortest"));
+console.log(divideRounded(7n, 2n, "halfEven"));
+console.log(writeFixed(0.125, 2, "halfEven", "exact"));
+try {
+  roundDecimals(Number.NaN, 2, "halfUp", "exact");
+} catch (e) {
+  if (e instanceof RoundingError) console.log(e.kind, e.argument, e.reason);
+}
+```
+
+Output:
+
+```text
+2.67
+2.68
+4n
+0.12
+input x must be finite
+```
+
+## Errors
+
+A bad input throws `RoundingError`. It has three fields:
+
+- `kind`: `"input"`, `"length"`, `"overflow"` or `"internal"`.
+- `argument`: the name of the argument. For an overflow, the name of the function.
+- `reason`: the rule that failed.
+
+The memory of a call is given back after the call, also after an error.
+
+## Values
+
+- Modes: `"halfEven"`, `"halfUp"`, `"halfDown"`, `"up"`, `"down"`, `"ceiling"`, `"floor"`.
+- Readings: `"exact"`, `"shortest"`.
+- A float is a `number`. The `F32` functions round as 32-bit floats.
+- An integer that can be above 2^53 is a `bigint`.
+- A rounding function takes a `number`, a `number[]`, a `Float64Array` or a `Float32Array` as `x`. The result has the same shape.
+
+## Functions
+
+- `init(source?)`: load the wasm file. Call it once first.
+- `roundDecimals(x, decimals, mode, reading)`, `roundDecimalsF32`: round to decimal places. A negative count rounds left of the point.
+- `roundSignificant(x, figures, mode, reading)`, `roundSignificantF32`: round to significant figures.
+- `roundToMultiple(x, step, mode, reading)`, `roundToMultipleF32`: round to a multiple of a step.
+- `divideRounded(a, b, mode)`: integer division with a mode. It returns a `bigint`.
+- `writeFixed(x, decimals, mode, reading)`, `writeFixedF32`: exact fixed decimal text.
+- `writeScientific(x, decimals, mode, reading)`, `writeScientificF32`: exact scientific decimal text.
+
+## Licence
+
+MIT OR Apache-2.0.

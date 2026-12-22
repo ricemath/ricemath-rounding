@@ -26,6 +26,10 @@ assert_eq!(round_decimals(2.675, 2, Mode::HalfUp, Reading::Shortest), Ok(2.68));
 All six functions have C exports. Float functions support `double` and `float`.
 See [the C API guide](docs/c-api.md) for build steps and errors.
 
+## WebAssembly package
+
+`wasm/` builds `@ricemath/rounding` for Node and web pages. See `wasm/js/README.md`.
+
 ## Limits
 
 No decimal number type, no money type, no locale text and no random rounding.
