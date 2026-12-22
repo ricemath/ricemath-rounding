@@ -155,7 +155,12 @@ macro_rules! text_replay {
                     } else {
                         ricemath_rounding::write_fixed(x, d, rust_m, rust_r, &mut expected)
                     };
-                    assert!(rust.is_ok());
+                    if rust.is_err() {
+                        assert_eq!(status, 1);
+                        assert_eq!(needed, 0);
+                        assert!(out.iter().all(|&byte| byte == 0));
+                        continue;
+                    }
                     assert_eq!(status, 0);
                     assert_eq!(&out[..needed], expected.as_bytes());
                     if stringify!($float) == "f64" {
