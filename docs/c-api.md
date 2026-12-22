@@ -1,0 +1,133 @@
+# C API
+
+The C library uses the same rounding rules as the Rust library.
+It does not allocate. It has no shared mutable state or thread-local state.
+Each thread supplies its own output regions.
+
+## Build and link
+
+Run from the repository root:
+
+```sh
+cargo build --offline --locked --release -p ricemath-rounding-capi
+cc -std=c99 -I capi/include example.c target/release/libricemath_rounding_capi.a -ldl -lpthread -lm -o example
+./example
+```
+
+These link flags apply to Linux. Other targets can need other system libraries.
+The build also makes a shared library and an rlib.
+For shared linking, use `-L target/release -lricemath_rounding_capi`.
+Set the platform loader path to the shared library directory.
+Use `capi/include/ricemath_rounding.h` for C99 or C++11.
+Run `python3 tools/gen_capi.py` after a change to the exports.
+The gate rejects a header that differs from the generator output.
+
+## Types and rules
+
+Each function returns `int32_t`. All float functions have two exports.
+The plain name uses `double` (Rust `f64`). The `_f32` name uses `float` (Rust `f32`).
+The sealed Rust `Float` parameter thus has both supported forms.
+The generic Rust writer uses a caller byte buffer in C.
+Integer division uses `int64_t` for both inputs and the result.
+No public Rust function has a 128-bit integer argument or result.
+No 128-bit C type is needed.
+
+`mode` and `reading` use `int32_t`. Other values cause an input error.
+
+| mode | Rule |
+|---|---|
+| 0 | Nearest; ties go to the even result. |
+| 1 | Nearest; ties go away from zero. |
+| 2 | Nearest; ties go toward zero. |
+| 3 | Away from zero. |
+| 4 | Toward zero. |
+| 5 | Toward positive infinity. |
+| 6 | Toward negative infinity. |
+
+`reading = 0` uses the exact binary value.
+`reading = 1` uses its shortest decimal text.
+For example, `2.675` with mode 1 and two places gives `2.67` with reading 0.
+It gives `2.68` with reading 1.
+All float inputs must be finite. A zero result keeps the input sign.
+
+## Functions
+
+Each name below has the prefix `rm_rounding_`.
+Each float row also lists its `float` export.
+The generated header gives each complete signature.
+
+| Exports | Inputs and units | Result |
+|---|---|---|
+| `round_decimals`, `round_decimals_f32` | `x`; `int32_t decimals` from -1100 to 1100; mode; reading | `x` rounded to decimal places. Negative places select tens, hundreds, and so on. `out` has the same units as `x`. |
+| `round_significant`, `round_significant_f32` | `x`; positive `uint32_t figures`; mode; reading | `x` rounded to this number of significant digits. `out` has the same units as `x`. |
+| `round_to_multiple`, `round_to_multiple_f32` | `x`; finite positive `step` in the same units; mode; reading | `x` rounded to a multiple of `step`, in the same units. |
+| `divide_rounded` | `int64_t a`; nonzero `int64_t b`; mode | The quotient rounded to an integer. The decision uses the exact remainder. |
+| `write_fixed`, `write_fixed_f32` | `x`; `uint32_t decimals` from 0 to 1100; mode; reading | Fixed ASCII text, with this many places after the point. Trailing zeros stay. |
+| `write_scientific`, `write_scientific_f32` | `x`; `uint32_t decimals` from 0 to 1100; mode; reading | Scientific ASCII text, with this many places after the point of the mantissa. The exponent follows `e`. |
+
+Scalar exports take a result pointer `out` after the inputs.
+Text exports take `uint8_t *out`, `size_t capacity`, and `size_t *needed`.
+Sizes count bytes. Text has no final zero byte.
+On success, `needed` gives the exact text size. Bytes after that size stay unchanged.
+For a size query, pass null `out` and zero `capacity`.
+A valid size query succeeds and sets `needed` without writing text.
+Then call again with a buffer at least that large.
+A nonnull buffer with zero capacity is a short buffer.
+
+The last argument is `rm_rounding_detail *info` in all functions.
+It can be null. Otherwise, it receives the status kind, argument name and reason.
+On success, all its fields are zero.
+Its text arrays contain UTF-8 with a final zero byte.
+For overflow, the argument field names the Rust function.
+
+## Errors and pointer contract
+
+| Status | Kind | Cause |
+|---|---|---|
+| 0 | Success | The output is ready, or the size query is complete. |
+| 1 | Invalid input | Invalid mode, reading, float, precision, step or divisor. |
+| 2 | Length | The caller text buffer is too short. Query the size first. |
+| 3 | Overflow | The rounded result does not fit. Integer division overflows for `INT64_MIN / -1`. |
+| 4 | Null pointer | A required pointer is null. |
+| 5 | Internal | A Rust writer error or an unknown Rust error kind. |
+
+On error, the result buffer, scalar result and `needed` stay unchanged.
+Only `info` changes. The function checks output null pointers before input errors.
+Mode and reading checks come before the Rust input checks.
+
+Every nonnull output pointer must be aligned and writable for its type and size.
+All output regions must be disjoint. They must stay live for the whole call.
+The caller must not access an output region from another thread during a call.
+A buffer's capacity must describe its actual writable size.
+The library detects null pointers. It cannot validate other pointer faults.
+The C boundary uses checked operations and fixed storage. It has no panic path.
+
+## Complete example
+
+Save this code as `example.c`. The gate builds this exact block and checks its output.
+
+```c
+#include "ricemath_rounding.h"
+#include <stdio.h>
+
+int main(void) {
+    uint8_t text[32] = {0};
+    size_t needed = 0;
+    rm_rounding_detail detail = {0};
+    int32_t status = rm_rounding_write_fixed(2.675, 2U, 1, 1,
+        text, sizeof text, &needed, &detail);
+    if (status != 0) {
+        return 1;
+    }
+    if (fwrite(text, 1U, needed, stdout) != needed) {
+        return 1;
+    }
+    return putchar('\n') == EOF ? 1 : 0;
+}
+```
+
+Expected output:
+
+```text
+2.68
+```

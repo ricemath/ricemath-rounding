@@ -21,6 +21,11 @@ assert_eq!(round_decimals(2.675, 2, Mode::HalfUp, Reading::Shortest), Ok(2.68));
 - `write_fixed`, `write_scientific`
 - `round_decimals`, types `Mode` and `Reading`
 
+## C library
+
+All six functions have C exports. Float functions support `double` and `float`.
+See [the C API guide](docs/c-api.md) for build steps and errors.
+
 ## Limits
 
 No decimal number type, no money type, no locale text and no random rounding.

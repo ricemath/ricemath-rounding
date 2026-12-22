@@ -79,9 +79,9 @@ scalar_errors!(
 );
 
 macro_rules! text_errors {
-    ($test:ident, $float:ty, $fixed:ident, $sci:ident) => {
+    ($pointers:ident, $inputs:ident, $sizes:ident, $float:ty, $fixed:ident, $sci:ident) => {
         #[test]
-        fn $test() {
+        fn $pointers() {
             use ricemath_rounding_capi::{$fixed, $sci};
             for call in [$fixed, $sci] {
                 let mut out = [b'!'; 32];
@@ -132,6 +132,17 @@ macro_rules! text_errors {
                     "out",
                     "buffer is too short; query the needed size",
                 );
+                assert_eq!(out, [b'!'; 32]);
+                assert_eq!(needed, 99);
+            }
+        }
+        #[test]
+        fn $inputs() {
+            use ricemath_rounding_capi::{$fixed, $sci};
+            for call in [$fixed, $sci] {
+                let mut out = [b'!'; 32];
+                let mut needed = 99;
+                let mut d = Detail::default();
                 let s = ffi!(call(
                     <$float>::NAN,
                     2,
@@ -178,6 +189,15 @@ macro_rules! text_errors {
                 check_detail(s, &d, 1, "reading", "must be 0 or 1");
                 assert_eq!(out, [b'!'; 32]);
                 assert_eq!(needed, 99);
+            }
+        }
+        #[test]
+        fn $sizes() {
+            use ricemath_rounding_capi::{$fixed, $sci};
+            for call in [$fixed, $sci] {
+                let mut out = [b'!'; 32];
+                let mut needed = 99;
+                let mut d = Detail::default();
                 let s = ffi!(call(
                     1.25,
                     2,
@@ -223,12 +243,17 @@ macro_rules! text_errors {
 }
 text_errors!(
     text_f64_errors,
+    text_f64_input_errors,
+    text_f64_sizes,
     f64,
     rm_rounding_write_fixed,
     rm_rounding_write_scientific
 );
+
 text_errors!(
     text_f32_errors,
+    text_f32_input_errors,
+    text_f32_sizes,
     f32,
     rm_rounding_write_fixed_f32,
     rm_rounding_write_scientific_f32
@@ -284,6 +309,8 @@ fn four_threads_have_separate_outputs_and_details() {
                     scalar_f32_errors();
                     text_f64_errors();
                     text_f32_errors();
+                    text_f64_sizes();
+                    text_f32_sizes();
                     integer_errors_and_overflow();
                     let mut out = 0.0;
                     let mut d = Detail::default();

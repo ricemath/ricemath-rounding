@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add the C library, generated header, fixture replay and C99 smoke test.
+
 - Add `write_fixed` and `write_scientific`.
 
 - Add `round_to_multiple` and `divide_rounded`.
