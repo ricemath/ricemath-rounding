@@ -1,0 +1,17 @@
+[package]
+name = "ricemath-rounding-capi"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[lib]
+name = "ricemath_rounding_capi"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[dependencies]
+ricemath-rounding = { path = ".." }
+
+[lints]
+workspace = true
