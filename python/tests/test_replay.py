@@ -7,12 +7,12 @@ import struct
 import sys
 import threading
 import unittest
+from functools import partial
 from pathlib import Path
-from typing import Callable
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "python"))
-import pyrmathrounding as r  # noqa: E402
+import pyrmathrounding as r
 
 ROWS = [
     line.split("\t")
@@ -29,16 +29,15 @@ def f32(v: float) -> float:
 def replay(row: list[str]) -> None:
     fn, arg_text, error, value = row[:4]
     a = arg_text.split(";")
-    call: Callable[[], object]
     if fn in ROUND:
         name = fn + ("_f32" if a[0] == "f32" else "")
         arg = float(a[2]) if fn == "round_to_multiple" else int(a[2])
-        call = lambda: getattr(r, name)(float(a[1]), arg, a[3], a[4])  # noqa: E731
+        call = partial(getattr(r, name), float(a[1]), arg, a[3], a[4])
     elif fn == "divide_rounded":
-        call = lambda: r.divide_rounded(int(a[0]), int(a[1]), a[2])  # noqa: E731
+        call = partial(r.divide_rounded, int(a[0]), int(a[1]), a[2])
     else:
         name = "write_fixed" if fn == "format_fixed" else "write_scientific"
-        call = lambda: getattr(r, name)(float(a[0]), int(a[1]), a[2], a[3])  # noqa: E731
+        call = partial(getattr(r, name), float(a[0]), int(a[1]), a[2], a[3])
     if error:
         try:
             call()
@@ -70,7 +69,7 @@ class Tests(unittest.TestCase):
             try:
                 for row in sample:
                     replay(row)
-            except BaseException as e:  # noqa: BLE001
+            except BaseException as e:
                 failures.append(e)
 
         threads = [threading.Thread(target=work) for _ in range(4)]
@@ -93,7 +92,7 @@ class Tests(unittest.TestCase):
     def test_coverage(self) -> None:
         names: list[str] = []
         for f in ("decimals", "figures", "multiple", "format"):
-            names += re.findall(r"^pub fn (\w+)", (ROOT / "src" / f"{f}.rs").read_text(), re.M)
+            names += re.findall(r"^pub fn (\w+)", (ROOT / "src" / f"{f}.rs").read_text(), re.MULTILINE)
         self.assertEqual(len(names), 6)
         for n in names:
             for variant in [n] if n == "divide_rounded" else [n, n + "_f32"]:

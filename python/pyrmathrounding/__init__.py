@@ -8,11 +8,13 @@ Each function has the name of the Rust function. A ``_f32`` form works on 32-bit
 from __future__ import annotations
 
 import ctypes
-from collections.abc import Callable
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from ._errors import KINDS, RoundingError, RoundingOverflowError, make_error
 from ._lib import LIB, Detail
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 __all__ = [
     "RoundingError",

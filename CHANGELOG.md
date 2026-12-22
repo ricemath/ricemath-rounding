@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add the Python package `pyrmathrounding` in `python/` over the C library.
+
 - Add the wasm package in `wasm/` for JavaScript and TypeScript.
 
 - Add the C library, generated header, fixture replay and C99 smoke test.

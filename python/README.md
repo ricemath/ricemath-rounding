@@ -13,6 +13,7 @@ from `python/` with the library file inside `pyrmathrounding/`. For a test run, 
 
 ```python
 from pyrmathrounding import round_decimals, write_fixed
+
 print(round_decimals(2.5, 0, "half_even", "exact"))
 print(write_fixed(2.675, 2, "half_up", "shortest"))
 ```
