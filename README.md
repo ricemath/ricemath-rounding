@@ -17,6 +17,7 @@ assert_eq!(round_decimals(2.675, 2, Mode::HalfUp, Reading::Shortest), Ok(2.68));
 ## Functions
 
 - `round_significant`
+- `round_to_multiple`, `divide_rounded`
 - `round_decimals`, types `Mode` and `Reading`
 
 ## Limits

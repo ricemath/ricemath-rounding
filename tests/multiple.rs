@@ -155,7 +155,7 @@ fn each_result_is_within_one_step_of_x() {
         bits >> 8
     };
     for _ in 0..400 {
-        // Sizes that the fixtures lack: many binary exponents, both signs, both float sizes.
+        // The result is a float, so the float difference can exceed the step by one ulp of x. Sizes that the fixtures lack: many binary exponents, both signs, both float sizes.
         let sign = (next() & 1) << 63;
         let x = f64::from_bits(sign | ((next() % 80 + 1000) << 52) | (next() & ((1 << 52) - 1)));
         let step = f64::from_bits(((next() % 80 + 1000) << 52) | (next() & ((1 << 52) - 1)));
@@ -164,10 +164,12 @@ fn each_result_is_within_one_step_of_x() {
         for reading in [Reading::Exact, Reading::Shortest] {
             for mode in MODES {
                 let got = round_to_multiple(x, step, mode, reading).unwrap();
-                assert!((got - x).abs() < step, "{x} {step} {mode:?}");
+                let slack = x.abs() * f64::EPSILON;
+                assert!((got - x).abs() <= step + slack, "{x} {step} {mode:?}");
                 let got = round_to_multiple(single, step32, mode, reading).unwrap();
                 let gap = (f64::from(got) - f64::from(single)).abs();
-                assert!(gap < f64::from(step32) * 1.000_001, "{single} {step32}");
+                let slack = f64::from(single.abs()) * f64::from(f32::EPSILON);
+                assert!(gap <= f64::from(step32) + slack, "{single} {step32}");
             }
             let near = round_to_multiple(x, step, Mode::HalfEven, reading).unwrap();
             let up = round_to_multiple(x, step, Mode::Up, reading).unwrap();
@@ -181,7 +183,9 @@ fn each_result_is_within_one_step_of_x() {
 fn integer_division_matches_the_exact_rule() {
     let mut state = 7_u64;
     let mut next = move || {
-        state = state.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1);
+        state = state
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1);
         i64::from_ne_bytes(state.to_ne_bytes()) >> (state % 60)
     };
     for _ in 0..2000 {

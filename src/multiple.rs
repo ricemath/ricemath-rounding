@@ -230,18 +230,13 @@ fn split<T: Float>(x: T, reading: Reading) -> Option<Parts> {
             write!(text, "{x}").ok()?;
             let bytes = text.bytes.get(..text.len)?;
             let digits = || bytes.iter().filter(|b| b.is_ascii_digit());
-            let point = bytes
-                .iter()
-                .position(|&b| b == b'.')
-                .unwrap_or(bytes.len());
+            let point = bytes.iter().position(|&b| b == b'.').unwrap_or(bytes.len());
             let first = digits().position(|&b| b != b'0')?;
             let from_end = digits().rev().position(|&b| b != b'0')?;
             let last = digits().count().checked_sub(from_end + 1)?;
             let mut mantissa: u64 = 0;
             for &b in digits().skip(first).take(last + 1 - first) {
-                mantissa = mantissa
-                    .checked_mul(10)?
-                    .checked_add(u64::from(b - b'0'))?;
+                mantissa = mantissa.checked_mul(10)?.checked_add(u64::from(b - b'0'))?;
             }
             Some(Parts {
                 mantissa,
@@ -251,9 +246,9 @@ fn split<T: Float>(x: T, reading: Reading) -> Option<Parts> {
     }
 }
 
-/// The nearest float to the rounded multiple of the sizes. `None` when a buffer is too small;
-/// `Some(None)` when the result is not finite.
-fn multiple_of<T: Float>(x: T, step: T, mode: Mode, reading: Reading) -> Option<Option<T>> {
+/// The nearest float to the rounded multiple of the sizes. `None` when a buffer is too small
+/// or when the result is not finite.
+fn multiple_of<T: Float>(x: T, step: T, mode: Mode, reading: Reading) -> Option<T> {
     let exact = reading == Reading::Exact;
     let a = split(x.abs(), reading)?;
     let s = split(step, reading)?;
@@ -307,7 +302,7 @@ fn multiple_of<T: Float>(x: T, step: T, mode: Mode, reading: Reading) -> Option<
     })
     .ok()?;
     write!(out, "e{shift}").ok()?;
-    Some(T::parse(out.text()?).filter(|v| v.is_finite()))
+    T::parse(out.text()?).filter(|v| v.is_finite())
 }
 
 /// Rounds `x` to a multiple of `step` with `mode` and `reading`.
@@ -355,11 +350,9 @@ pub fn round_to_multiple<T: Float>(
     if x.abs().to_f64() <= 0.0 {
         return Ok(x);
     }
-    let size = multiple_of(x, step, mode, reading)
-        .flatten()
-        .ok_or(Error::Overflow {
-            function: "round_to_multiple",
-        })?;
+    let size = multiple_of(x, step, mode, reading).ok_or(Error::Overflow {
+        function: "round_to_multiple",
+    })?;
     Ok(if x.is_negative() { size.negate() } else { size })
 }
 
