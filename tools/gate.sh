@@ -59,6 +59,12 @@ for f in $JS_FILES; do if have node; then node --check "$f"; fi; done
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null || true)" ] && have tsc; then tsc -p tools/lint/tsconfig.lint.json; fi
 step "Python lint v1"
 if have ruff; then ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort); fi
+step "python package: replay fixtures, 4 threads, ruff, mypy"
+cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
+python3 -I python/tests/test_replay.py
+if have ruff; then ruff check --config python/ruff.toml python; fi
+if have mypy; then mypy --strict python/pyrmathrounding python/tests; fi
+
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
