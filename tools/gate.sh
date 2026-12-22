@@ -62,6 +62,14 @@ if have ruff; then ruff check --config tools/lint/ruff-baseline.toml $(find tool
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
+step "wasm package: build, JavaScript types, fixture replay"
+if rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
+  cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-rounding-wasm
+  if have node; then node wasm/tests/replay.mjs target/wasm32-unknown-unknown/release/ricemath_rounding_wasm.wasm tests/fixtures/values.tsv; fi
+else
+  echo "SKIPPED: rust target wasm32-unknown-unknown is not installed on this host"
+fi
+
 step "cargo test"
 cargo test --offline --locked $J --workspace
 

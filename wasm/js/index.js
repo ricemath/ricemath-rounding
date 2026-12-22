@@ -101,26 +101,6 @@ function finish() {
   }
 }
 
-/**
- * @param {string} name the wasm export
- * @param {(x: number) => number} cast
- * @param {Array<[string, number, number]|[string, null]>} checks
- */
-function scalarFunction(name, cast, checks) {
-  /** @param {number} x @param {number} a @param {Mode} mode @param {Reading} reading */
-  return (x, a, mode, reading) => {
-    const w = api();
-    const args = [cast(float("x", x))];
-    const [label, lo, hi] = checks[0];
-    args.push(lo === null ? float(label, a) : integer(label, a, lo, /** @type {number} */ (hi)));
-    const value = w[name](...args, modeCode(mode), readingCode(reading));
-    finish();
-    return value;
-  };
-}
-
-const same = (/** @type {number} */ x) => x;
-const f32 = Math.fround;
 const I32 = [-2147483648, 2147483647];
 const U32 = [0, 4294967295];
 
@@ -138,9 +118,8 @@ function each(x, f) {
   return /** @type {any} */ (Array.from(/** @type {ArrayLike<number>} */ (x), f));
 }
 
-/** @param {string} name @param {number[]} range @param {string} label @param {boolean} single */
-function rounder(name, range, label, single) {
-  const cast = single ? f32 : same;
+/** @param {string} name @param {number[]} range @param {string} label */
+function rounder(name, range, label) {
   /** @param {any} x @param {number} a @param {Mode} mode @param {Reading} reading */
   return (x, a, mode, reading) => {
     const w = api();
@@ -148,7 +127,7 @@ function rounder(name, range, label, single) {
     const m = modeCode(mode);
     const r = readingCode(reading);
     return each(x, (v) => {
-      const value = w[name](cast(float("x", v)), single && !range.length ? f32(arg) : arg, m, r);
+      const value = w[name](float("x", v), arg, m, r);
       finish();
       return value;
     });
@@ -156,17 +135,17 @@ function rounder(name, range, label, single) {
 }
 
 /** Round to a number of decimal places. A negative count rounds left of the point. */
-export const roundDecimals = rounder("rm_round_decimals", I32, "decimals", false);
+export const roundDecimals = rounder("rm_round_decimals", I32, "decimals");
 /** The f32 form of `roundDecimals`. */
-export const roundDecimalsF32 = rounder("rm_round_decimals_f32", I32, "decimals", true);
+export const roundDecimalsF32 = rounder("rm_round_decimals_f32", I32, "decimals");
 /** Round to a number of significant figures. */
-export const roundSignificant = rounder("rm_round_significant", U32, "figures", false);
+export const roundSignificant = rounder("rm_round_significant", U32, "figures");
 /** The f32 form of `roundSignificant`. */
-export const roundSignificantF32 = rounder("rm_round_significant_f32", U32, "figures", true);
+export const roundSignificantF32 = rounder("rm_round_significant_f32", U32, "figures");
 /** Round to a multiple of a step. */
-export const roundToMultiple = rounder("rm_round_to_multiple", [], "step", false);
+export const roundToMultiple = rounder("rm_round_to_multiple", [], "step");
 /** The f32 form of `roundToMultiple`. */
-export const roundToMultipleF32 = rounder("rm_round_to_multiple_f32", [], "step", true);
+export const roundToMultipleF32 = rounder("rm_round_to_multiple_f32", [], "step");
 
 const I64_MIN = -(2n ** 63n);
 const I64_MAX = 2n ** 63n - 1n;
@@ -212,5 +191,9 @@ function writer(name) {
 
 /** Write a number as fixed decimal text. */
 export const writeFixed = writer("rm_write_fixed");
+/** The f32 form of `writeFixed`. */
+export const writeFixedF32 = writer("rm_write_fixed_f32");
+/** The f32 form of `writeScientific`. */
+export const writeScientificF32 = writer("rm_write_scientific_f32");
 /** Write a number as scientific decimal text. */
 export const writeScientific = writer("rm_write_scientific");
