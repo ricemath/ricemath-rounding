@@ -13,6 +13,9 @@ step() { printf '\n== %s\n' "$*"; }
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
+step "C header matches exports"
+python3 -I tools/gen_capi.py --check
+
 step "cargo fmt --check"
 cargo fmt --all --check
 
@@ -32,6 +35,20 @@ elif have gcc; then
   for f in $C_FILES; do gcc -std=c99 $W -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $C_INC -c "$f" -o /dev/null; done
   for h in $C_HEADERS; do echo "#include \"$h\"" | gcc -std=c11 $W -fsyntax-only -I . -x c -; echo "#include \"$h\"" | g++ -std=c++11 $W -fsyntax-only -I . -x c++ -; done
   if [ -f capi/tests/smoke.c ]; then gcc -std=c99 -g -fsanitize=address,undefined -fno-sanitize-recover=all $C_INC capi/tests/smoke.c target/release/lib*_capi.a -ldl -lpthread -lm -o target/release/lint-asan; target/release/lint-asan > /dev/null; fi
+  step "C99 smoke test and C documentation example"
+  gcc -std=c99 $W $C_INC capi/tests/smoke.c target/release/libricemath_rounding_capi.a -ldl -lpthread -lm -o target/release/capi-smoke
+  target/release/capi-smoke
+  python3 -I - <<'PYDOC'
+from pathlib import Path
+text = Path("docs/c-api.md").read_text(encoding="utf-8")
+source = text.split("```c\n", 1)[1].split("```", 1)[0]
+expected = text.split("```text\n", 1)[1].split("```", 1)[0]
+Path("target/release/capi-example.c").write_text(source, encoding="utf-8")
+Path("target/release/capi-example.expected").write_text(expected, encoding="utf-8")
+PYDOC
+  gcc -std=c99 $W $C_INC target/release/capi-example.c target/release/libricemath_rounding_capi.a -ldl -lpthread -lm -o target/release/capi-example
+  target/release/capi-example > target/release/capi-example.actual
+  cmp target/release/capi-example.expected target/release/capi-example.actual
   if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet $C_FILES -- -std=c99 $C_INC; fi
   if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $C_INC $C_FILES; fi
 fi
