@@ -19,9 +19,7 @@ fn prepare<T: Float>(x: T, decimals: u32, reading: Reading) -> Result<Digits, Er
             reason: "must be at most 1100",
         });
     }
-    Digits::of(x.abs(), reading).map_err(|_| Error::Overflow {
-        function: "format",
-    })
+    Digits::of(x.abs(), reading).map_err(|_| Error::Overflow { function: "format" })
 }
 
 /// Writes `count` zeros.
@@ -78,7 +76,9 @@ pub fn write_fixed<T: Float, W: Write>(
     out: &mut W,
 ) -> Result<(), Error> {
     let mut d = prepare(x, decimals, reading)?;
-    let places = usize::try_from(decimals).map_err(|_| Error::Overflow { function: "write_fixed" })?;
+    let places = usize::try_from(decimals).map_err(|_| Error::Overflow {
+        function: "write_fixed",
+    })?;
     let point = d.point.unwrap_or(d.len);
     let cut = point + places;
     d.round_at(x.is_negative(), cut, mode);
@@ -126,12 +126,17 @@ pub fn write_scientific<T: Float, W: Write>(
     out: &mut W,
 ) -> Result<(), Error> {
     let mut d = prepare(x, decimals, reading)?;
-    let places = usize::try_from(decimals).map_err(|_| Error::Overflow { function: "write_scientific" })?;
+    let places = usize::try_from(decimals).map_err(|_| Error::Overflow {
+        function: "write_scientific",
+    })?;
     let point = d.point.unwrap_or(d.len);
     let negative = x.is_negative();
     let start = d.significant_start();
     let (mut first, exponent) = match start {
-        Some((first, _)) => (first, i64::try_from(point).unwrap_or(0) - i64::try_from(first).unwrap_or(0) - 1),
+        Some((first, _)) => (
+            first,
+            i64::try_from(point).unwrap_or(0) - i64::try_from(first).unwrap_or(0) - 1,
+        ),
         None => (0, 0),
     };
     let mut exponent = exponent;

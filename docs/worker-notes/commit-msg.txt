@@ -1,0 +1,3 @@
+ROUNDING-FORMAT: add write_fixed and write_scientific
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
