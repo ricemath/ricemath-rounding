@@ -30,8 +30,7 @@ def _candidates() -> list[Path]:
     env = os.environ.get("RICEMATH_ROUNDING_LIB")
     if env:
         found.append(Path(env))
-    found.append(here / name)
-    found.append(here.parents[1] / "target" / "release" / name)
+    found.extend((here / name, here.parents[1] / "target" / "release" / name))
     return found
 
 
