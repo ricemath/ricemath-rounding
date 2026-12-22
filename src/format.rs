@@ -1,9 +1,86 @@
 //! Decimal text of a rounded float, fixed or scientific.
 
-use core::fmt::Write;
-
-use crate::decimals::Digits;
 use crate::{Error, Float, MAX_DECIMALS, Mode, Reading};
+use core::cmp::Ordering;
+use core::fmt::{self, Write};
+
+/// Room for a carry, all integer digits and the exact fraction of an f64.
+const SIZE: usize = 1400;
+
+/// Decimal digits used only to write the rounded text.
+struct Digits {
+    text: [u8; SIZE],
+    len: usize,
+    point: Option<usize>,
+}
+
+impl Write for Digits {
+    fn write_str(&mut self, text: &str) -> fmt::Result {
+        for byte in text.bytes() {
+            if byte == b'.' {
+                self.point = Some(self.len);
+            } else {
+                *self.text.get_mut(self.len).ok_or(fmt::Error)? = byte;
+                self.len += 1;
+            }
+        }
+        Ok(())
+    }
+}
+
+impl Digits {
+    /// Stores the magnitude with one leading zero for a carry.
+    fn of<T: Float>(value: T, reading: Reading) -> Result<Self, fmt::Error> {
+        let mut digits = Self {
+            text: [0; SIZE],
+            len: 0,
+            point: None,
+        };
+        digits.write_char('0')?;
+        match reading {
+            Reading::Exact => write!(digits, "{value:.1074}")?,
+            Reading::Shortest => write!(digits, "{value}")?,
+        }
+        Ok(digits)
+    }
+
+    /// Finds the first nonzero digit and the position of the point.
+    fn significant_start(&self) -> Option<(usize, usize)> {
+        self.text
+            .iter()
+            .take(self.len)
+            .position(|&digit| digit != b'0')
+            .map(|first| (first, self.point.unwrap_or(self.len)))
+    }
+
+    /// Rounds the prefix once. Digits after the cut are no longer used.
+    fn round_at(&mut self, negative: bool, cut: usize, mode: Mode) {
+        if cut >= self.len {
+            return;
+        }
+        let mut discarded = self.text.iter().take(self.len).skip(cut);
+        let first = discarded.next().copied().unwrap_or(b'0');
+        let rest_nonzero = discarded.any(|&digit| digit != b'0');
+        let half = match first.cmp(&b'5') {
+            Ordering::Equal if rest_nonzero => Ordering::Greater,
+            order => order,
+        };
+        let zero = first == b'0' && !rest_nonzero;
+        let odd = cut
+            .checked_sub(1)
+            .and_then(|last| self.text.get(last))
+            .is_some_and(|digit| digit % 2 == 1);
+        if mode.increments(negative, odd, half, zero) {
+            for digit in self.text.iter_mut().take(cut).rev() {
+                if *digit < b'9' {
+                    *digit += 1;
+                    break;
+                }
+                *digit = b'0';
+            }
+        }
+    }
+}
 
 /// Checks the arguments and makes the digits of `|x|`.
 fn prepare<T: Float>(x: T, decimals: u32, reading: Reading) -> Result<Digits, Error> {
