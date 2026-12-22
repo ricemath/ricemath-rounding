@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add `write_fixed` and `write_scientific`.
+
 - Add `round_to_multiple` and `divide_rounded`.
 
 - Add `round_significant` for both float sizes and readings.
