@@ -19,6 +19,8 @@ package body Format_Checks is
    subtype Whole is Interfaces.Integer_64;
    subtype Count32 is Interfaces.Unsigned_32;
 
+   type Count_List is array (Positive range <>) of Count32;
+
    Modes : constant array (Positive range <>) of Mode :=
      [Half_Even, Half_Up, Half_Down, Up, Down, Ceiling, Floor];
 
@@ -112,6 +114,8 @@ package body Format_Checks is
 
    package body Checks is
 
+      type Real_List is array (Positive range <>) of Real;
+
       function Written (Status : Text.Status; Buffer : String) return String
       is (if Status.Ok
           then Buffer (Buffer'First .. Buffer'First + Status.Length - 1)
@@ -187,7 +191,7 @@ package body Format_Checks is
          Buffer : String (1 .. 3000) := [others => 'z'];
          Status : Text.Status;
       begin
-         for X of [Nan, Inf, -Inf] loop
+         for X of Real_List'[Nan, Inf, -Inf] loop
             Text.Write_Fixed (X, 1, Up, Exact, Buffer, Status);
             Check (Bad_Name (Status, "x"), Tag & " fixed x");
             Text.Write_Scientific (X, 1, Up, Exact, Buffer, Status);
@@ -196,7 +200,7 @@ package body Format_Checks is
               (Is_Invalid (Mult.Round_To_Multiple (X, 1.0, Half_Even, Exact), "x"),
                Tag & " multiple x");
          end loop;
-         for D of [1101, Count32'Last] loop
+         for D of Count_List'[1101, Count32'Last] loop
             Text.Write_Fixed (1.0, D, Up, Exact, Buffer, Status);
             Check (Bad_Name (Status, "decimals"), Tag & " fixed decimals");
             Text.Write_Scientific (1.0, D, Up, Exact, Buffer, Status);
@@ -207,7 +211,7 @@ package body Format_Checks is
          Check (not Status.Ok and then Status.Failure.Kind = Write, Tag & " write");
          Text.Write_Scientific (1.0, 2, Up, Exact, Buffer (1 .. 3), Status);
          Check (not Status.Ok and then Status.Failure.Kind = Write, Tag & " write sci");
-         for Step of [0.0, Ops.Negate (0.0), -1.0, Nan, Inf] loop
+         for Step of Real_List'[0.0, Ops.Negate (0.0), -1.0, Nan, Inf] loop
             for How in Reading loop
                Check
                  (Is_Invalid (Mult.Round_To_Multiple (1.0, Step, Half_Even, How), "step"),
@@ -233,8 +237,8 @@ package body Format_Checks is
          Check (Scientific (1.5, 2, Half_Even, Exact) = "1.50e0", Tag & " 1.50e0");
          Check (Scientific (0.05, 0, Half_Even, Exact) = "5e-2", Tag & " 5e-2");
          Check (Scientific (1234.5, 2, Half_Even, Exact) = "1.23e3", Tag & " 1.23e3");
-         for X of [Real'Last, -Real'Last, Real'Succ (Zero), 1.0e-5] loop
-            for D of [0, 1, 17, 1100] loop
+         for X of Real_List'[Real'Last, -Real'Last, Real'Succ (Zero), 1.0e-5] loop
+            for D of Count_List'[0, 1, 17, 1100] loop
                Check (Fixed (X, D, Half_Even, Exact) /= Failed, Tag & " fixed ok");
                Check (Scientific (X, D, Half_Even, Shortest) /= Failed, Tag & " sci ok");
             end loop;
@@ -249,7 +253,7 @@ package body Format_Checks is
            Mult.Round_To_Multiple (Real'Last, 0.75 * Real'Last, Up, Exact);
       begin
          for How in Reading loop
-            for X of [Zero, Neg0] loop
+            for X of Real_List'[Zero, Neg0] loop
                Check (Is_Value (Mult.Round_To_Multiple (X, 0.5, Up, How), X), Tag & " zero sign");
             end loop;
             Check (Is_Value (Mult.Round_To_Multiple (-0.3, 5.0, Down, How), Neg0), Tag & " -0");
