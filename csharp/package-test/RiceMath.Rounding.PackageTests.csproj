@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The replay of csharp/tests, run against the NuGet package from a local folder. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>RiceMath.Rounding.PackageTests</AssemblyName>
+    <RootNamespace>RiceMath.Rounding.Tests</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../tests/Program.cs" />
+    <PackageReference Include="RiceMath.Rounding" Version="$(PackageVersion)" />
+  </ItemGroup>
+</Project>
