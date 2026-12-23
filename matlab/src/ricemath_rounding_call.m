@@ -41,7 +41,9 @@ function err = status_struct(caught)
     kinds = {'input', 'length', 'overflow', 'null', 'internal'};
     err = [];
     parts = regexp(caught.identifier, '^ricemath:rounding:(\w+)$', 'tokens', 'once');
-    detail = regexp(caught.message, '^(?:ricemath_rounding_mex: )?([^:]*): (.*)$', 'tokens', 'once');
+    % Octave puts the name of the MEX file before the message; MATLAB does not.
+    pattern = '^(?:ricemath_rounding_mex: )?([^:]*): (.*)$';
+    detail = regexp(caught.message, pattern, 'tokens', 'once');
     if isempty(parts) || isempty(detail) || ~any(strcmp(parts{1}, kinds))
         return
     end

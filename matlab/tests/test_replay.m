@@ -107,7 +107,8 @@ end
 %!      if ~isequal(got, want)
 %!        ndiff = ndiff + 1;
 %!        if numel(first) < 10
-%!          first{end+1} = sprintf('line %d (%s): got %s want %s', count, name, show_row(got), show_row(want));
+%!          first{end+1} = sprintf('line %d (%s): got %s want %s', count, name, ...
+%!                                 show_row(got), show_row(want));
 %!        end
 %!      end
 %!    end
