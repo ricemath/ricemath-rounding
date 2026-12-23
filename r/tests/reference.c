@@ -12,7 +12,7 @@ SEXP rounding_reference(SEXP x, SEXP decimals, SEXP mode, SEXP reading, SEXP ope
     float value = (float) Rf_asReal(x);
     int op = Rf_asInteger(operation);
     double arg = Rf_asReal(decimals);
-    uint32_t d = (uint32_t) arg;
+    uint32_t d = op == 1 ? 0 : (uint32_t) arg;
     int32_t m = (int32_t) Rf_asInteger(mode), r = (int32_t) Rf_asInteger(reading);
     if (op < 2) {
         float result = 0;
