@@ -123,6 +123,35 @@ java --enable-native-access=ALL-UNNAMED -Djava.library.path="$PWD/target/release
   -cp target/ricemath-rounding.jar:target/java-example Example > target/java-example/actual
 cmp target/java-example/expected target/java-example/actual
 
+step "C# binding: required tools, offline restore, strict build, format, replay and user example"
+command -v dotnet >/dev/null 2>&1 || { echo "ERROR: required C# tool dotnet is not installed"; exit 1; }
+dotnet restore csharp/src/RiceMath.Rounding.csproj --nologo -v q
+dotnet restore csharp/tests/RiceMath.Rounding.Tests.csproj --nologo -v q
+dotnet build csharp/tests/RiceMath.Rounding.Tests.csproj --no-restore --nologo -v q -warnaserror
+dotnet format csharp/tests/RiceMath.Rounding.Tests.csproj --verify-no-changes --no-restore
+RICEMATH_ROUNDING_LIB="$PWD/target/release/libricemath_rounding_capi.so" \
+  dotnet target/csharp/bin/RiceMath.Rounding.Tests/Debug/net10.0/RiceMath.Rounding.Tests.dll
+rm -rf target/csharp-example
+mkdir -p target/csharp-example
+python3 -I - <<'PYCS'
+from pathlib import Path
+text = Path("csharp/README.md").read_text(encoding="utf-8")
+Path("target/csharp-example/Program.cs").write_text(text.split("```csharp\n", 1)[1].split("```", 1)[0], encoding="utf-8")
+Path("target/csharp-example/expected").write_text(text.split("```text\n", 1)[1].split("```", 1)[0], encoding="utf-8")
+Path("target/csharp-example/Example.csproj").write_text(
+    '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType>'
+    '<TargetFramework>net10.0</TargetFramework><ImplicitUsings>enable</ImplicitUsings><Nullable>enable</Nullable>'
+    '<UseAppHost>false</UseAppHost></PropertyGroup><ItemGroup>'
+    '<ProjectReference Include="../../csharp/src/RiceMath.Rounding.csproj" /></ItemGroup></Project>',
+    encoding="utf-8")
+Path("target/csharp-example/nuget.config").write_text(
+    '<configuration><packageSources><clear /></packageSources></configuration>', encoding="utf-8")
+PYCS
+dotnet build target/csharp-example/Example.csproj --nologo -v q -o target/csharp-example/out
+RICEMATH_ROUNDING_LIB="$PWD/target/release/libricemath_rounding_capi.so" \
+  dotnet target/csharp-example/out/Example.dll > target/csharp-example/actual
+cmp target/csharp-example/expected target/csharp-example/actual
+
 step "R package: install, fixture replay, C comparison and examples"
 for tool in R Rscript; do
   command -v "$tool" >/dev/null 2>&1 || { echo "ERROR: required R tool $tool is not installed"; exit 1; }

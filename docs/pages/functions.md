@@ -1,6 +1,6 @@
 # ricemath-rounding
 
-Languages: [Rust](../../README.md) · [C](../c-api.md) · [Python](../../python/README.md) · [JavaScript](../../wasm/js/README.md) · [R](../../r/README.md) · [Fortran](../../fortran/README.md) · [Java](../../java/README.md)
+Languages: [Rust](../../README.md) · [C](../c-api.md) · [Python](../../python/README.md) · [JavaScript](../../wasm/js/README.md) · [R](../../r/README.md) · [Fortran](../../fortran/README.md) · [Java](../../java/README.md) · [C# and .NET](../../csharp/README.md)
 
 ## In plain words
 
