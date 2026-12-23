@@ -1,5 +1,6 @@
 .perlcriticrc
 .perltidyrc
+MANIFEST
 Makefile.PL
 examples/example.pl
 lib/Math/RiceMath/Rounding.pm

@@ -22,6 +22,16 @@ sub slurp {
     return $text;
 }
 
+my @export;
+{
+    local @INC = ( $lib, @INC );
+    my $loaded = eval { require Math::RiceMath::Rounding; 1 };
+    if ( !$loaded ) {
+        skip_all('Math::RiceMath::Rounding does not load (FFI::Platypus is missing?)');
+    }
+    @export = @Math::RiceMath::Rounding::EXPORT_OK;
+}
+
 my $document = slurp($doc);
 my $source   = slurp($script);
 
@@ -35,15 +45,6 @@ my ($want) = $document =~ m{\Q$marker\E\s*\n```text\n(.*?)^```\n}xms;
 ok( defined $want, 'the document has a text block after the marker' );
 
 # Every name of @EXPORT_OK is in the document.
-my @export;
-{
-    local @INC = ( $lib, @INC );
-    my $loaded = eval { require Math::RiceMath::Rounding; 1 };
-    if ( !$loaded ) {
-        skip_all('Math::RiceMath::Rounding does not load (FFI::Platypus is missing?)');
-    }
-    @export = @Math::RiceMath::Rounding::EXPORT_OK;
-}
 ok( scalar @export, 'the module has exports' );
 for my $name ( sort @export ) {
     like( $document, qr{\b\Q$name\E\b}xms, "the document names $name" );
@@ -57,6 +58,7 @@ is( $?, 0, 'the example exits with 0' );
 my @got  = split /\n/xms, $got;
 my @want = defined $want ? split( /\n/xms, $want ) : ();
 is( scalar @got, scalar @want, 'the output has the lines of the document' );
+
 for my $i ( 0 .. ( $#got > $#want ? $#got : $#want ) ) {
     is( $got[$i], $want[$i], 'output line ' . ( $i + 1 ) );
 }

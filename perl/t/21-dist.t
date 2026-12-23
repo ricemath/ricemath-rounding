@@ -40,6 +40,10 @@ sub run_in_copy {
     my $log       = File::Spec->catfile( $temp, 'run.log' );
     my $cmd       = join q{ }, map {"'$_'"} @command;
     my $status    = system("cd '$copy' && $cmd >'$log' 2>&1");
+    if ( $status != 0 && open my $fh, '<', $log ) {
+        diag $_ for <$fh>;
+        close $fh or croak "cannot close $log: $!";
+    }
     return $status == 0;
 }
 
