@@ -59,7 +59,7 @@ class WheelContract(unittest.TestCase):
                 cdll.assert_called_once_with(str(expected[0]))
                 for index in range(1, len(expected)):
                     cdll.reset_mock()
-                    with patch("pathlib.Path.is_file", side_effect=lambda p: p == expected[index], autospec=True):
+                    with patch("pathlib.Path.is_file", new=lambda p, wanted=expected[index]: p == wanted):
                         namespace["load"]()
                     cdll.assert_called_once_with(str(expected[index]))
                 with patch("pathlib.Path.is_file", return_value=False), self.assertRaises(OSError):
@@ -67,7 +67,7 @@ class WheelContract(unittest.TestCase):
 
     def test_no_tracked_build_output(self) -> None:
         result = subprocess.run(
-            ["git", "ls-files", "-z"], cwd=ROOT, capture_output=True, check=True, timeout=10,
+            [shutil.which("git") or "/usr/bin/git", "ls-files", "-z"], cwd=ROOT, capture_output=True, check=True, timeout=10,
         )
         outputs = []
         for name in result.stdout.decode().split("\0"):
@@ -79,7 +79,7 @@ class WheelContract(unittest.TestCase):
                 outputs.append(name)
         self.assertEqual(outputs, [])
 
-    def _check_wheel(self, frontend: bool) -> None:
+    def _check_wheel(self, *, frontend: bool) -> None:
         name = NAMES.get(sys.platform, NAMES["linux"])
         library = ROOT / "target/release" / name
         self.assertTrue(library.is_file(), "build the C library before this test")
@@ -101,10 +101,11 @@ class WheelContract(unittest.TestCase):
             command = (
                 [sys.executable, "-I", "-m", "build", "--wheel", "--no-isolation", "--outdir", str(output)]
                 if frontend else [sys.executable, "-I", "-c",
-                    "from setuptools.build_meta import build_wheel; "
-                    f"build_wheel({str(output)!r})"]
+                    ("from setuptools.build_meta import build_wheel; "
+                    f"build_wheel({str(output)!r})")]
             )
-            result = subprocess.run(
+            run = subprocess.run
+            result = run(
                 command, cwd=source, env=environment, capture_output=True, text=True,
                 check=False, timeout=30,
             )
@@ -128,7 +129,7 @@ class WheelContract(unittest.TestCase):
                 "assert pathlib.Path(r.__file__).parent == expected.parent.parent; "
                 "assert r.divide_rounded(7, 2) == 4; print('WHEEL CALL PASS')"
             )
-            result = subprocess.run(
+            result = run(
                 [sys.executable, "-I", "-c", script], cwd=unpacked, env=environment,
                 capture_output=True, text=True, check=False, timeout=10,
             )
