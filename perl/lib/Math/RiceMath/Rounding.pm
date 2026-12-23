@@ -14,22 +14,22 @@ our $VERSION = '0.0.0';
 # One line per function: name, C name, [ argument name, C type ]..., kind of result.
 my @TABLE = (
     [   'round_decimals', 'round_decimals', 'double',
-        [ [ x => 'F' ], [ decimals => 'int32' ], [ mode => 'int32' ], [ reading => 'int32' ] ]
+        [ [ x => 'F' ], [ decimals => 'sint32' ], [ mode => 'sint32' ], [ reading => 'sint32' ] ]
     ],
     [   'round_significant', 'round_significant', 'double',
-        [ [ x => 'F' ], [ figures => 'uint32' ], [ mode => 'int32' ], [ reading => 'int32' ] ]
+        [ [ x => 'F' ], [ figures => 'uint32' ], [ mode => 'sint32' ], [ reading => 'sint32' ] ]
     ],
     [   'round_to_multiple', 'round_to_multiple', 'double',
-        [ [ x => 'F' ], [ step => 'F' ], [ mode => 'int32' ], [ reading => 'int32' ] ]
+        [ [ x => 'F' ], [ step => 'F' ], [ mode => 'sint32' ], [ reading => 'sint32' ] ]
     ],
     [   'write_fixed', 'write_fixed', 'text',
-        [ [ x => 'F' ], [ decimals => 'uint32' ], [ mode => 'int32' ], [ reading => 'int32' ] ]
+        [ [ x => 'F' ], [ decimals => 'uint32' ], [ mode => 'sint32' ], [ reading => 'sint32' ] ]
     ],
     [   'write_scientific', 'write_scientific', 'text',
-        [ [ x => 'F' ], [ decimals => 'uint32' ], [ mode => 'int32' ], [ reading => 'int32' ] ]
+        [ [ x => 'F' ], [ decimals => 'uint32' ], [ mode => 'sint32' ], [ reading => 'sint32' ] ]
     ],
     [   'divide_rounded', 'divide_rounded', 'int64',
-        [ [ a => 'int64' ], [ b => 'int64' ], [ mode => 'int32' ] ]
+        [ [ a => 'sint64' ], [ b => 'sint64' ], [ mode => 'sint32' ] ]
     ],
 );
 
@@ -45,9 +45,15 @@ sub _throw_status {
         status    => $status,
         kind      => $kind,
         kind_name => $name,
-        field     => $detail->argument,
-        reason    => $detail->reason,
+        field     => _text( $detail->argument ),
+        reason    => _text( $detail->reason ),
     );
+}
+
+sub _text {
+    my ($raw) = @_;
+    $raw =~ s{\0.*}{}xms;
+    return $raw;
 }
 
 sub _run_scalar {
@@ -63,7 +69,7 @@ sub _run_text {
     my ( $function, $out_ref, @arg ) = @_;
     my $detail = Math::RiceMath::Rounding::FFI::new_detail();
     my $needed = 0;
-    my $status = $function->( @arg, 0, 0, 0, \$needed, $detail );
+    my $status = $function->( @arg, 0, 0, \$needed, $detail );
     _throw_status( $status, $detail ) if $status;
     my $buffer = "\0" x ( $needed || 1 );
     my ( $pointer, $size ) = scalar_to_buffer($buffer);
@@ -80,7 +86,7 @@ sub _make_sub {
     my @in  = @{$types};
     my $function;
     if ( $kind eq 'text' ) {
-        $function = $ffi->function( $c_name => [ @in, 'opaque', 'size_t', 'size_t*', 'detail_p' ] => 'int32' );
+        $function = $ffi->function( $c_name => [ @in, 'opaque', 'size_t', 'size_t*', 'detail_p' ] => 'sint32' );
         return sub {
             my @arg = @_;
             my $out = @arg > @in ? pop @arg : undef;
@@ -88,8 +94,8 @@ sub _make_sub {
             return _run_text( $function, $out, @arg );
         };
     }
-    my $out_type = $kind eq 'int64' ? 'int64' : $types->[0];
-    $function = $ffi->function( $c_name => [ @in, "${out_type}*", 'detail_p' ] => 'int32' );
+    my $out_type = $kind eq 'int64' ? 'sint64' : $types->[0];
+    $function = $ffi->function( $c_name => [ @in, "${out_type}*", 'detail_p' ] => 'sint32' );
     return sub {
         my @arg = @_;
         croak "expected @{$names}" if @arg != @in;

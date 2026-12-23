@@ -16,7 +16,7 @@ our $VERSION = '0.0.0';
     package Math::RiceMath::Rounding::FFI::Detail;
     use FFI::Platypus::Record;
     record_layout_1(
-        int32        => 'kind',
+        sint32       => 'kind',
         'string(32)' => 'argument',
         'string(80)' => 'reason',
     );
