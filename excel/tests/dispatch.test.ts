@@ -8,12 +8,12 @@ import { decimals, figures } from "../src/functions.ts";
 const MODES = ["halfEven", "halfUp", "halfDown", "up", "down", "ceiling", "floor"] as const;
 const READINGS = ["exact", "shortest"] as const;
 
-test("engine() before setEngine throws", (): void => {
+await test("engine() before setEngine throws", (): void => {
   assert.throws(() => engine(), /setEngine/);
 });
 
-test("functions equal the wrapper bit for bit and map errors", async (): Promise<void> => {
-  const path = process.env["RICEMATH_ROUNDING_WASM"];
+await test("functions equal the wrapper bit for bit and map errors", async (): Promise<void> => {
+  const path = process.env.RICEMATH_ROUNDING_WASM;
   assert.ok(path, "RICEMATH_ROUNDING_WASM must be set");
   await wrapper.init(await readFile(path));
   setEngine({ f64: wrapper });
