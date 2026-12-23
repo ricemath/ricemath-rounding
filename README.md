@@ -43,6 +43,7 @@ See [the C API guide](docs/c-api.md) for build steps and errors.
 
 A pure Go port of every function is in `go/` (package `rounding`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 - [Excel XLL](docs/excel-xll.md)
+- [Excel add-in](docs/excel.md)
 
 ## Fortran module
 
