@@ -80,6 +80,36 @@ java --enable-native-access=ALL-UNNAMED -Djava.library.path="$PWD/target/release
   -cp target/java:target/java-tests com.ricemath.rounding.ReplayTest
 java --enable-native-access=ALL-UNNAMED -cp target/java:target/java-tests com.ricemath.rounding.LoaderTest
 jar --create --file target/ricemath-rounding.jar -C target/java .
+python3 -I - <<'PYPOM'
+import re
+import xml.etree.ElementTree as ET
+from pathlib import Path
+ns = {"m": "http://maven.apache.org/POM/4.0.0"}
+pom = ET.parse("java/pom.xml").getroot()
+def field(path):
+    node = pom.find(path, ns)
+    assert node is not None and (node.text or "").strip(), "pom.xml lacks " + path
+    return node.text.strip()
+for path in ("m:groupId", "m:artifactId", "m:version", "m:name", "m:description", "m:url",
+             "m:scm/m:url", "m:scm/m:connection", "m:developers/m:developer/m:name"):
+    field(path)
+assert field("m:groupId") == "com.ricemath" and field("m:artifactId") == "ricemath-rounding"
+assert field("m:url") == "https://ricemath.com"
+assert {n.text for n in pom.findall("m:licenses/m:license/m:name", ns)} == {"MIT License", "Apache License, Version 2.0"}
+assert pom.find("m:dependencies", ns) is None, "pom.xml must have no dependency"
+cargo = re.search(r'^version = "([^"]*)"', Path("Cargo.toml").read_text(encoding="utf-8"), re.M).group(1)
+assert field("m:version") == cargo, "pom.xml version differs from Cargo.toml"
+PYPOM
+case "$(uname -s)" in Linux) JOS=linux;; Darwin) JOS=macos;; *) JOS=windows;; esac
+case "$(uname -m)" in x86_64|amd64) JARCH=x86_64;; *) JARCH=aarch64;; esac
+rm -rf target/java-native target/java-jar-classes
+mkdir -p "target/java-native/native/$JOS-$JARCH"
+cp target/release/libricemath_rounding_capi.* "target/java-native/native/$JOS-$JARCH/" 2>/dev/null || true
+rm -f "target/java-native/native/$JOS-$JARCH"/*.a
+jar --create --file target/ricemath-rounding-native.jar -C target/java . -C target/java-native .
+# The replay runs from the jar alone: no library property, no environment variable, no library path.
+env -u RICEMATH_ROUNDING_LIB java --enable-native-access=ALL-UNNAMED \
+  -cp target/ricemath-rounding-native.jar:target/java-tests com.ricemath.rounding.ReplayTest
 python3 -I - <<'PYJAVA'
 from pathlib import Path
 text = Path("java/README.md").read_text(encoding="utf-8")
@@ -196,6 +226,100 @@ else
   fi
   RICEMATH_ROUNDING_LIB="$PWD/target/release/libricemath_rounding_capi.so" \
     RICEMATH_ROUNDING_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+fi
+
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+# Gate tools are required (owner 2026-12-04): a missing tool fails the step and names the tool.
+need() { command -v "$1" >/dev/null 2>&1 || { echo "FAILED: $1 is not installed (RICEMATH_JS_TOOLS=$JS_TOOLS)"; exit 1; }; }
+
+step "Excel: functions.json matches the JSDoc"
+if [ -f excel/tools/addin.mjs ]; then need node; node excel/tools/addin.mjs functions-json --check; else echo "SKIPPED: excel/tools/addin.mjs does not exist yet"; fi
+
+step "Excel: tsc --strict --noEmit"
+need tsc
+tsc -p excel/tsconfig.json --noEmit
+if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
+  tsc --noEmit --strict --erasableSyntaxOnly --noUncheckedIndexedAccess --verbatimModuleSyntax \
+    --module nodenext --moduleResolution nodenext --target es2022 --skipLibCheck \
+    --types node --typeRoots "$JS_TOOLS/node_modules/@types" --allowImportingTsExtensions \
+    excel/tests/*.test.ts
+fi
+
+step "Excel: eslint (typescript-eslint strict) and prettier --check"
+need eslint
+need prettier
+[ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || { echo "FAILED: typescript-eslint is not installed"; exit 1; }
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+prettier --config excel/package.json --check excel
+BAD=$(grep -rnE 'eslint-disable' excel --include='*.ts' --include='*.mjs' \
+  | grep -vE 'eslint-disable-next-line [@a-z/-]+ -- .+' || true)
+if [ -n "$BAD" ]; then echo "FAILED: eslint-disable needs a rule and ' -- <reason>':"; echo "$BAD"; exit 1; fi
+
+step "Excel: manifest check"
+if [ -f excel/manifest.xml ]; then need node; node excel/tools/addin.mjs check-manifest; else echo "SKIPPED: excel/manifest.xml does not exist yet"; fi
+
+step "Excel: custom functions under Node over the wasm module"
+need node
+EXCEL_WASM="$PWD/target/wasm32-unknown-unknown/release/ricemath_rounding_wasm.wasm"
+[ -f "$EXCEL_WASM" ] || { echo "FAILED: wasm target $EXCEL_WASM is missing"; exit 1; }
+RICEMATH_ROUNDING_WASM="$EXCEL_WASM" node --experimental-strip-types --test excel/tests/*.test.ts
+
+step "Excel: add-in build"
+if [ -f excel/tools/addin.mjs ]; then need tsc; node excel/tools/addin.mjs build target/excel/dist; else echo "SKIPPED: excel/tools/addin.mjs does not exist yet"; fi
+
+export PATH="$PATH:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin"
+export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
+
+have_go() {
+  command -v go >/dev/null 2>&1 || {
+    echo "SKIPPED: go is not installed; $1"
+    return 1
+  }
+}
+
+step "Go: build, vet, standard library only (go/)"
+if have_go "build, vet, standard library only (go/)"; then
+  test ! -e go/go.sum
+  ! grep -q '^require' go/go.mod || exit 1
+  (cd go && go build ./... && go vet ./...)
+fi
+
+step "Go: gofumpt -l and goimports -l print nothing"
+if have_go "gofumpt -l and goimports -l print nothing"; then
+  for tool in gofumpt goimports; do
+    if have "$tool"; then
+      out=$("$tool" -l go)
+      if [ -n "$out" ]; then
+        printf '%s\n' "$out"
+        exit 1
+      fi
+    fi
+  done
+fi
+
+step "Go: staticcheck and golangci-lint"
+if have_go "staticcheck and golangci-lint"; then
+  if have staticcheck; then (cd go && staticcheck ./...); fi
+  if have golangci-lint; then (cd go && golangci-lint run ./...); fi
+fi
+
+step "Go: tests with the race detector, benchmarks once"
+if have_go "tests with the race detector, benchmarks once"; then
+  if command -v cc >/dev/null 2>&1; then
+    (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
+  else
+    echo "SKIPPED: cc is not installed; Go race detector and cgo package"
+    (cd go && CGO_ENABLED=0 go test -count=1 ./... && CGO_ENABLED=0 go test -run '^$' -bench . -benchtime 1x ./...)
+  fi
+fi
+
+step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
+if have_go "cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"; then
+  (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build ./...)
+  (cd go && CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build ./...)
+  (cd go && CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build ./...)
+  (cd go && CGO_ENABLED=0 GOOS=js GOARCH=wasm go build ./...)
+  (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go build ./... && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 fi
 
 printf '\nGATE GREEN\n'

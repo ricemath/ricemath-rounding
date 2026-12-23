@@ -32,14 +32,29 @@ public final class LoaderTest {
         run(classes, null, null, library.getParent().toString(), "ok");
         Path jar = Path.of("target/java-loader-resource.jar");
         try (JarOutputStream out = new JarOutputStream(Files.newOutputStream(jar))) {
-            out.putNextEntry(new JarEntry("com/ricemath/rounding/native/" + filename));
+            out.putNextEntry(new JarEntry("native/" + platform() + "/" + filename));
             Files.copy(library, out);
             out.closeEntry();
         }
+        Path other = Path.of("target/java-loader-other.jar");
+        try (JarOutputStream out = new JarOutputStream(Files.newOutputStream(other))) {
+            out.putNextEntry(new JarEntry("native/plan9-riscv/" + filename));
+            out.write(1);
+            out.closeEntry();
+        }
+        run(classes + File.pathSeparator + other, "missing-environment-file", null,
+                "missing-system-folder", "missing");
         String packed = classes + File.pathSeparator + jar;
         run(packed, null, null, "missing-system-folder", "ok");
         run(packed, "missing-environment-file", null, "missing-system-folder", "missing");
         System.out.println("Java PASS: loader property, environment, jar, system path, failure message");
+    }
+
+    private static String platform() {
+        String os = System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT);
+        String arch = System.getProperty("os.arch").toLowerCase(java.util.Locale.ROOT);
+        return (os.contains("win") ? "windows" : os.contains("mac") ? "macos" : "linux")
+                + "-" + (arch.equals("amd64") || arch.equals("x86_64") ? "x86_64" : "aarch64");
     }
 
     private static void probe(String mode) {
@@ -51,6 +66,7 @@ public final class LoaderTest {
         } catch (UnsatisfiedLinkError error) {
             String message = error.getMessage();
             if (!mode.equals("missing") || !message.contains("ricemath.rounding.lib")
+                    || !message.contains("platform " + platform())
                     || !message.contains(System.mapLibraryName("ricemath_rounding_capi"))) {
                 throw error;
             }

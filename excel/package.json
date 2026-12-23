@@ -1,0 +1,12 @@
+{
+  "name": "ricemath-rounding-excel",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT OR Apache-2.0",
+  "description": "Office.js custom functions over the ricemath-rounding wasm wrapper",
+  "prettier": {
+    "printWidth": 100,
+    "trailingComma": "all"
+  }
+}
