@@ -1,5 +1,5 @@
-package body Ricemath_Rounding.Decimals with
-    SPARK_Mode => Off
+package body Ricemath_Rounding.Decimals
+  with SPARK_Mode => Off
 is
 
    Fraction_Places : constant := 1074;
@@ -22,9 +22,7 @@ is
    function Image_Int (Item : Integer) return String;
 
    procedure Multiply
-     (Item   : in out Limbs;
-      Count  : in out Natural;
-      Factor : Long_Long_Integer);
+     (Item : in out Limbs; Count : in out Natural; Factor : Long_Long_Integer);
 
    procedure Split
      (Item : Real; Mantissa : out Long_Long_Integer; Power : out Integer);
@@ -91,8 +89,8 @@ is
          return;
       end if;
       Mantissa :=
-        Long_Long_Integer (Real'Scaling (Real'Fraction (Item),
-                                         Real'Machine_Mantissa));
+        Long_Long_Integer
+          (Real'Scaling (Real'Fraction (Item), Real'Machine_Mantissa));
       Power := Real'Exponent (Item) - Real'Machine_Mantissa;
       while Power < 0 and then Mantissa mod 2 = 0 loop
          Mantissa := Mantissa / 2;
@@ -120,14 +118,14 @@ is
       if Power >= 0 then
          Left := Power;
          while Left > 0 loop
-            Multiply (Number, Count, 2 ** Natural'Min (Left, 30));
+            Multiply (Number, Count, 2**Natural'Min (Left, 30));
             Left := Left - Natural'Min (Left, 30);
          end loop;
       else
          Places := -Power;
          Left := Places;
          while Left > 0 loop
-            Multiply (Number, Count, 5 ** Natural'Min (Left, 13));
+            Multiply (Number, Count, 5**Natural'Min (Left, 13));
             Left := Left - Natural'Min (Left, 13);
          end loop;
       end if;
@@ -185,7 +183,8 @@ is
    begin
       for I in 1 .. Count loop
          Part (I) :=
-           (if First + I - 1 <= Item.Len then Item.Text (First + I - 1)
+           (if First + I - 1 <= Item.Len
+            then Item.Text (First + I - 1)
             else '0');
       end loop;
       Point := Item.Int_Len - (First - 1);
@@ -197,9 +196,9 @@ is
       end if;
       Up :=
         Next > '5'
-        or else
-          (Next = '5'
-           and then (Rest or else Character'Pos (Part (Count)) mod 2 = 1));
+        or else (Next = '5'
+                 and then (Rest
+                           or else Character'Pos (Part (Count)) mod 2 = 1));
       if Up then
          for I in reverse 1 .. Count loop
             if Part (I) = '9' then
@@ -349,8 +348,10 @@ is
          end loop;
       end if;
       Half :=
-        (if First > '5' or else (First = '5' and then Rest) then Greater
-         elsif First = '5' then Equal
+        (if First > '5' or else (First = '5' and then Rest)
+         then Greater
+         elsif First = '5'
+         then Equal
          else Less);
       Zero := First = '0' and then not Rest;
    end Dropped;
@@ -434,17 +435,15 @@ is
             return
               (Ok    => True,
                Value =>
-                 (if Negative then Helpers.Negate (Parsed.Value)
+                 (if Negative
+                  then Helpers.Negate (Parsed.Value)
                   else Parsed.Value));
          end;
       end;
    end Round;
 
    function Round_Decimals
-     (X        : Real;
-      Decimals : Integer;
-      Rule     : Mode;
-      How      : Reading) return Result
+     (X : Real; Decimals : Integer; Rule : Mode; How : Reading) return Result
    is
       Name   : constant String := "round_decimals";
       Number : Digits_Text;
@@ -478,8 +477,10 @@ is
         Round
           (Number,
            X,
-           (if Decimals >= 0 then Point + Places
-            elsif Point >= Places then Point - Places
+           (if Decimals >= 0
+            then Point + Places
+            elsif Point >= Places
+            then Point - Places
             else -1),
            -Decimals,
            Rule,

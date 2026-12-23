@@ -1,14 +1,12 @@
-package body Ricemath_Rounding.Figures with
-    SPARK_Mode => Off
+package body Ricemath_Rounding.Figures
+  with SPARK_Mode => Off
 is
 
    use type Interfaces.Unsigned_32;
 
    function Round_Significant
-     (X       : Real;
-      Figures : Interfaces.Unsigned_32;
-      Rule    : Mode;
-      How     : Reading) return Places.Result
+     (X : Real; Figures : Interfaces.Unsigned_32; Rule : Mode; How : Reading)
+      return Places.Result
    is
       Name   : constant String := "round_significant";
       Number : Places.Digits_Text;

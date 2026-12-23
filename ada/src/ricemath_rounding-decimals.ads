@@ -61,10 +61,7 @@ is
    --  not finite.
 
    function Round_Decimals
-     (X        : Real;
-      Decimals : Integer;
-      Rule     : Mode;
-      How      : Reading) return Result;
+     (X : Real; Decimals : Integer; Rule : Mode; How : Reading) return Result;
    --  Formula: the float nearest to round (X * 10**Decimals) / 10**Decimals
    --  by Rule, on the exact or the shortest decimal digits of X. A negative
    --  Decimals rounds to tens, hundreds and so on. Units: those of X. Zero
