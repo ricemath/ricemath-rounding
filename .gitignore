@@ -15,3 +15,6 @@ __pycache__/
 /python/pyrmathrounding/*.so
 /python/pyrmathrounding/*.dylib
 /python/pyrmathrounding/*.dll
+
+/ada/**/target/
+/ada/**/obj/
