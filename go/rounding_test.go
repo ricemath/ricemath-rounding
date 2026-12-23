@@ -55,29 +55,34 @@ func TestErrors(t *testing.T) {
 			if errors.Is(wrapped, errors.New("unrelated")) {
 				t.Error("matched an unrelated error")
 			}
-			switch i {
-			case 0:
-				var target *InvalidInputError
-				if !errors.As(wrapped, &target) || target.Name != "step" || target.Reason != "must be positive" {
-					t.Error("As did not preserve InvalidInputError fields")
-				}
-			case 1:
-				var target *LengthError
-				if !errors.As(wrapped, &target) || target.Name != "out" || target.Expected != 8 || target.Found != 3 {
-					t.Error("As did not preserve LengthError fields")
-				}
-			case 2:
-				var target *OverflowError
-				if !errors.As(wrapped, &target) || target.Function != "divide_rounded" {
-					t.Error("As did not preserve OverflowError fields")
-				}
-			case 3:
-				var target *WriteError
-				if !errors.As(wrapped, &target) || target == nil {
-					t.Error("As did not preserve WriteError")
-				}
-			}
+			checkErrorAs(t, wrapped, i)
 		})
+	}
+}
+
+func checkErrorAs(t *testing.T, wrapped error, kind int) {
+	t.Helper()
+	switch kind {
+	case 0:
+		var target *InvalidInputError
+		if !errors.As(wrapped, &target) || target.Name != "step" || target.Reason != "must be positive" {
+			t.Error("As did not preserve InvalidInputError fields")
+		}
+	case 1:
+		var target *LengthError
+		if !errors.As(wrapped, &target) || target.Name != "out" || target.Expected != 8 || target.Found != 3 {
+			t.Error("As did not preserve LengthError fields")
+		}
+	case 2:
+		var target *OverflowError
+		if !errors.As(wrapped, &target) || target.Function != "divide_rounded" {
+			t.Error("As did not preserve OverflowError fields")
+		}
+	case 3:
+		var target *WriteError
+		if !errors.As(wrapped, &target) || target == nil {
+			t.Error("As did not preserve WriteError")
+		}
 	}
 }
 
@@ -113,6 +118,8 @@ func TestFixtureRead(t *testing.T) {
 		{"missing", "a\tb\n1\n", true},
 		{"extra", "a\tb\n1\t2\t3\n", true},
 		{"no header", "# comment\n", true},
+		{"empty", "", true},
+		{"windows", "# comment\r\na\tb\r\n1\t2\r\n", false},
 		{"long row", "a\tb\n" + strings.Repeat("x", 70000) + "\t3\n", false},
 	}
 	for _, tc := range cases {
