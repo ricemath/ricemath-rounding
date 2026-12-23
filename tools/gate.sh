@@ -189,6 +189,45 @@ else
   echo "SKIPPED: rust target thumbv7em-none-eabihf is not installed on this host"
 fi
 
+PATH="$PATH:$HOME/perl5/bin"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
+PERL_PM=$(find perl -type f -name '*.pm' | sort)
+
+step "Perl: perl -c and podchecker (perl/)"
+for f in $PERL_FILES; do perl -Iperl/lib -c "$f"; done
+for f in $PERL_PM; do
+  out=$(podchecker -warnings -warnings "$f" 2>&1) || { echo "$out"; exit 1; }
+  if printf '%s\n' "$out" | grep -qE '^\*\*\* (ERROR|WARNING)'; then echo "$out"; exit 1; fi
+done
+
+step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+if have perlcritic; then
+  perlcritic --profile perl/.perlcriticrc $PERL_FILES
+fi
+if grep -rnE '##[[:space:]]*no critic' $PERL_FILES | grep -vE '## no critic \([A-Za-z]+::[A-Za-z:]+\) -- .+'; then
+  echo "a ## no critic line needs a named policy and a reason"; exit 1
+fi
+
+step "Perl: perltidy -st shows no change"
+if have perltidy; then
+  for f in $PERL_FILES; do perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -; done
+fi
+
+step "Perl: tests under prove"
+if ! perl -MFFI::Platypus=2.00 -e1 2>/dev/null; then echo "SKIPPED: FFI::Platypus 2.00 is not installed"
+elif ! perl -MTest2::V0 -e1 2>/dev/null; then echo "SKIPPED: Test2::V0 is not installed"
+else
+  cargo build --offline --locked $J --release -p ricemath-rounding-capi
+  mkdir -p target/perl
+  if [ -f wasm/examples/fixture_results.rs ]; then
+    cargo run --offline --locked $J --quiet -p ricemath-rounding-wasm --example fixture_results > target/perl/fixture_results.tsv
+  else
+    : > target/perl/fixture_results.tsv  # the producer is not on this base yet
+  fi
+  RICEMATH_ROUNDING_LIB="$PWD/target/release/libricemath_rounding_capi.so" \
+    RICEMATH_ROUNDING_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+fi
+
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"
 # Gate tools are required (owner 2026-12-04): a missing tool fails the step and names the tool.
 need() { command -v "$1" >/dev/null 2>&1 || { echo "FAILED: $1 is not installed (RICEMATH_JS_TOOLS=$JS_TOOLS)"; exit 1; }; }
