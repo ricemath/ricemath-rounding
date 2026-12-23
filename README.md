@@ -42,6 +42,7 @@ All six functions have C exports. Float functions support `double` and `float`.
 See [the C API guide](docs/c-api.md) for build steps and errors.
 
 A pure Go port of every function is in `go/` (package `rounding`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+A Perl binding of the C library (`Math::RiceMath::Rounding`, over FFI::Platypus) is in `perl/`; see [docs/perl.md](docs/perl.md).
 - [Excel XLL](docs/excel-xll.md)
 - [Excel add-in](docs/excel.md)
 
