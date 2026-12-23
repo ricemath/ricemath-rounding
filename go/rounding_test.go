@@ -55,25 +55,25 @@ func TestErrors(t *testing.T) {
 			if errors.Is(wrapped, errors.New("unrelated")) {
 				t.Error("matched an unrelated error")
 			}
-			switch original := tc.err.(type) {
-			case *InvalidInputError:
+			switch i {
+			case 0:
 				var target *InvalidInputError
-				if !errors.As(wrapped, &target) || target != original {
+				if !errors.As(wrapped, &target) || target != tc.err {
 					t.Error("As did not preserve InvalidInputError fields")
 				}
-			case *LengthError:
+			case 1:
 				var target *LengthError
-				if !errors.As(wrapped, &target) || target != original {
+				if !errors.As(wrapped, &target) || target != tc.err {
 					t.Error("As did not preserve LengthError fields")
 				}
-			case *OverflowError:
+			case 2:
 				var target *OverflowError
-				if !errors.As(wrapped, &target) || target != original {
+				if !errors.As(wrapped, &target) || target != tc.err {
 					t.Error("As did not preserve OverflowError fields")
 				}
-			case *WriteError:
+			case 3:
 				var target *WriteError
-				if !errors.As(wrapped, &target) || target != original {
+				if !errors.As(wrapped, &target) || target != tc.err {
 					t.Error("As did not preserve WriteError")
 				}
 			}

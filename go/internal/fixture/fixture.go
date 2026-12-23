@@ -4,6 +4,7 @@ package fixture
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 )
@@ -18,7 +19,7 @@ type Table struct {
 // It reports file errors, a missing header, or a row with the wrong field count.
 // For example, Read("../../../tests/fixtures/values.tsv") reads the oracle table.
 func Read(path string) (*Table, error) {
-	data, err := os.ReadFile(path) //nolint:gosec // The caller supplies the fixture path.
+	data, err := os.ReadFile(filepath.Clean(path))
 	if err != nil {
 		return nil, fmt.Errorf("read fixture: %w", err)
 	}
