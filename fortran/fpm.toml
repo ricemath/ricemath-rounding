@@ -1,0 +1,11 @@
+name = "ricemath-rounding"
+version = "0.0.0"
+license = "MIT OR Apache-2.0"
+description = "Fortran bindings for decimal rounding through the C library"
+[build]
+auto-executables = false
+auto-tests = true
+auto-examples = false
+link = ["ricemath_rounding_capi"]
+[library]
+source-dir = "src"
