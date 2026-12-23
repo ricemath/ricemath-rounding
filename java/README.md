@@ -1,6 +1,6 @@
 # Java rounding
 
-Languages: [Rust](../README.md) · [C](../docs/c-api.md) · [Python](../python/README.md) · [JavaScript](../wasm/js/README.md) · [Java](README.md)
+Languages: [Rust](../README.md) · [C](../docs/c-api.md) · [Python](../python/README.md) · [JavaScript](../wasm/js/README.md) · [R](../r/README.md) · [Fortran](../fortran/README.md) · [Java](README.md)
 
 Round decimal numbers with a rule you choose. Use `float`, `double` or whole `long` numbers.
 The package `com.ricemath.rounding` calls the C library. It needs Java 22 or later.
