@@ -7,7 +7,7 @@ is
    Zero : constant Real := 0.0;
    One  : constant Real := 1.0;
 
-   Huge : Real := Real'Last;
+   Huge : Real := Real'Last with Volatile;
    --  A variable, so that Huge * 2.0 is computed at run time (an infinity).
 
    function Infinity (Negative : Boolean) return Real
@@ -42,6 +42,8 @@ is
       return Step;
    end Epsilon;
 
+   function Special (Text : String) return Parsed;
+
    function Special (Text : String) return Parsed is
       Lower    : constant String := Ada.Characters.Handling.To_Lower (Text);
       Start    : Positive := Lower'First;
@@ -57,7 +59,9 @@ is
          if Word = "inf" or else Word = "infinity" then
             return (Valid => True, Value => Infinity (Negative));
          elsif Word = "nan" then
-            return (Valid => True, Value => Infinity (False) - Infinity (False));
+            return
+              (Valid => True,
+               Value  => Infinity (False) - Infinity (False));
          end if;
       end;
       return (Valid => False);
@@ -98,7 +102,9 @@ is
                      end if;
                   end if;
                end loop;
-               return (Valid => True, Value => Infinity (Text (Text'First) = '-'));
+               return
+                 (Valid => True,
+                  Value  => Infinity (Text (Text'First) = '-'));
             end if;
          end;
          return (Valid => False);
