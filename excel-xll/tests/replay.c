@@ -151,7 +151,7 @@ static void replay_note(replay_counts *c, const char *name, const char *why)
 static void replay_compare(replay_counts *c, const char *name, const XLOPER12 *got, const char *expect,
                            const char *status_text, bool is_int)
 {
-    const int status = atoi(status_text);
+    const int status = status_text[0] - '0';
     if (status != 0) {
         const int32_t want = (status == 1) ? xlerrNum : xlerrValue;
         if (got->xltype != xltypeErr || got->val.err != want) {
@@ -223,7 +223,7 @@ static bool replay_args(const char *id, char *list, double a[REPLAY_ARGS])
  * gives #NUM! for it) and a text above 255 characters does not fit an Excel string. */
 static bool replay_skipped(bool is_div, const double a[REPLAY_ARGS], const char *result, const char *status)
 {
-    const bool ok = atoi(status) == 0;
+    const bool ok = strcmp(status, "0") == 0;
     double want = 0.0;
     const bool wide_arg = is_div && (a[0] > REPLAY_EXACT_INT || a[0] < -REPLAY_EXACT_INT ||
                                      a[1] > REPLAY_EXACT_INT || a[1] < -REPLAY_EXACT_INT);
