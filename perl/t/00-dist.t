@@ -1,30 +1,45 @@
+package main;
+
 use strict;
 use warnings;
-use Test2::V0;
+use Carp qw(croak);
 use File::Find;
+use Test2::V0;
+
+sub read_lines {
+    my ($path) = @_;
+    open my $fh, '<', $path or croak "cannot open $path: $!";
+    my @lines = <$fh>;
+    close $fh or croak "cannot close $path: $!";
+    chomp @lines;
+    return @lines;
+}
 
 my %on_disk;
 find(
     {   no_chdir => 1,
-        wanted   => sub { -f $_ and ( my $p = $_ ) =~ s{\Aperl/}{} and $on_disk{$p} = 1 },
+        wanted   => sub {
+            return if !-f $_;
+            my $path = $_;
+            $path =~ s{\Aperl/}{}xms;
+            $on_disk{$path} = 1;
+        },
     },
     'perl'
 );
 delete $on_disk{MANIFEST};
 
-open my $fh, '<', 'perl/MANIFEST' or die "no MANIFEST: $!";
-my %listed = map { chomp; ( $_ => 1 ) } grep { /\S/ } <$fh>;
-close $fh;
+my %listed = map { ( $_ => 1 ) } grep {m{\S}xms} read_lines('perl/MANIFEST');
 
-for my $f ( sort keys %on_disk ) { ok( $listed{$f} || $f eq 'MANIFEST', "in MANIFEST: $f" ) }
-for my $f ( sort keys %listed ) { ok( -e "perl/$f", "exists: $f" ) }
+for my $file ( sort keys %on_disk ) { ok( $listed{$file},  "in MANIFEST: $file" ) }
+for my $file ( sort keys %listed )  { ok( -e "perl/$file", "exists: $file" ) }
 
-open my $cf, '<', 'Cargo.toml' or die "no Cargo.toml: $!";
-my ($cargo) = map { /\Aversion\s*=\s*"([^"]+)"/ ? $1 : () } <$cf>;
-close $cf;
+my ($cargo) = map { m{\Aversion \s* = \s* "([^"]+)"}xms ? $1 : () } read_lines('Cargo.toml');
 
 require Math::RiceMath::Rounding;
 is( $Math::RiceMath::Rounding::VERSION, $cargo, 'VERSION equals Cargo.toml' );
 ok( Math::RiceMath::Rounding->can('VERSION'), 'module loads' );
 
 done_testing;
+
+1;
