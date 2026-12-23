@@ -128,6 +128,8 @@ static void check_udf(HMODULE xll, const char *c_id, double ok_args[4], double b
 
 #include "replay.c" // NOLINT(bugprone-suspicious-include): the replay shares the statics of this unit
 
+#include "docs.c" // NOLINT(bugprone-suspicious-include): the document check shares the statics of this unit
+
 /* A text UDF gives the C bytes for one valid input and #NUM! for an invalid argument. */
 typedef int32_t (*c_text_fn)(double, uint32_t, int32_t, int32_t, uint8_t *, size_t, size_t *, rm_rounding_detail *);
 
@@ -248,6 +250,7 @@ int main(int argc, char **argv)
     check_text_udf(xll, "fixed", rm_rounding_write_fixed);
     check_text_udf(xll, "scientific", rm_rounding_write_scientific);
 
+    docs_check(xll);
     check_results_file(argv[2]);
     replay_results(xll, argv[2]);
     (void)printf("harness: %d checks, %d failures\n", g_checks, g_failures);

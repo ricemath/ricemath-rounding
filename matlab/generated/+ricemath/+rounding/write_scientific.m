@@ -1,6 +1,7 @@
-function out = write_scientific(x, decimals, mode, reading)
+function [out, err] = write_scientific(x, decimals, mode, reading)
 % WRITE_SCIENTIFIC Write scientific text with an exponent after e.
 %   out = ricemath.rounding.write_scientific(x, decimals, mode, reading)
+%   [out, err] = ricemath.rounding.write_scientific(x, decimals, mode, reading)
 %
 %   Inputs
 %     x: real array (double or single; single uses the f32 export)
@@ -11,10 +12,16 @@ function out = write_scientific(x, decimals, mode, reading)
 %
 %   Outputs
 %     out: cell array of char (a char row for scalar input), shape of the inputs
+%     err: with two outputs, [] on success, or a struct (status, kind_name, message,
+%       argument, reason) for a C status; then the result is [] and nothing is thrown
 %
 %   Errors
 %     ricemath:rounding:input, :length, :overflow, :null, :internal with the C detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_rounding_call('write_scientific', x, decimals, mode, reading);
+    if nargout > 1
+        [out, err] = ricemath_rounding_call('write_scientific', x, decimals, mode, reading);
+    else
+        out = ricemath_rounding_call('write_scientific', x, decimals, mode, reading);
+    end
 end
