@@ -1,5 +1,4 @@
 with AUnit.Assertions;
-with Ada.Strings.Unbounded;
 with Ada.Unchecked_Conversion;
 with Fixture_Reader;
 with Interfaces;
@@ -18,6 +17,8 @@ package body Decimals_Checks is
 
    Max_Figures : constant Interfaces.Unsigned_32 :=
      Interfaces.Unsigned_32'Last;
+
+   type Figure_List is array (Positive range <>) of Interfaces.Unsigned_32;
 
    Modes : constant array (Positive range <>) of Mode :=
      [Half_Even, Half_Up, Half_Down, Up, Down, Ceiling, Floor];
@@ -92,6 +93,8 @@ package body Decimals_Checks is
 
       subtype Result is Places.Result;
 
+      type Real_List is array (Positive range <>) of Real;
+
       procedure Judge
         (Got : Result; Name, Args, Error, Value : String; Tolerance : Long_Float)
       is
@@ -150,7 +153,7 @@ package body Decimals_Checks is
          Tiny : constant Real := Ops.Parse ("1e-45").Value;
       begin
          --  Rust: input_rules (decimals).
-         for X of [Nan, Inf, -Inf] loop
+         for X of Real_List'[Nan, Inf, -Inf] loop
             Check (Is_Invalid (Places.Round_Decimals (X, 0, Half_Even, Exact), "x"),
                    Tag & " decimals x");
             Check (Is_Invalid (Figs.Round_Significant (X, 1, Half_Even, Exact), "x"),
@@ -163,7 +166,7 @@ package body Decimals_Checks is
          Check (Is_Invalid (Places.Round_Decimals (1.0, -1101, Half_Even, Exact), "decimals"),
                 Tag & " decimals -1101");
          --  Rust: input_rules_name_the_argument (figures).
-         for X of [Zero, Neg0, 1.0, Real'Last] loop
+         for X of Real_List'[Zero, Neg0, 1.0, Real'Last] loop
             Check (Is_Invalid (Figs.Round_Significant (X, 0, Half_Even, Shortest), "figures"),
                    Tag & " figures 0");
          end loop;
@@ -176,7 +179,7 @@ package body Decimals_Checks is
                 Tag & " 1250 to two figures");
          --  Rust: zero_carry_and_large_precisions.
          for How in Reading loop
-            for X of [Zero, Neg0] loop
+            for X of Real_List'[Zero, Neg0] loop
                Check (Is_Value (Figs.Round_Significant (X, 1, Up, How), X),
                       Tag & " zero keeps its sign");
                Check (Is_Value (Places.Round_Decimals (X, 3, Up, How), X),
@@ -184,7 +187,7 @@ package body Decimals_Checks is
             end loop;
             Check (Is_Value (Figs.Round_Significant (-9.99, 2, Half_Even, How), -10.0),
                    Tag & " carry");
-            for Figures of [309, 1000, 1074, 1400, Max_Figures] loop
+            for Figures of Figure_List'[309, 1000, 1074, 1400, Max_Figures] loop
                Check (Is_Value (Figs.Round_Significant (Real'Last, Figures, Down, How), Real'Last),
                       Tag & " large precision");
                Check (Is_Value (Figs.Round_Significant (Tiny, Figures, Half_Even, How), Tiny),
@@ -203,7 +206,7 @@ package body Decimals_Checks is
                   declare
                      X : constant Real := Real (N * 7) * 137.0;
                   begin
-                     for Figures of [1, 2, 3, 4, 5, 8, 16, 100, Max_Figures] loop
+                     for Figures of Figure_List'[1, 2, 3, 4, 5, 8, 16, 100, Max_Figures] loop
                         declare
                            First : constant Result := Figs.Round_Significant (X, Figures, Rule, How);
                         begin
@@ -313,7 +316,7 @@ package body Decimals_Checks is
          begin
             for How in Reading loop
                for Rule of Modes loop
-                  for Figures of [1, 7, 17, 1100, Max_Figures] loop
+                  for Figures of Figure_List'[1, 7, 17, 1100, Max_Figures] loop
                      declare
                         A : constant Long_Places.Result :=
                           Long_Figs.Round_Significant (Wide, Figures, Rule, How);
@@ -340,7 +343,7 @@ package body Decimals_Checks is
                end loop;
             end loop;
             if Long_Ops.Is_Finite (Wide) then
-               for Figures of [1, 2, 4, 5, 7, 8, 16, 17, 100] loop
+               for Figures of Figure_List'[1, 2, 4, 5, 7, 8, 16, 17, 100] loop
                   declare
                      First : constant Long_Places.Result :=
                        Long_Figs.Round_Significant (Wide, Figures, Half_Even, Shortest);
