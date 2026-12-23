@@ -202,6 +202,21 @@ static mxArray *rm_function_names(void)
     return cells;
 }
 
+/* Run the function at index fn; a null result means a wrong name or argument count. */
+static mxArray *rm_dispatch(size_t fn, int nrhs, const mxArray *prhs[])
+{
+    if (fn >= RM_COUNT || nrhs != ((rm_table[fn].cls == RM_CLS_DIV) ? 4 : 5)) {
+        return NULL;
+    }
+    if (rm_table[fn].cls == RM_CLS_REAL) {
+        return rm_run_real(fn, &rm_table[fn], prhs);
+    }
+    if (rm_table[fn].cls == RM_CLS_TEXT) {
+        return rm_run_text(fn, &rm_table[fn], prhs);
+    }
+    return rm_run_div(fn, prhs);
+}
+
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     char name[RM_NAME_MAX];
@@ -218,22 +233,11 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         plhs[0] = rm_function_names();
         return;
     }
-    for (fn = 0U; fn < RM_COUNT; fn++) {
-        if (strcmp(name, rm_table[fn].name) == 0) {
-            break;
-        }
+    while (fn < RM_COUNT && strcmp(name, rm_table[fn].name) != 0) {
+        fn++;
     }
-    if (fn >= RM_COUNT) {
-        mexErrMsgIdAndTxt(RM_ID_INPUT, "unknown function name");
-    }
-    if (nrhs != ((rm_table[fn].cls == RM_CLS_DIV) ? 4 : 5)) {
-        mexErrMsgIdAndTxt(RM_ID_INPUT, "wrong number of arguments");
-    }
-    if (rm_table[fn].cls == RM_CLS_REAL) {
-        plhs[0] = rm_run_real(fn, &rm_table[fn], prhs);
-    } else if (rm_table[fn].cls == RM_CLS_TEXT) {
-        plhs[0] = rm_run_text(fn, &rm_table[fn], prhs);
-    } else {
-        plhs[0] = rm_run_div(fn, prhs);
+    plhs[0] = rm_dispatch(fn, nrhs, prhs);
+    if (plhs[0] == NULL) {
+        mexErrMsgIdAndTxt(RM_ID_INPUT, "unknown function name or wrong number of arguments");
     }
 }
