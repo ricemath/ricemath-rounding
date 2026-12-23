@@ -2,13 +2,6 @@ package body Ricemath_Rounding.Format
   with SPARK_Mode => Off
 is
 
-   procedure Put (Item : in out Output; Part : String);
-   procedure Zeros (Item : in out Output; Count : Natural);
-   function Image_Int (Item : Integer) return String;
-   procedure Finish
-     (Item : Output; Buffer : out String; Result : out Status);
-
-
    use type Interfaces.Unsigned_32;
 
    Room : constant := 4000;
@@ -20,6 +13,29 @@ is
       Len  : Natural := 0;
       Full : Boolean := False;
    end record;
+
+   procedure Put (Item : in out Output; Part : String);
+   procedure Zeros (Item : in out Output; Count : Natural);
+   function Image_Int (Item : Integer) return String;
+   procedure Part
+     (Item  : in out Output;
+      Digit : Places.Digits_Text;
+      From  : Natural;
+      To    : Natural;
+      Width : Natural);
+   procedure Round_At
+     (Digit    : in out Places.Digits_Text;
+      Negative : Boolean;
+      Cut      : Natural;
+      Rule     : Mode);
+   procedure Prepare
+     (X        : Real;
+      Decimals : Interfaces.Unsigned_32;
+      How      : Reading;
+      Digit    : out Places.Digits_Text;
+      Result   : out Status);
+   procedure Finish
+     (Item : Output; Buffer : out String; Result : out Status);
 
    procedure Put (Item : in out Output; Part : String) is
    begin

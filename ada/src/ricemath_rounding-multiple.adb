@@ -2,6 +2,30 @@ package body Ricemath_Rounding.Multiple
   with SPARK_Mode => Off
 is
 
+   subtype Limb is Interfaces.Unsigned_32;
+   subtype Wide is Interfaces.Unsigned_64;
+
+   Limb_Count : constant := 192;
+   --  Number of 32-bit limbs of the fixed integer.
+
+   Digit_Room : constant := 1900;
+   --  Room for the decimal digits of the fixed integer.
+
+   type Limb_Array is array (0 .. Limb_Count - 1) of Limb;
+
+   --  An unsigned integer of 6144 bits. An operation that needs more bits
+   --  sets Ok to False.
+   type Big is record
+      Limbs : Limb_Array := [others => 0];
+   end record;
+
+   --  A float size as Mantissa * Base ** Exponent, with Base 2 (Exact) or
+   --  10 (Shortest).
+   type Parts is record
+      Mantissa : Wide := 0;
+      Exponent : Integer := 0;
+   end record;
+
    function Image_Int (Item : Integer) return String;
    function From_U64 (Value : Wide) return Big;
    function Is_Zero (Item : Big) return Boolean;
@@ -27,28 +51,27 @@ is
      (X : Real; How : Reading; Item : out Parts; Ok : out Boolean);
    function Decimal (Item : Big) return String;
    function Magnitude (Item : Whole) return Wide;
-
+   procedure Align
+     (Top_Part, Bottom_Part : in out Big;
+      Gap                   : Integer;
+      How                   : Reading;
+      Ok                    : in out Boolean);
+   procedure Scale_Back
+     (Quotient : in out Big;
+      Step     : Parts;
+      How      : Reading;
+      Size     : out Real;
+      Ok       : in out Boolean);
+   procedure Multiple_Of
+     (X, Step : Real;
+      Rule    : Mode;
+      How     : Reading;
+      Size    : out Real;
+      Ok      : out Boolean);
 
    use type Interfaces.Unsigned_32;
    use type Interfaces.Unsigned_64;
    use type Interfaces.Integer_64;
-
-   subtype Limb is Interfaces.Unsigned_32;
-   subtype Wide is Interfaces.Unsigned_64;
-
-   Limb_Count : constant := 192;
-   --  Number of 32-bit limbs of the fixed integer.
-
-   Digit_Room : constant := 1900;
-   --  Room for the decimal digits of the fixed integer.
-
-   type Limb_Array is array (0 .. Limb_Count - 1) of Limb;
-
-   --  An unsigned integer of 6144 bits. An operation that needs more bits
-   --  sets Ok to False.
-   type Big is record
-      Limbs : Limb_Array := [others => 0];
-   end record;
 
    function Image_Int (Item : Integer) return String is
       Text : constant String := Integer'Image (Item);
@@ -256,13 +279,6 @@ is
          end if;
       end loop;
    end Divide;
-
-   --  A float size as Mantissa * Base ** Exponent, with Base 2 (Exact) or
-   --  10 (Shortest).
-   type Parts is record
-      Mantissa : Wide := 0;
-      Exponent : Integer := 0;
-   end record;
 
    --  Splits a positive finite float. Ok is False when the text does not
    --  give a mantissa that fits in 64 bits.
