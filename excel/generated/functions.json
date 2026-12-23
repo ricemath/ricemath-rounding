@@ -1,0 +1,208 @@
+{
+  "functions": [
+    {
+      "id": "DECIMALS",
+      "name": "DECIMALS",
+      "description": "Round to a number of decimal places.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "The number to round (any finite double).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "decimals",
+          "description": "Decimal places, a whole number from -2147483648 to 2147483647.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mode",
+          "description": "Mode code: 0 halfEven, 1 halfUp, 2 halfDown, 3 up, 4 down, 5 ceiling, 6 floor.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reading",
+          "description": "Reading code: 0 exact binary value, 1 shortest decimal text.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FIGURES",
+      "name": "FIGURES",
+      "description": "Round to a number of significant figures.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "The number to round (any finite double).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "figures",
+          "description": "Significant figures, a whole number from 0 to 4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mode",
+          "description": "Mode code: 0 halfEven, 1 halfUp, 2 halfDown, 3 up, 4 down, 5 ceiling, 6 floor.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reading",
+          "description": "Reading code: 0 exact binary value, 1 shortest decimal text.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FORMAT_FIXED",
+      "name": "FORMAT_FIXED",
+      "description": "Write a number as fixed decimal text.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "The number to write (any finite double).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "decimals",
+          "description": "Decimal places, a whole number from 0 to 4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mode",
+          "description": "Mode code: 0 halfEven, 1 halfUp, 2 halfDown, 3 up, 4 down, 5 ceiling, 6 floor.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reading",
+          "description": "Reading code: 0 exact binary value, 1 shortest decimal text.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "string",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FORMAT_SCIENTIFIC",
+      "name": "FORMAT_SCIENTIFIC",
+      "description": "Write a number as scientific decimal text.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "The number to write (any finite double).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "decimals",
+          "description": "Decimal places of the mantissa, a whole number from 0 to 4294967295.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mode",
+          "description": "Mode code: 0 halfEven, 1 halfUp, 2 halfDown, 3 up, 4 down, 5 ceiling, 6 floor.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reading",
+          "description": "Reading code: 0 exact binary value, 1 shortest decimal text.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "string",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MULTIPLE",
+      "name": "MULTIPLE",
+      "description": "Round to a multiple of a step.",
+      "parameters": [
+        {
+          "name": "x",
+          "description": "The number to round (any finite double).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "step",
+          "description": "The step, a finite double that is not zero, in the unit of x.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mode",
+          "description": "Mode code: 0 halfEven, 1 halfUp, 2 halfDown, 3 up, 4 down, 5 ceiling, 6 floor.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reading",
+          "description": "Reading code: 0 exact binary value, 1 shortest decimal text.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DIVIDE_ROUNDED",
+      "name": "DIVIDE_ROUNDED",
+      "description": "Divide two whole numbers and round the quotient.",
+      "parameters": [
+        {
+          "name": "a",
+          "description": "The dividend, a whole number from -9007199254740991 to 9007199254740991.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "The divisor, a whole number from -9007199254740991 to 9007199254740991, not zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mode",
+          "description": "Mode code: 0 halfEven, 1 halfUp, 2 halfDown, 3 up, 4 down, 5 ceiling, 6 floor.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "string",
+        "dimensionality": "scalar"
+      }
+    }
+  ]
+}
