@@ -387,15 +387,17 @@ func TestEightGoroutinesGetTheirOwnResults(t *testing.T) {
 					}
 					continue
 				}
+				places := uint32(id) //nolint:gosec // id is below 8
+				signed := int32(id)  //nolint:gosec // id is below 8
 				var sb strings.Builder
-				if err := WriteFixed(x, uint32(id), rounding.ModeHalfEven, rounding.ReadingExact, &sb); err != nil {
+				if err := WriteFixed(x, places, rounding.ModeHalfEven, rounding.ReadingExact, &sb); err != nil {
 					results <- goroutineResult{id: id, err: err.Error()}
 					continue
 				}
-				v, err := RoundDecimals(x, int32(id), rounding.ModeHalfEven, rounding.ReadingExact)
-				want, _ := rounding.RoundDecimals(x, int32(id), rounding.ModeHalfEven, rounding.ReadingExact)
+				v, err := RoundDecimals(x, signed, rounding.ModeHalfEven, rounding.ReadingExact)
+				want, _ := rounding.RoundDecimals(x, signed, rounding.ModeHalfEven, rounding.ReadingExact)
 				var ref strings.Builder
-				_ = rounding.WriteFixed(x, uint32(id), rounding.ModeHalfEven, rounding.ReadingExact, &ref)
+				_ = rounding.WriteFixed(x, places, rounding.ModeHalfEven, rounding.ReadingExact, &ref)
 				if err != nil || v != want || sb.String() != ref.String() {
 					results <- goroutineResult{id: id, text: sb.String(), err: fmt.Sprintf("got %v %v, want %v %s", v, err, want, ref.String())}
 				}
