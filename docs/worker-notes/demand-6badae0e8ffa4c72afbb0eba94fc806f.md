@@ -5,3 +5,4 @@ Run focused tests and the project gate to verify the change.
 The header has 11 exports and no callbacks or slices. Java 25 can compile release 22; start with header coverage and fixture replay tests.
 - 2026-12-23T10:21:42Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-6badae0e8ffa4c72afbb0eba94fc806f.md, java/src/test/java/com/ricemath/rounding/ReplayTest.java.
 The first replay test fails because the Java API is absent, as expected. Added the loader and error type; now implement all overloads and check strict compilation.
+All 12831 fixture rows pass with exact numeric comparison, signed zeros, C errors, and four concurrent callers. Strict Java compilation passes; finish Javadoc field descriptions and loader subprocess checks.
