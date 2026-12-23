@@ -359,7 +359,8 @@ ADA_X="-XADA_BUILD_DIR=$ADA_OUT"
 ada_need() { command -v "$1" >/dev/null 2>&1 || { echo "ERROR: required Ada tool $1 is not installed"; exit 1; }; }
 for tool in gnat gprbuild gnatformat gnatcheck gnatprove; do ada_need "$tool"; done
 ADA_AUNIT=""
-for d in ${GPR_PROJECT_PATH//:/ } /usr/share/gpr /usr/local/share/gpr "$HOME/.local/share/gpr"; do
+GPR_DIRS="${GPR_PROJECT_PATH:-}"
+for d in ${GPR_DIRS//:/ } /usr/share/gpr /usr/local/share/gpr "$HOME/.local/share/gpr"; do
   [ -f "$d/aunit.gpr" ] && ADA_AUNIT="$d/aunit.gpr"
 done
 [ -n "$ADA_AUNIT" ] || { echo "ERROR: required Ada tool AUnit (aunit.gpr) is not installed"; exit 1; }
