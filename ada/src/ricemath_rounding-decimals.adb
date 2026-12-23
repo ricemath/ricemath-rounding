@@ -19,6 +19,42 @@ is
 
    type Limbs is array (1 .. 800) of Natural;
 
+   function Image_Int (Item : Integer) return String;
+
+   procedure Multiply
+     (Item   : in out Limbs;
+      Count  : in out Natural;
+      Factor : Long_Long_Integer);
+
+   procedure Split
+     (Item : Real; Mantissa : out Long_Long_Integer; Power : out Integer);
+
+   procedure Expand (Item : Real; Result : out Expansion);
+
+   procedure Exact_Text
+     (Item : Expansion; Raw : out Buffer; Last : out Natural);
+
+   procedure Leading
+     (Item  : Expansion;
+      First : Positive;
+      Count : Positive;
+      Part  : out String;
+      Point : out Integer);
+
+   procedure Plain
+     (Part : String; Point : Integer; Raw : out Buffer; Last : out Natural);
+
+   procedure Shortest_Text
+     (Item : Expansion; Size_Of : Real; Raw : out Buffer; Last : out Natural);
+
+   procedure Dropped
+     (Item : Digits_Text;
+      Cut  : Natural;
+      Half : out Half_Kind;
+      Zero : out Boolean);
+
+   function Fail (Name : String) return Result;
+
    function Image_Int (Item : Integer) return String is
       Text : constant String := Integer'Image (Item);
    begin
@@ -161,7 +197,9 @@ is
       end if;
       Up :=
         Next > '5'
-        or else (Next = '5' and then (Rest or else Character'Pos (Part (Count)) mod 2 = 1));
+        or else
+          (Next = '5'
+           and then (Rest or else Character'Pos (Part (Count)) mod 2 = 1));
       if Up then
          for I in reverse 1 .. Count loop
             if Part (I) = '9' then
@@ -171,7 +209,7 @@ is
                return;
             end if;
          end loop;
-         Part (1) := '1';
+         Part (Part'First) := '1';
          Point := Point + 1;
       end if;
    end Leading;
