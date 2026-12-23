@@ -165,7 +165,7 @@ rm -rf target/nuget-native target/nuget-pkg target/nuget-cache
 mkdir -p "target/nuget-native/$CS_RID" target/nuget-pkg
 cp "target/release/$CS_LIB" "target/nuget-native/$CS_RID/"
 dotnet pack csharp/src/RiceMath.Rounding.csproj -c Release --nologo -v q -p:NativeRoot="$PWD/target/nuget-native" -o target/nuget-pkg
-python3 -I tools/check_nupkg.py "$CS_VERSION" "$CS_RID" "$CS_LIB"
+python3 -I csharp/check_nupkg.py "$CS_VERSION" "$CS_RID" "$CS_LIB"
 env -u RICEMATH_ROUNDING_LIB dotnet run --project csharp/package-test/RiceMath.Rounding.PackageTests.csproj -c Release --nologo -v q \
   -p:PackageVersion="$CS_VERSION" -p:RestoreSources="$PWD/target/nuget-pkg" -p:RestorePackagesPath="$PWD/target/nuget-cache"
 
