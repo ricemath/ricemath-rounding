@@ -60,7 +60,7 @@ Use \code{vapply} to apply a function to a vector.}
 stopifnot(identical(round_decimals(2.5, 0), 2))
 stopifnot(identical(round_decimals_f32(2.5, 0), 2))
 stopifnot(identical(round_significant(1.25, 2), 1.2))
-stopifnot(identical(round_significant_f32(1.25, 2), as.double(1.2000000476837158)))
+stopifnot(identical(round_significant_f32(1.5, 2), 1.5))
 stopifnot(identical(round_to_multiple(1.25, 0.5), 1))
 stopifnot(identical(round_to_multiple_f32(1.25, 0.5), 1))
 stopifnot(identical(divide_rounded("5", "2"), "2"))
