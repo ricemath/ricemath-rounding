@@ -1,8 +1,0 @@
-ROUNDING-ADA-1: Ada crate, error types, AUnit tests and Ada gate steps
-
-Adds ada/ (ricemath_rounding), the Error value type with the Rust Display
-texts, Max_Decimals, Mode and Reading, a generic float package, AUnit tests,
-all Ada steps of tools/gate.sh and an AGENTS.md item.
-Not run here: the test binary and gnatcheck (the sandbox refused them).
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
