@@ -83,7 +83,7 @@ enum {
 enum {
     xlSpecial = 0x4000,
     xlfRegister = 149,
-    xlFree = 0 | xlSpecial,
+    xlFree = xlSpecial, /* number 0 with the special bit */
     xlCoerce = 2 | xlSpecial,
     xlGetName = 9 | xlSpecial
 };
