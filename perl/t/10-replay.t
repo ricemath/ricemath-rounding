@@ -27,7 +27,7 @@ note 'replayed '
     . scalar @{$rows}
     . ' lines; differences '
     . scalar @diff;
-note $_ for @diff[ 0 .. ( @diff > 10 ? 9 : $#diff ) ];
+diag $_ for @diff[ 0 .. ( @diff > 10 ? 9 : $#diff ) ];
 is( scalar @diff, 0, 'every line has the same status, bits and detail' );
 ok( $seen{$_}, "function $_ has a line" ) for function_names();
 
