@@ -1,9 +1,9 @@
 function varargout = ricemath_rounding_call(name, varargin)
-% RICEMATH_ROUNDING_CALL Check the arguments and call the MEX gateway.
-%   out = ricemath_rounding_call(name, ...) is used by ricemath.rounding wrappers.
-%   All numbers come from the C library; this function only checks classes.
-%
-%   Copyright (c) 2026 Kevin J. Rice
+    % RICEMATH_ROUNDING_CALL Check the arguments and call the MEX gateway.
+    %   out = ricemath_rounding_call(name, ...) is used by ricemath.rounding wrappers.
+    %   All numbers come from the C library; this function only checks classes.
+    %
+    %   Copyright (c) 2026 Kevin J. Rice
     nargs = numel(varargin);
     for k = 1:nargs
         if ~isnumeric(varargin{k}) || ~isreal(varargin{k})

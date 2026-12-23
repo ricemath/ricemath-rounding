@@ -132,7 +132,7 @@ static mxArray *rm_run_text(size_t fn, const rm_entry *e, const mxArray *prhs[])
     for (size_t i = 0U; i < n; i++) {
         double x = rm_elem(prhs[1], i);
         double p = rm_param(rm_elem(prhs[2], i), e->ptype);
-        mxSetCell(cells, i, rm_text_one(fn, single, x, p, opt));
+        mxSetCell(cells, (mwIndex)i, rm_text_one(fn, single, x, p, opt));
     }
     return cells;
 }
@@ -197,7 +197,7 @@ static mxArray *rm_function_names(void)
     mwSize dims[2] = {RM_COUNT, 1};
     mxArray *cells = mxCreateCellArray(2, dims);
     for (size_t i = 0U; i < RM_COUNT; i++) {
-        mxSetCell(cells, i, mxCreateString(rm_table[i].name));
+        mxSetCell(cells, (mwIndex)i, mxCreateString(rm_table[i].name));
     }
     return cells;
 }
@@ -218,10 +218,12 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         plhs[0] = rm_function_names();
         return;
     }
-    while (fn < RM_COUNT && strcmp(name, rm_table[fn].name) != 0) {
-        fn++;
+    for (fn = 0U; fn < RM_COUNT; fn++) {
+        if (strcmp(name, rm_table[fn].name) == 0) {
+            break;
+        }
     }
-    if (fn == RM_COUNT) {
+    if (fn >= RM_COUNT) {
         mexErrMsgIdAndTxt(RM_ID_INPUT, "unknown function name");
     }
     if (nrhs != ((rm_table[fn].cls == RM_CLS_DIV) ? 4 : 5)) {

@@ -1,7 +1,7 @@
 function test_part1()
-% TEST_PART1 Octave tests of the MEX gateway and the ricemath.rounding wrappers.
-%
-%   Copyright (c) 2026 Kevin J. Rice
+    % TEST_PART1 Octave tests of the MEX gateway and the ricemath.rounding wrappers.
+    %
+    %   Copyright (c) 2026 Kevin J. Rice
 end
 
 %!test

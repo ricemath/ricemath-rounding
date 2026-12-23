@@ -322,4 +322,46 @@ if have_go "cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-end
   (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go build ./... && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 fi
 
+# MATLAB/Octave over the C library (MATLAB `mex` and `checkcode` are documented, not run).
+# Gate tools are required (owner 2026-12-04): a missing tool fails the step and names the tool.
+mneed() { command -v "$1" >/dev/null 2>&1 || { echo "FAILED: $1 is not installed (MATLAB step)"; exit 1; }; }
+M_START=$SECONDS
+
+step "MATLAB: generated files match the C header"
+python3 -I tools/matlab/gen_mex.py --check
+
+step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
+for tool in mh_style mh_lint mh_metric; do mneed "$tool"; done
+mh_style matlab
+mh_lint matlab
+mh_metric --ci matlab
+if grep -rnE 'mh:ignore_style' matlab --include='*.m' | grep -vE 'mh:ignore_style -- [^ ]'; then
+  echo "FAILED: mh:ignore_style without a reason"; exit 1
+fi
+if grep -rnE 'pragma Justify' matlab --include='*.m' | grep -vE 'pragma Justify\([^,]+,[^,]+, *"[^"]+"\)'; then
+  echo "FAILED: pragma Justify without a reason"; exit 1
+fi
+
+step "MATLAB: MEX gateway C lint"
+for tool in mkoctfile gcc clang-tidy cppcheck; do mneed "$tool"; done
+M_OCT_INC="$(mkoctfile -p OCTINCLUDEDIR)"
+M_INC="-Icapi/include -Imatlab/src -Imatlab/generated"
+gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $M_INC -isystem "$M_OCT_INC" -c matlab/src/mex_core.c -o /dev/null
+clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_INC -isystem "$M_OCT_INC"
+cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $M_INC matlab/src/mex_core.c
+
+step "MATLAB: mkoctfile --mex build and Octave tests"
+for tool in octave mkoctfile; do mneed "$tool"; done
+cargo build --offline --locked $J --release -p ricemath-rounding-capi
+mkdir -p target/matlab
+CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_rounding_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_rounding_mex.mex
+if [ -f wasm/examples/fixture_results.rs ]; then
+  cargo run --offline --locked $J --quiet -p ricemath-rounding-wasm --example fixture_results > target/matlab/fixture_results.tsv
+else
+  echo "NOTE: the fixture results program is not on this base; the results file is empty"
+  : > target/matlab/fixture_results.tsv
+fi
+RICEMATH_ROUNDING_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+echo "MATLAB steps: $((SECONDS - M_START)) seconds"
+
 printf '\nGATE GREEN\n'
