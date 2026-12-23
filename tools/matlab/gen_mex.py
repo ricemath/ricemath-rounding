@@ -234,9 +234,10 @@ def wrapper(f: dict) -> str:
         )
     res = "q" if cls == "DIV" else "out"
     lines = [
-        f"function {res} = {name}({args})",
+        f"function [{res}, err] = {name}({args})",
         f"% {name.upper()} {summary}",
         f"%   {res} = ricemath.rounding.{name}({args})",
+        f"%   [{res}, err] = ricemath.rounding.{name}({args})",
         "%",
         "%   Inputs",
         f"%     {xdoc}",
@@ -257,6 +258,8 @@ def wrapper(f: dict) -> str:
         "%",
         "%   Outputs",
         f"%     {outdoc}",
+        "%     err: with two outputs, [] on success, or a struct (status, kind_name, message,",
+        "%       argument, reason) for a C status; then the result is [] and nothing is thrown",
         "%",
         "%   Errors",
         (
@@ -265,7 +268,11 @@ def wrapper(f: dict) -> str:
         ),
         "%",
         f"%   {COPYRIGHT}",
-        f"    {res} = {call};",
+        "    if nargout > 1",
+        f"        [{res}, err] = {call};",
+        "    else",
+        f"        {res} = {call};",
+        "    end",
         "end",
         "",
     ]

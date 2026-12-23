@@ -1,6 +1,7 @@
-function out = write_fixed(x, decimals, mode, reading)
+function [out, err] = write_fixed(x, decimals, mode, reading)
 % WRITE_FIXED Write fixed-point text with trailing zeros.
 %   out = ricemath.rounding.write_fixed(x, decimals, mode, reading)
+%   [out, err] = ricemath.rounding.write_fixed(x, decimals, mode, reading)
 %
 %   Inputs
 %     x: real array (double or single; single uses the f32 export)
@@ -11,10 +12,16 @@ function out = write_fixed(x, decimals, mode, reading)
 %
 %   Outputs
 %     out: cell array of char (a char row for scalar input), shape of the inputs
+%     err: with two outputs, [] on success, or a struct (status, kind_name, message,
+%       argument, reason) for a C status; then the result is [] and nothing is thrown
 %
 %   Errors
 %     ricemath:rounding:input, :length, :overflow, :null, :internal with the C detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_rounding_call('write_fixed', x, decimals, mode, reading);
+    if nargout > 1
+        [out, err] = ricemath_rounding_call('write_fixed', x, decimals, mode, reading);
+    else
+        out = ricemath_rounding_call('write_fixed', x, decimals, mode, reading);
+    end
 end

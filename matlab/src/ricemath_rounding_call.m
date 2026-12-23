@@ -19,5 +19,34 @@ function varargout = ricemath_rounding_call(name, varargin)
         end
         varargin(2:nargs) = cellfun(@double, varargin(2:nargs), 'UniformOutput', false);
     end
-    [varargout{1:max(nargout, 1)}] = ricemath_rounding_mex(name, varargin{:});
+    if nargout < 2
+        [varargout{1:max(nargout, 1)}] = ricemath_rounding_mex(name, varargin{:});
+        return
+    end
+    try
+        varargout{1} = ricemath_rounding_mex(name, varargin{:});
+        varargout{2} = [];
+    catch caught
+        err = status_struct(caught);
+        if isempty(err)
+            rethrow(caught);
+        end
+        varargout{1} = [];
+        varargout{2} = err;
+    end
+end
+
+function err = status_struct(caught)
+    % STATUS_STRUCT The err struct of a C status error, or [] for any other error.
+    kinds = {'input', 'length', 'overflow', 'null', 'internal'};
+    err = [];
+    parts = regexp(caught.identifier, '^ricemath:rounding:(\w+)$', 'tokens', 'once');
+    % Octave puts the name of the MEX file before the message; MATLAB does not.
+    pattern = '^(?:ricemath_rounding_mex: )?([^:]*): (.*)$';
+    detail = regexp(caught.message, pattern, 'tokens', 'once');
+    if isempty(parts) || isempty(detail) || ~any(strcmp(parts{1}, kinds))
+        return
+    end
+    err = struct('status', find(strcmp(parts{1}, kinds)), 'kind_name', parts{1}, ...
+                 'message', [detail{1} ': ' detail{2}], 'argument', detail{1}, 'reason', detail{2});
 end
