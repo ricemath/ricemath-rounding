@@ -162,15 +162,15 @@ func DivideRounded(a int64, b int64, mode Mode) (int64, error) {
 	case quotient >= 1<<63:
 		return 0, &OverflowError{Function: "divide_rounded"}
 	case negative:
-		return -int64(quotient), nil
+		return -int64(quotient & math.MaxInt64), nil
 	}
-	return int64(quotient), nil
+	return int64(quotient & math.MaxInt64), nil
 }
 
 // magnitude returns |v| as uint64, also for MinInt64.
 func magnitude(v int64) uint64 {
 	if v < 0 {
-		return -uint64(v)
+		return uint64(-(v+1)&math.MaxInt64) + 1
 	}
-	return uint64(v)
+	return uint64(v & math.MaxInt64)
 }

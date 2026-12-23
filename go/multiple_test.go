@@ -186,7 +186,11 @@ func TestDivideRoundedMatchesTheExactRule(t *testing.T) {
 	state := uint64(7)
 	next := func() int64 {
 		state = state*6364136223846793005 + 1
-		return int64(state) >> (state % 60)
+		v := int64(state&math.MaxInt64) >> (state % 60)
+		if state>>63 == 1 {
+			return -v
+		}
+		return v
 	}
 	for range 2000 {
 		a, b := next(), next()
@@ -242,7 +246,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 			names = append(names, name)
 		}
 	}
-	var keys []string
+	keys := make([]string, 0, len(ports))
 	for k, f := range ports {
 		keys = append(keys, k)
 		if reflect.TypeOf(f).Kind() != reflect.Func || runtime.FuncForPC(reflect.ValueOf(f).Pointer()) == nil {
