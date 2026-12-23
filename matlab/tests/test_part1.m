@@ -40,7 +40,7 @@ end
 %!error id=ricemath:rounding:length ricemath.rounding.round_decimals([1 2 3], [1 2], 0, 0)
 
 %!test
-%! text = fileread(fullfile(fileparts(mfilename('fullpath')), '..', '..', 'Cargo.toml'));
+%! text = fileread(fullfile(fileparts(which('test_part1')), '..', '..', 'Cargo.toml'));
 %! tok = regexp(text, 'version = "([^"]+)"', 'tokens', 'once');
 %! assert(ricemath.rounding.version(), tok{1});
 
