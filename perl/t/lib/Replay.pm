@@ -2,6 +2,7 @@ package Replay;
 
 use strict;
 use warnings;
+no warnings 'portable';    # 64-bit hex literals in the results file
 
 use Carp qw(croak);
 use Exporter 'import';
@@ -52,8 +53,8 @@ sub read_results {
 
 sub _bits {
     my ( $type, $value ) = @_;
-    return unpack 'H8',  pack 'L<', unpack 'L<', pack 'f<', $value if $type eq 'f32';
-    return unpack 'H16', pack 'Q<', unpack 'Q<', pack 'd<', $value;
+    return sprintf '%08x',  unpack 'L<', pack 'f<', $value if $type eq 'f32';
+    return sprintf '%016x', unpack 'Q<', pack 'd<', $value;
 }
 
 sub _float_arg {
