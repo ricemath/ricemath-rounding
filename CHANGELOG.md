@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Include the C library from `_lib/` in Python wheels. Test the installed wheel.
+
 - Add the Python package `pyrmathrounding` in `python/` over the C library.
 
 - Add the wasm package in `wasm/` for JavaScript and TypeScript.

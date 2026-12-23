@@ -6,7 +6,9 @@ Decimal rounding of floats with a stated rule. It is a Python package over the C
 ## Install
 
 Build the C library: `cargo build --release --manifest-path capi/Cargo.toml`. Then build the wheel
-from `python/` with the library file inside `pyrmathrounding/`. For a test run, the package finds
+from `python/` with exactly one platform library file inside `pyrmathrounding/_lib/`.
+Run `python -m build --wheel` from `python/`. The build uses that file as it is. The loader checks `_lib/` first. It then checks `RICEMATH_ROUNDING_LIB`, the package folder
+and `target/release`. For a source test run, the package finds
 `target/release`, or the path in `RICEMATH_ROUNDING_LIB`.
 
 ## Example
