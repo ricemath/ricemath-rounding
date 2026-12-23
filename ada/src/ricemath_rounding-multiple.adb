@@ -2,6 +2,33 @@ package body Ricemath_Rounding.Multiple
   with SPARK_Mode => Off
 is
 
+   function Image_Int (Item : Integer) return String;
+   function From_U64 (Value : Wide) return Big;
+   function Is_Zero (Item : Big) return Boolean;
+   function Top (Item : Big) return Natural;
+   function Bit_Length (Item : Big) return Natural;
+   function Bit (Item : Big; Index : Natural) return Boolean;
+   procedure Set_Bit (Item : in out Big; Index : Natural);
+   procedure Shift_Left
+     (Item : in out Big; Count : Natural; Ok : in out Boolean);
+   procedure Mul_Small (Item : in out Big; Factor : Limb; Carry : out Wide);
+   procedure Mul_U64 (Item : in out Big; Factor : Wide; Ok : in out Boolean);
+   procedure Mul_Pow
+     (Item : in out Big; Base : Wide; Count : Natural; Ok : in out Boolean);
+   procedure Add_One (Item : in out Big; Ok : in out Boolean);
+   function Compare (Left, Right : Big; K : Natural) return Integer;
+   procedure Subtract (Item : in out Big; Other : Big; K : Natural);
+   procedure Double_In (Item : in out Big; Low_Bit : Boolean; K : Natural);
+   procedure Divide_Small
+     (Item : in out Big; Divisor : Limb; Remainder : out Limb);
+   procedure Divide
+     (Item : Big; Divisor : Big; K : Natural; Quotient, Rest : out Big);
+   procedure Split
+     (X : Real; How : Reading; Item : out Parts; Ok : out Boolean);
+   function Decimal (Item : Big) return String;
+   function Magnitude (Item : Whole) return Wide;
+
+
    use type Interfaces.Unsigned_32;
    use type Interfaces.Unsigned_64;
    use type Interfaces.Integer_64;
