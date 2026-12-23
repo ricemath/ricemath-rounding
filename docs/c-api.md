@@ -138,6 +138,33 @@ A buffer's capacity must describe its actual writable size.
 The library detects null pointers. It cannot validate other pointer faults.
 The C boundary uses checked operations and fixed storage. It has no panic path.
 
+## Fixture results file
+
+A Rust program prints the result of the Rust core for each row of `tests/fixtures/values.tsv`.
+Other languages replay the fixtures and compare their result bits with this file.
+Run it from the repository root:
+
+```sh
+cargo run --offline --locked --quiet -p ricemath-rounding-wasm --example fixture_results
+```
+
+Fields are separated by tabs. Each fixture row gives one line with eight fields:
+`R`, type, function number, `name:case`, arguments, results, status, detail.
+
+- Type is `f64`, `f32`, or `text` for a function with text or integers only.
+- Function number is the position of the function name in the sorted list of function names of the fixture file, from 0.
+- `name:case` is the function name, then the line number of the fixture row.
+- Arguments and results are lists separated by commas. An empty list is `-`.
+- A float is its bits as 16 (f64) or 8 (f32) hexadecimal digits.
+- An integer is `i` and its decimal digits.
+- A text is `t` and its UTF-8 bytes as hexadecimal digits.
+- A complex number is two floats. A slice is `n`, its length, then its elements.
+- Status is the C status number. 0 is success.
+- Detail is the name that the C detail reports for the error, or `-`.
+
+The last line is `END <number of R lines>`.
+The program ends with a failure status when a result differs from its fixture value.
+
 ## Complete example
 
 Save this code as `example.c`. The gate builds this exact block and checks its output.
