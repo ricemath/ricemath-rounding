@@ -24,6 +24,17 @@ final class NativeLibrary {
 
     private NativeLibrary() { }
 
+    /** Platform name of the jar folder: os and arch, such as linux-x86_64. */
+    static String platform() {
+        String os = System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT);
+        String arch = System.getProperty("os.arch", "").toLowerCase(java.util.Locale.ROOT);
+        String name = os.contains("win") ? "windows" : os.contains("mac") || os.contains("darwin") ? "macos"
+                : os.contains("linux") ? "linux" : os.replaceAll("[^a-z0-9]", "");
+        String cpu = arch.equals("amd64") || arch.equals("x86_64") ? "x86_64"
+                : arch.equals("aarch64") || arch.equals("arm64") ? "aarch64" : arch.replaceAll("[^a-z0-9_]", "");
+        return name + "-" + cpu;
+    }
+
     private static SymbolLookup load() {
         String filename = System.mapLibraryName("ricemath_rounding_capi");
         String selected = System.getProperty("ricemath.rounding.lib");
@@ -34,7 +45,7 @@ final class NativeLibrary {
             if (selected != null && !selected.isBlank()) {
                 return SymbolLookup.libraryLookup(Path.of(selected).toAbsolutePath(), Arena.global());
             }
-            String resource = "/com/ricemath/rounding/native/" + filename;
+            String resource = "/native/" + platform() + "/" + filename;
             try (InputStream input = NativeLibrary.class.getResourceAsStream(resource)) {
                 if (input != null) {
                     Path folder = Files.createTempDirectory("ricemath-rounding-");
@@ -55,7 +66,8 @@ final class NativeLibrary {
             return SymbolLookup.libraryLookup(filename, Arena.global());
         } catch (IOException | IllegalArgumentException | UnsatisfiedLinkError e) {
             UnsatisfiedLinkError failure = new UnsatisfiedLinkError("Cannot load " + filename
-                    + "; set -Dricemath.rounding.lib=/path/to/" + filename
+                    + " for platform " + platform() + " (not in the jar under native/" + platform()
+                    + "/); set -Dricemath.rounding.lib=/path/to/" + filename
                     + " or RICEMATH_ROUNDING_LIB. " + e.getMessage());
             failure.initCause(e);
             throw failure;

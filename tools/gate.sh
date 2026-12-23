@@ -80,6 +80,36 @@ java --enable-native-access=ALL-UNNAMED -Djava.library.path="$PWD/target/release
   -cp target/java:target/java-tests com.ricemath.rounding.ReplayTest
 java --enable-native-access=ALL-UNNAMED -cp target/java:target/java-tests com.ricemath.rounding.LoaderTest
 jar --create --file target/ricemath-rounding.jar -C target/java .
+python3 -I - <<'PYPOM'
+import re
+import xml.etree.ElementTree as ET
+from pathlib import Path
+ns = {"m": "http://maven.apache.org/POM/4.0.0"}
+pom = ET.parse("java/pom.xml").getroot()
+def field(path):
+    node = pom.find(path, ns)
+    assert node is not None and (node.text or "").strip(), "pom.xml lacks " + path
+    return node.text.strip()
+for path in ("m:groupId", "m:artifactId", "m:version", "m:name", "m:description", "m:url",
+             "m:scm/m:url", "m:scm/m:connection", "m:developers/m:developer/m:name"):
+    field(path)
+assert field("m:groupId") == "com.ricemath" and field("m:artifactId") == "ricemath-rounding"
+assert field("m:url") == "https://ricemath.com"
+assert {n.text for n in pom.findall("m:licenses/m:license/m:name", ns)} == {"MIT License", "Apache License, Version 2.0"}
+assert pom.find("m:dependencies", ns) is None, "pom.xml must have no dependency"
+cargo = re.search(r'^version = "([^"]*)"', Path("Cargo.toml").read_text(encoding="utf-8"), re.M).group(1)
+assert field("m:version") == cargo, "pom.xml version differs from Cargo.toml"
+PYPOM
+case "$(uname -s)" in Linux) JOS=linux;; Darwin) JOS=macos;; *) JOS=windows;; esac
+case "$(uname -m)" in x86_64|amd64) JARCH=x86_64;; *) JARCH=aarch64;; esac
+rm -rf target/java-native target/java-jar-classes
+mkdir -p "target/java-native/native/$JOS-$JARCH"
+cp target/release/libricemath_rounding_capi.* "target/java-native/native/$JOS-$JARCH/" 2>/dev/null || true
+rm -f "target/java-native/native/$JOS-$JARCH"/*.a
+jar --create --file target/ricemath-rounding-native.jar -C target/java . -C target/java-native .
+# The replay runs from the jar alone: no library property, no environment variable, no library path.
+env -u RICEMATH_ROUNDING_LIB java --enable-native-access=ALL-UNNAMED \
+  -cp target/ricemath-rounding-native.jar:target/java-tests com.ricemath.rounding.ReplayTest
 python3 -I - <<'PYJAVA'
 from pathlib import Path
 text = Path("java/README.md").read_text(encoding="utf-8")
