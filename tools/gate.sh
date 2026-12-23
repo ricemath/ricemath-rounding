@@ -373,7 +373,7 @@ step "Ada: gnatformat --check"
 gnatformat --check -P ada/ricemath_rounding.gpr
 
 step "Ada: gnatcheck (ada/gnatcheck.rules)"
-gnatcheck -P ada/ricemath_rounding.gpr "$ADA_X" -rules -from=ada/gnatcheck.rules
+gnatcheck -P ada/ricemath_rounding.gpr "$ADA_X" -rules -from="$PWD/ada/gnatcheck.rules"
 
 step "Ada: gnatprove level 2, silver, on the SPARK units"
 gnatprove -P ada/ricemath_rounding.gpr "$ADA_X" --level=2 --mode=silver -j2
