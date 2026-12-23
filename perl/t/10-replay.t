@@ -22,7 +22,11 @@ for my $f ( @{$rows} ) {
     if ( $status == $f->[6] && $result eq $f->[5] && $detail eq $f->[7] ) { $same++; next }
     push @diff, "$f->[3]: want $f->[6] $f->[5] $f->[7], got $status $result $detail";
 }
-note 'replayed ' . ( $same // 0 ) . ' of ' . scalar @{$rows} . ' lines; differences ' . scalar @diff;
+note 'replayed '
+    . ( $same // 0 ) . ' of '
+    . scalar @{$rows}
+    . ' lines; differences '
+    . scalar @diff;
 note $_ for @diff[ 0 .. ( @diff > 10 ? 9 : $#diff ) ];
 is( scalar @diff, 0, 'every line has the same status, bits and detail' );
 ok( $seen{$_}, "function $_ has a line" ) for function_names();
