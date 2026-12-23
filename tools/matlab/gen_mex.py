@@ -113,16 +113,17 @@ def real_case(i: int, f: dict) -> str:
         lines += [
             "        if (single != 0) {",
             "            float r32 = 0.0F;",
-            f"            status = {c}_f32((float)x, {pcast(pt, 'float')}, mode, reading, &r32, info);",
+            (
+                f"            status = {c}_f32((float)x, {pcast(pt, 'float')}, mode, reading, "
+                "&r32, info);"
+            ),
             "            *out = (double)r32;",
             "        } else {",
             f"            status = {c}(x, {pcast(pt, 'double')}, mode, reading, out, info);",
             "        }",
         ]
     else:
-        lines.append(
-            f"        status = {c}(x, {pcast(pt, 'double')}, mode, reading, out, info);"
-        )
+        lines.append(f"        status = {c}(x, {pcast(pt, 'double')}, mode, reading, out, info);")
     lines.append("        break;")
     return "\n".join(lines)
 
@@ -134,7 +135,10 @@ def text_case(i: int, f: dict) -> str:
         [
             f"    case {i}U:",
             "        if (single != 0) {",
-            f"            status = {c}_f32((float)x, (uint32_t)p, mode, reading, buf, cap, needed, info);",
+            (
+                f"            status = {c}_f32((float)x, (uint32_t)p, mode, reading, buf, cap, "
+                "needed, info);"
+            ),
             "        } else {",
             f"            status = {c}(x, (uint32_t)p, mode, reading, buf, cap, needed, info);",
             "        }",
@@ -164,8 +168,7 @@ def table(funcs: list[dict]) -> str:
         "} rm_entry;",
         "static const rm_entry rm_table[] = {",
     ]
-    for f in funcs:
-        out.append(f'    {{"{f["name"]}", RM_CLS_{f["cls"]}, RM_P_{f["ptype"]}}},')
+    out.extend(f'    {{"{f["name"]}", RM_CLS_{f["cls"]}, RM_P_{f["ptype"]}}},' for f in funcs)
     out += ["};", f"#define RM_COUNT {len(funcs)}U", ""]
     real = [(i, f) for i, f in enumerate(funcs) if f["cls"] == "REAL"]
     text = [(i, f) for i, f in enumerate(funcs) if f["cls"] == "TEXT"]
@@ -256,7 +259,10 @@ def wrapper(f: dict) -> str:
         f"%     {outdoc}",
         "%",
         "%   Errors",
-        "%     ricemath:rounding:input, :length, :overflow, :null, :internal with the C detail text.",
+        (
+            "%     ricemath:rounding:input, :length, :overflow, :null, :internal with the C "
+            "detail text."
+        ),
         "%",
         f"%   {COPYRIGHT}",
         f"    {res} = {call};",
@@ -309,8 +315,8 @@ def main(argv: list[str]) -> int:
                 bad += 1
                 sys.stdout.writelines(
                     difflib.unified_diff(
-                        have.splitlines(True),
-                        text.splitlines(True),
+                        have.splitlines(keepends=True),
+                        text.splitlines(keepends=True),
                         f"a/{path.name}",
                         f"b/{path.name}",
                     )
