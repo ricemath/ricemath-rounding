@@ -12,6 +12,7 @@ import sys
 import tempfile
 import unittest
 import zipfile
+from functools import partial
 from pathlib import Path
 from unittest.mock import patch
 
@@ -23,6 +24,8 @@ NAMES = {
     "linux": "libricemath_rounding_capi.so",
 }
 SUFFIXES = {".so", ".dylib", ".dll"}
+# Commands use resolved executables and local paths, without a shell.
+RUN = partial(subprocess.run, capture_output=True, text=True, check=False, timeout=30)
 
 
 class WheelContract(unittest.TestCase):
@@ -66,11 +69,11 @@ class WheelContract(unittest.TestCase):
                     namespace["load"]()
 
     def test_no_tracked_build_output(self) -> None:
-        result = subprocess.run(
+        result = RUN(
             [shutil.which("git") or "/usr/bin/git", "ls-files", "-z"], cwd=ROOT, capture_output=True, check=True, timeout=10,
         )
         outputs = []
-        for name in result.stdout.decode().split("\0"):
+        for name in result.stdout.split("\0"):
             path = Path(name)
             if path.suffix in SUFFIXES | {".a", ".lib", ".o", ".obj", ".whl", ".pyc"} or any(
                 part in {"target", "build", "dist", "__pycache__"} or part.endswith(".egg-info")
@@ -104,8 +107,7 @@ class WheelContract(unittest.TestCase):
                     ("from setuptools.build_meta import build_wheel; "
                     f"build_wheel({str(output)!r})")]
             )
-            run = subprocess.run
-            result = run(
+            result = RUN(
                 command, cwd=source, env=environment, capture_output=True, text=True,
                 check=False, timeout=30,
             )
@@ -127,9 +129,12 @@ class WheelContract(unittest.TestCase):
                 "ctypes.CDLL = guarded; "
                 "import pyrmathrounding as r; "
                 "assert pathlib.Path(r.__file__).parent == expected.parent.parent; "
-                "assert r.divide_rounded(7, 2) == 4; print('WHEEL CALL PASS')"
+                "assert r.divide_rounded(7, 2) == 4; print('WHEEL CALL PASS'); "
+                "import os, runpy; os.environ['RICEMATH_ROUNDING_TEST_INSTALLED'] = '1'; "
+                "sys.argv = ['test_replay.py']; "
+                f"runpy.run_path({str(ROOT / 'python/tests/test_replay.py')!r}, run_name='__main__')"
             )
-            result = run(
+            result = RUN(
                 [sys.executable, "-I", "-c", script], cwd=unpacked, env=environment,
                 capture_output=True, text=True, check=False, timeout=10,
             )
