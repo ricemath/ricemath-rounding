@@ -4,6 +4,10 @@ import type { Mode, Reading } from "../../wasm/js/index.js";
 export interface F64Side {
   roundDecimals(x: number, decimals: number, mode: Mode, reading: Reading): number;
   roundSignificant(x: number, figures: number, mode: Mode, reading: Reading): number;
+  roundToMultiple(x: number, step: number, mode: Mode, reading: Reading): number;
+  divideRounded(a: number, b: number, mode: Mode): bigint;
+  writeFixed(x: number, decimals: number, mode: Mode, reading: Reading): string;
+  writeScientific(x: number, decimals: number, mode: Mode, reading: Reading): string;
 }
 
 /** The engine: the wasm wrapper after `init`. */
