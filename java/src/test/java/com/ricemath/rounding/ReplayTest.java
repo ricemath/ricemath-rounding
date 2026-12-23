@@ -1,8 +1,8 @@
 package com.ricemath.rounding;
 
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.Callable;
@@ -25,6 +25,7 @@ public final class ReplayTest {
             replay(row);
         }
         errors();
+        floatTextReference();
         try (var pool = Executors.newFixedThreadPool(4)) {
             Callable<Void> work = () -> {
                 for (int i = 2; i < rows.size(); i += Math.max(1, rows.size() / 400)) {
@@ -38,7 +39,7 @@ public final class ReplayTest {
         }
         check(System.nanoTime() - start < 60_000_000_000L, "tests exceeded one minute");
         System.out.println("Java PASS: coverage, " + (rows.size() - 2)
-                + " fixtures, errors, 4 threads");
+                + " fixtures, C float text, errors, 4 threads");
     }
 
     private static void coverage() throws Exception {
@@ -57,11 +58,20 @@ public final class ReplayTest {
                 name.append(Character.toUpperCase(parts[i].charAt(0))).append(parts[i].substring(1));
             }
             Class<?> floating = f32 ? float.class : double.class;
-            boolean found = Arrays.stream(Rounding.class.getDeclaredMethods())
-                    .filter(m -> m.getName().contentEquals(name))
-                    .anyMatch(m -> export.equals("divide_rounded")
-                            || m.getParameterTypes()[0] == floating);
-            check(found || page.contains("Unsupported: `rm_rounding_" + export + "`: "), export);
+            Class<?>[] parameters = switch (base) {
+                case "divide_rounded" -> new Class<?>[] {long.class, long.class, Rounding.Mode.class};
+                case "round_decimals" -> new Class<?>[] {
+                    floating, int.class, Rounding.Mode.class, Rounding.Reading.class};
+                case "round_to_multiple" -> new Class<?>[] {
+                    floating, floating, Rounding.Mode.class, Rounding.Reading.class};
+                default -> new Class<?>[] {
+                    floating, long.class, Rounding.Mode.class, Rounding.Reading.class};
+            };
+            try {
+                Rounding.class.getMethod(name.toString(), parameters);
+            } catch (NoSuchMethodException missing) {
+                check(page.contains("Unsupported: `rm_rounding_" + export + "`: "), export);
+            }
             check(page.contains("`" + name + "("), "page missing " + name);
         }
         check(count > 0, "empty header coverage");
@@ -140,6 +150,29 @@ public final class ReplayTest {
         }
     }
 
+    private static void floatTextReference() throws Exception {
+        Process process = new ProcessBuilder("target/java-c-reference").start();
+        // Drain while the producer runs: the reference text exceeds pipe capacity.
+        try (var reader = process.inputReader(StandardCharsets.US_ASCII)) {
+            String row;
+            int count = 0;
+            while ((row = reader.readLine()) != null) {
+                String[] columns = row.split("\\t", -1);
+                float x = Float.intBitsToFloat(Integer.parseUnsignedInt(columns[1]));
+                long digits = Long.parseLong(columns[2]);
+                var mode = Rounding.Mode.values()[Integer.parseInt(columns[3])];
+                var reading = Rounding.Reading.values()[Integer.parseInt(columns[4])];
+                String actual = columns[0].equals("0")
+                        ? Rounding.writeFixed(x, digits, mode, reading)
+                        : Rounding.writeScientific(x, digits, mode, reading);
+                check(actual.equals(columns[5]), "C float text: " + row);
+                count++;
+            }
+            check(count == 588, "C reference row count");
+        }
+        check(process.waitFor() == 0, "C reference failed");
+    }
+
     private static void errors() {
         try {
             Rounding.divideRounded(1, 0, Rounding.Mode.HALF_EVEN);
@@ -155,6 +188,24 @@ public final class ReplayTest {
             check(e.kind() == RoundingException.Kind.OVERFLOW, "overflow kind");
         }
         check(Rounding.divideRounded(5, 2, Rounding.Mode.HALF_EVEN) == 2, "recovery");
+        check(Rounding.roundSignificant(1.25, 0xffff_ffffL,
+                Rounding.Mode.HALF_EVEN, Rounding.Reading.EXACT) == 1.25, "uint32 maximum");
+        for (long invalid : new long[] {-1, 0x1_0000_0000L}) {
+            try {
+                Rounding.roundSignificant(1.25, invalid,
+                        Rounding.Mode.HALF_EVEN, Rounding.Reading.EXACT);
+                throw new AssertionError("missing unsigned range error");
+            } catch (RoundingException e) {
+                check(e.kind() == RoundingException.Kind.INPUT
+                        && e.argument().equals("figures"), "unsigned range");
+            }
+        }
+        try {
+            Rounding.roundDecimals(1.25, 2, null, Rounding.Reading.EXACT);
+            throw new AssertionError("missing null mode error");
+        } catch (NullPointerException e) {
+            check(e.getMessage().equals("mode"), "null mode");
+        }
         check(Rounding.writeFixed(2.675f, 2, Rounding.Mode.HALF_UP, Rounding.Reading.SHORTEST)
                 .equals("2.68"), "f32 text");
         check(Rounding.writeScientific(1.25f, 1, Rounding.Mode.HALF_EVEN, Rounding.Reading.EXACT)

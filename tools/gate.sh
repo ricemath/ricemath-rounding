@@ -67,13 +67,15 @@ if have ruff; then ruff check --config python/ruff.toml python; fi
 if have mypy; then mypy --strict python/pyrmathrounding python/tests; fi
 
 step "Java binding: required tools, strict compile, replay, loader and user example"
-for tool in javac java javadoc jar; do
+for tool in javac java javadoc jar gcc; do
   command -v "$tool" >/dev/null 2>&1 || { echo "ERROR: required Java tool $tool is not installed"; exit 1; }
 done
 mkdir -p target/java target/java-tests target/java-example
 javac --release 22 -Xlint:all -Werror -d target/java java/src/main/java/com/ricemath/rounding/*.java
 javac --release 22 -Xlint:all -Werror -cp target/java -d target/java-tests java/src/test/java/com/ricemath/rounding/*.java
 javadoc --release 22 -quiet -Xdoclint:all -Werror -d target/java-doc java/src/main/java/com/ricemath/rounding/*.java
+gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -I capi/include java/src/test/c/reference.c \
+  target/release/libricemath_rounding_capi.a -ldl -lpthread -lm -o target/java-c-reference
 java --enable-native-access=ALL-UNNAMED -Djava.library.path="$PWD/target/release" \
   -cp target/java:target/java-tests com.ricemath.rounding.ReplayTest
 java --enable-native-access=ALL-UNNAMED -cp target/java:target/java-tests com.ricemath.rounding.LoaderTest

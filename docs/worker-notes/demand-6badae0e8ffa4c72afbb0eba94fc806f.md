@@ -7,3 +7,4 @@ The header has 11 exports and no callbacks or slices. Java 25 can compile releas
 The first replay test fails because the Java API is absent, as expected. Added the loader and error type; now implement all overloads and check strict compilation.
 All 12831 fixture rows pass with exact numeric comparison, signed zeros, C errors, and four concurrent callers. Strict Java compilation passes; finish Javadoc field descriptions and loader subprocess checks.
 Strict compilation, warning-free Javadoc, and isolated loader tests now pass. Added the Java page, language links, release note, and mandatory Java gate checks including the page example.
+The gate reached Java successfully. Added an independent C reference for float text overloads, since the stored text fixtures use double; also verify unsigned count boundaries and exact public signatures.
