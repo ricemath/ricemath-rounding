@@ -3,7 +3,7 @@
 # Offline on purpose: nothing here may reach the network. The last line of a green run is
 # "GATE GREEN".
 set -euo pipefail
-export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
+export PATH="$HOME/.local/rlang/bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
 J="-j 2"
@@ -65,6 +65,20 @@ python3 -I python/tests/test_replay.py
 python3 -I python/tests/test_wheel_contract.py -v
 if have ruff; then ruff check --config python/ruff.toml python; fi
 if have mypy; then mypy --strict python/pyrmathrounding python/tests; fi
+
+step "R package: install, fixture replay, C comparison and examples"
+for tool in R Rscript; do
+  command -v "$tool" >/dev/null 2>&1 || { echo "ERROR: required R tool $tool is not installed"; exit 1; }
+done
+Rscript --vanilla -e 'if (!requireNamespace("testthat", quietly = TRUE)) stop("testthat is required")'
+mkdir -p target/r-library target/r-tests
+R CMD INSTALL --preclean --clean --library=target/r-library r
+cp r/tests/reference.c target/r-tests/reference.c
+PKG_CPPFLAGS="-I$PWD/capi/include" PKG_LIBS="$PWD/target/release/libricemath_rounding_capi.a -ldl -lpthread -lm" \
+  R CMD SHLIB target/r-tests/reference.c -o target/r-tests/reference.so
+ROUNDING_REPO="$PWD" ROUNDING_R_REFERENCE="$PWD/target/r-tests/reference.so" \
+  R_LIBS="$PWD/target/r-library" Rscript --vanilla -e 'testthat::test_dir("r/tests/testthat", package = "ricemathrounding", stop_on_failure = TRUE)'
+R_LIBS="$PWD/target/r-library" Rscript --vanilla -e 'tools::Rd2ex("r/man/rounding.Rd", out = "target/r-tests/examples.R"); library(ricemathrounding); source("target/r-tests/examples.R")'
 
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done

@@ -1,0 +1,7 @@
+# Defaults support installation from this checkout after the C library build.
+# Set these variables for an unpacked R source archive or a custom C build.
+RICEMATH_ROUNDING_INCLUDE ?= ../../capi/include
+RICEMATH_ROUNDING_ARCHIVE ?= ../../target/release/libricemath_rounding_capi.a
+PKG_CPPFLAGS = -I"$(RICEMATH_ROUNDING_INCLUDE)"
+PKG_LIBS = "$(RICEMATH_ROUNDING_ARCHIVE)" -ldl -lpthread -lm
+C_STD = C99
