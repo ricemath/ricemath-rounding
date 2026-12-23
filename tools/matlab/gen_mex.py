@@ -11,6 +11,7 @@ from __future__ import annotations
 import difflib
 import re
 import sys
+from itertools import starmap
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -87,7 +88,10 @@ def parse() -> list[dict]:
 
 def cargo_version() -> str:
     text = (ROOT / "Cargo.toml").read_text(encoding="utf-8")
-    return re.search(r'^version = "([^"]+)"', text, re.MULTILINE).group(1)
+    found = re.search(r'^version = "([^"]+)"', text, re.MULTILINE)
+    if found is None:
+        raise SystemExit("gen_mex: no version in Cargo.toml")
+    return found.group(1)
 
 
 def pcast(ptype: str, ctype: str) -> str:
@@ -166,7 +170,7 @@ def table(funcs: list[dict]) -> str:
         "    int32_t status = 5;",
         "    switch (fn) {",
     ]
-    out += [real_case(i, f) for i, f in real]
+    out += list(starmap(real_case, real))
     out += ["    default:", "        break;", "    }", "    return status;", "}", ""]
     out += [
         "static int32_t rm_call_text(size_t fn, int single, double x, double p, int32_t mode,",
@@ -176,7 +180,7 @@ def table(funcs: list[dict]) -> str:
         "    int32_t status = 5;",
         "    switch (fn) {",
     ]
-    out += [text_case(i, f) for i, f in text]
+    out += list(starmap(text_case, text))
     out += ["    default:", "        break;", "    }", "    return status;", "}", ""]
     out += [
         "static int32_t rm_call_div(size_t fn, int64_t a, int64_t b, int32_t mode, int64_t *out,",
@@ -185,7 +189,7 @@ def table(funcs: list[dict]) -> str:
         "    int32_t status = 5;",
         "    switch (fn) {",
     ]
-    out += [div_case(i, f) for i, f in div]
+    out += list(starmap(div_case, div))
     out += [
         "    default:",
         "        break;",
@@ -230,11 +234,11 @@ def wrapper(f: dict) -> str:
         lines.append(f"%     {pname}: {pdoc}; a scalar or the size of x")
     else:
         lines.append(f"%     {pname}: {pdoc}")
-    lines.append(
-        "%     mode: integer 0 to 6 (0 nearest even, 1 nearest away, 2 nearest toward zero,"
-    )
-    lines.append(
-        "%       3 away from zero, 4 toward zero, 5 toward +Inf, 6 toward -Inf)"
+    lines.extend(
+        (
+            "%     mode: integer 0 to 6 (0 nearest even, 1 nearest away, 2 nearest toward zero,",
+            "%       3 away from zero, 4 toward zero, 5 toward +Inf, 6 toward -Inf)",
+        )
     )
     if cls != "DIV":
         lines.append("%     reading: 0 exact binary value, 1 shortest decimal text")
