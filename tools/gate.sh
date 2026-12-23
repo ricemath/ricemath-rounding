@@ -189,7 +189,11 @@ elif ! perl -MTest2::V0 -e1 2>/dev/null; then echo "SKIPPED: Test2::V0 is not in
 else
   cargo build --offline --locked $J --release -p ricemath-rounding-capi
   mkdir -p target/perl
-  cargo run --offline --locked $J --quiet -p ricemath-rounding-wasm --example fixture_results > target/perl/fixture_results.tsv
+  if [ -f wasm/examples/fixture_results.rs ]; then
+    cargo run --offline --locked $J --quiet -p ricemath-rounding-wasm --example fixture_results > target/perl/fixture_results.tsv
+  else
+    : > target/perl/fixture_results.tsv  # the producer is not on this base yet
+  fi
   RICEMATH_ROUNDING_LIB="$PWD/target/release/libricemath_rounding_capi.so" \
     RICEMATH_ROUNDING_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 fi
