@@ -1,0 +1,5 @@
+.perlcriticrc
+.perltidyrc
+Makefile.PL
+lib/Math/RiceMath/Rounding.pm
+t/00-dist.t
