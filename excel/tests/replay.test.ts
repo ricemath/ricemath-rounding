@@ -103,7 +103,7 @@ await test("replay of every fixture row of a bound function", async (): Promise<
     const label = `${row.fn} ${row.args.join(";")}`;
     if (row.error !== "") {
       assert.throws(viaCustom, /^Error: #(NUM|VALUE)!/, label);
-      assert.throws(viaWrapper, undefined, label);
+      assert.throws(viaWrapper, /./, label);
     } else {
       const want =
         member === "divideRounded" ? BigInt(row.value) : member.startsWith("write") ? row.value : Number(row.value);
