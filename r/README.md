@@ -1,6 +1,6 @@
 # ricemathrounding for R
 
-Languages: [Rust](../docs/pages/functions.md) · [C](../docs/c-api.md) · [Python](../python/README.md) · [JavaScript](../wasm/js/README.md) · R
+Languages: [Rust](../docs/pages/functions.md) · [C](../docs/c-api.md) · [Python](../python/README.md) · [JavaScript](../wasm/js/README.md) · R · [C# and .NET](../csharp/README.md)
 
 This library rounds a decimal number in the way you choose, and it tells you the rule.
 It works on 32-bit and 64-bit floats and on signed 64-bit whole numbers.

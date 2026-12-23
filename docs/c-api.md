@@ -1,6 +1,6 @@
 # C API
 
-Languages: [Rust](../README.md) · [C](c-api.md) · [Python](../python/README.md) · [JavaScript](../wasm/js/README.md) · [R](../r/README.md) · [Fortran](../fortran/README.md) · [Java](../java/README.md)
+Languages: [Rust](../README.md) · [C](c-api.md) · [Python](../python/README.md) · [JavaScript](../wasm/js/README.md) · [R](../r/README.md) · [Fortran](../fortran/README.md) · [Java](../java/README.md) · [C# and .NET](../csharp/README.md)
 
 The C library uses the same rounding rules as the Rust library.
 It does not allocate. It has no shared mutable state or thread-local state.
