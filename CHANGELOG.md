@@ -8,6 +8,8 @@
 
 - Add the C# binding in `csharp/` (assembly `RiceMath.Rounding`, .NET 10), with fixture replay and the C# user page.
 
+- Add the NuGet package `RiceMath.Rounding` with the C library for six platforms, and its publish workflow `nuget.yml`.
+
 - Add the Fortran module in `fortran/`, with fixture tests and C error statuses.
 
 - Include the C library from `_lib/` in Python wheels. Test the installed wheel.
