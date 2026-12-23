@@ -24,6 +24,40 @@ Use `capi/include/ricemath_rounding.h` for C99 or C++11.
 Run `python3 tools/gen_capi.py` after a change to the exports.
 The gate rejects a header that differs from the generator output.
 
+## Prebuilt archives
+
+Each release has archives of the C library. You do not need a Rust toolchain.
+Each archive has the shared library, the static library, the header and the licences.
+
+Platforms:
+
+- `x86_64-unknown-linux-gnu` (`.tar.gz`)
+- `aarch64-unknown-linux-gnu` (`.tar.gz`)
+- `x86_64-apple-darwin` (`.tar.gz`)
+- `aarch64-apple-darwin` (`.tar.gz`)
+- `x86_64-pc-windows-msvc` (`.zip`)
+- `aarch64-pc-windows-msvc` (`.zip`)
+
+Download and link on Linux (replace `VERSION` and `TARGET`):
+
+```sh
+tar -xzf ricemath-rounding-capi-VERSION-TARGET.tar.gz
+cc -std=c99 -I ricemath-rounding-capi-VERSION-TARGET/include example.c \
+  -L ricemath-rounding-capi-VERSION-TARGET/lib -lricemath_rounding_capi -lm -o example
+```
+
+The `lib` folder also has the static library. On Windows, link the import library
+`ricemath_rounding_capi.dll.lib` and put the DLL on `PATH`.
+
+Check the archives with the file `SHA256SUMS` from the same release.
+Put it in the folder with the archives and run:
+
+```sh
+sha256sum -c SHA256SUMS
+```
+
+Each line must say `OK`. Do not use an archive that fails the check.
+
 ## Types and rules
 
 Each function returns `int32_t`. All float functions have two exports.

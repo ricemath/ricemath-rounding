@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add the C archives workflow for six platforms, with one `SHA256SUMS` file per release.
+
 - Add the Java 22 binding, all C exports, fixture replay and the Java user page.
 
 - Add the Fortran module in `fortran/`, with fixture tests and C error statuses.

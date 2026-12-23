@@ -6,12 +6,13 @@ const READINGS: readonly Reading[] = ["exact", "shortest"];
 
 class InputError extends Error {
   readonly kind = "input";
-  constructor(
-    readonly argument: string,
-    readonly reason: string,
-  ) {
+  readonly argument: string;
+  readonly reason: string;
+  constructor(argument: string, reason: string) {
     super(`${argument}: ${reason}`);
     this.name = "RoundingError";
+    this.argument = argument;
+    this.reason = reason;
   }
 }
 
