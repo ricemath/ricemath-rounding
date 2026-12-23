@@ -42,9 +42,9 @@ sub read_results {
     while ( my $line = <$fh> ) {
         chomp $line;
         my @f = split /\t/xms, $line, -1;
-        if    ( $f[0] eq 'R' && @f == 8 ) { push @row, \@f }
+        if    ( $f[0] eq 'R' && @f == 8 )        { push @row, \@f }
         elsif ( $line =~ m{\AEND\s+(\d+)\z}xms ) { $end = $1 }
-        elsif ( length $line )            { croak "bad line: $line" }
+        elsif ( length $line )                   { croak "bad line: $line" }
     }
     close $fh or croak "cannot close $path: $!";
     return ( \@row, $end );
