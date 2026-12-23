@@ -34,16 +34,25 @@ static int excel12v(int xlfn, XLOPER12 *result, int count, XLOPER12 **opers)
 }
 
 /* Writes a counted wide string from narrow text. The buffer holds XLL_STR_MAX + 1 characters. */
-static void set_str(XLOPER12 *op, XCHAR *buf, const char *text)
+static void set_str_prefixed(XLOPER12 *op, XCHAR *buf, const char *prefix, const char *text)
 {
     size_t n = 0;
-    while (n < XLL_STR_MAX && text[n] != '\0') {
-        buf[n + 1U] = (XCHAR)(unsigned char)text[n];
+    for (size_t i = 0; n < XLL_STR_MAX && prefix[i] != '\0'; i++) {
+        buf[n + 1U] = (XCHAR)(unsigned char)prefix[i];
+        n++;
+    }
+    for (size_t i = 0; n < XLL_STR_MAX && text[i] != '\0'; i++) {
+        buf[n + 1U] = (XCHAR)(unsigned char)text[i];
         n++;
     }
     buf[0] = (XCHAR)n;
     op->xltype = xltypeStr;
     op->val.str = buf;
+}
+
+static void set_str(XLOPER12 *op, XCHAR *buf, const char *text)
+{
+    set_str_prefixed(op, buf, "", text);
 }
 
 static void set_num(XLOPER12 *op, double value)
@@ -131,7 +140,7 @@ static XLOPER12 *call_U32(xll_fn_u32 fn, double x, double a, double m, double r)
 #undef XLL_UDF
 
 #define XLL_UDF(cfn, id, name, shape, argtext, help, h0, h1, h2, h3) \
-    XLOPER12 *xll_##id(double x, double a, double m, double r) \
+    XLOPER12 *xll_##id(double x, double a, double m, double r) /* NOLINT(bugprone-macro-parentheses): token pasting names the function */ \
     { \
         return call_##shape(cfn, x, a, m, r); \
     }
@@ -152,6 +161,8 @@ static bool register_one(const XLOPER12 *module, const char *const text[XLL_REG_
         const char *t = text[i - 1U];
         if (t == NULL) {
             set_missing(&ops[i]);
+        } else if (i == 1U) {
+            set_str_prefixed(&ops[i], bufs[i], "xll_", t);
         } else if (i == 5U) {
             set_num(&ops[i], 1.0);
         } else {
@@ -180,7 +191,7 @@ XLL_EXPORT int xlAutoOpen(void)
     int ok = 1;
 #define XLL_UDF(cfn, id, name, shape, argtext, help, h0, h1, h2, h3) \
     { \
-        const char *const text[XLL_REG_ARGS - 1] = {"xll_" #id, XLL_TYPES_##shape, name, argtext, \
+        const char *const text[XLL_REG_ARGS - 1] = {#id, XLL_TYPES_##shape, name, argtext, \
                                                    "1", XLL_CATEGORY, NULL, NULL, help, h0, h1, h2, h3}; \
         if (!register_one(&module, text)) { \
             ok = 0; \
