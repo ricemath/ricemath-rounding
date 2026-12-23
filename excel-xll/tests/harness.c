@@ -126,7 +126,7 @@ static void check_udf(HMODULE xll, const char *c_id, double ok_args[4], double b
     check(bad->xltype == xltypeErr && bad->val.err == xlerrNum, "invalid input gives #NUM!");
 }
 
-#include "replay.c"
+#include "replay.c" // NOLINT(bugprone-suspicious-include): the replay shares the statics of this unit
 
 /* A text UDF gives the C bytes for one valid input and #NUM! for an invalid argument. */
 typedef int32_t (*c_text_fn)(double, uint32_t, int32_t, int32_t, uint8_t *, size_t, size_t *, rm_rounding_detail *);
