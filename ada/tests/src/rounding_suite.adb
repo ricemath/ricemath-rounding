@@ -23,8 +23,14 @@ package body Rounding_Suite is
    overriding
    procedure Run_Test (T : in out Rounding_Case);
 
-   procedure Check (Condition : Boolean; Message : String)
-   renames AUnit.Assertions.Assert;
+   procedure Check (Condition : Boolean; Message : String) is
+   begin
+      AUnit.Assertions.Assert (Condition, Message);
+   end Check;
+
+   --  A value the compiler cannot fold, so that a check is a real check.
+   function Same (Left, Right : Integer) return Boolean
+   is (Left = Right);
 
    --  Reads the version line of Cargo.toml: the gate runs at the root.
    function Cargo_Version return String is
@@ -78,18 +84,19 @@ package body Rounding_Suite is
 
    procedure Check_Constants is
    begin
-      Check (Max_Decimals = 1100, "Max_Decimals");
-      Check (For_Float.Max_Decimals = 1100, "Max_Decimals for Float");
+      Check (Same (Max_Decimals, 1100), "Max_Decimals");
+      Check (Same (For_Float.Max_Decimals, 1100), "Max_Decimals for Float");
       Check
-        (For_Long_Float.Max_Decimals = 1100, "Max_Decimals for Long_Float");
-      Check (For_Float.Digits_Of_Real = 6, "Float digits");
-      Check (For_Long_Float.Digits_Of_Real = 15, "Long_Float digits");
-      Check (Mode'Pos (Mode'Last) = 6, "seven modes");
-      Check (Reading'Pos (Reading'Last) = 1, "two readings");
+        (Same (For_Long_Float.Max_Decimals, 1100),
+         "Max_Decimals for Long_Float");
+      Check (Same (For_Float.Digits_Of_Real, 6), "Float digits");
+      Check (Same (For_Long_Float.Digits_Of_Real, 15), "Long_Float digits");
+      Check (Same (Mode'Pos (Mode'Last), 6), "seven modes");
+      Check (Same (Reading'Pos (Reading'Last), 1), "two readings");
    end Check_Constants;
 
    procedure Check_Cut is
-      Long : constant String (1 .. 100) := (others => 'x');
+      Long : constant String (1 .. 100) := [others => 'x'];
    begin
       Check (To_Text (Long).Size = Max_Text, "long text is cut");
       Check (To_Text ("").Size = 0, "empty text");
@@ -124,7 +131,12 @@ package body Rounding_Suite is
         new AUnit.Test_Suites.Test_Suite;
    begin
       for Kind in Case_Kind loop
-         Result.Add_Test (new Rounding_Case (Kind));
+         declare
+            Item : constant AUnit.Simple_Test_Cases.Test_Case_Access :=
+              new Rounding_Case (Kind);
+         begin
+            Result.Add_Test (Item);
+         end;
       end loop;
       return Result;
    end Suite;
