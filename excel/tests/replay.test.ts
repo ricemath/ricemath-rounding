@@ -45,7 +45,7 @@ function both(row: FixtureRow, member: string, bound: string): [() => unknown, (
   const run = (f: Fn | undefined, coded: boolean): unknown => {
     assert.ok(f, `missing function for ${member}`);
     const pick = (t: readonly string[], n: string | undefined): unknown =>
-      coded ? code(t, n) : (n as string).replaceAll(/_(\w)/g, (_, c: string) => c.toUpperCase());
+      coded ? code(t, n) : n!.replaceAll(/_(\w)/g, (_, c: string) => c.toUpperCase());
     const g = f as (...v: unknown[]) => unknown;
     switch (member) {
       case "roundDecimals":
@@ -58,7 +58,7 @@ function both(row: FixtureRow, member: string, bound: string): [() => unknown, (
         return g(Number(a[0]), Number(a[1]), pick(MODES, a[2]), pick(READINGS, a[3]));
     }
   };
-  return [() => run(custom[bound], true), () => run(wrap[member], false)];
+  return [(): unknown => run(custom[bound], true), (): unknown => run(wrap[member], false)];
 }
 
 function same(got: unknown, want: unknown, label: string): void {
@@ -74,7 +74,7 @@ function same(got: unknown, want: unknown, label: string): void {
 
 await test("every f64 member of the wrapper has a custom function", (): void => {
   const members = Object.keys(wrapper).filter(
-    (k) => typeof wrap[k] === "function" && !/F32$/.test(k) && k !== "init" && k !== "RoundingError",
+    (k) => typeof wrap[k] === "function" && !k.endsWith("F32") && k !== "init" && k !== "RoundingError",
   );
   assert.ok(members.length > 0);
   for (const member of members) {
