@@ -1,3 +1,10 @@
+/* Type text of each shape: result Q, four B arguments, thread safe ($). */
+#ifndef XLL_TYPES_DEFINED
+#define XLL_TYPES_DEFINED
+#define XLL_TYPES_I32 "QBBBB$"
+#define XLL_TYPES_U32 "QBBBB$"
+#define XLL_CATEGORY "ricemath rounding"
+#endif
 /* The user functions of the XLL, one X-macro line each.
  * XLL_UDF(c_function, id, Excel name, shape, argument names, help, help x, help n, help mode, help reading)
  * shape I32: the second argument is a checked int32. Shape U32: it is a checked uint32.
