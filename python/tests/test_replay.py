@@ -2,6 +2,7 @@
 
 import ast
 import inspect
+import os
 import re
 import struct
 import sys
@@ -11,8 +12,13 @@ from functools import partial
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "python"))
+INSTALLED = os.environ.get("RICEMATH_ROUNDING_TEST_INSTALLED") == "1"
+if not INSTALLED:
+    sys.path.insert(0, str(ROOT / "python"))
 import pyrmathrounding as r
+
+if INSTALLED and Path(r.__file__).resolve().is_relative_to(ROOT / "python"):
+    raise AssertionError("replay must use the installed wheel")
 
 ROWS = [
     line.split("\t")

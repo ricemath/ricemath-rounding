@@ -1,4 +1,4 @@
-"""Load the C library with ctypes. The wheel holds the library next to this file."""
+"""Load the C library with ctypes. The wheel holds the library in the adjacent _lib folder."""
 
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ class Detail(ctypes.Structure):
 def _candidates() -> list[Path]:
     name = NAMES.get(sys.platform, "libricemath_rounding_capi.so")
     here = Path(__file__).resolve().parent
-    found = []
+    found = [here / "_lib" / name]
     env = os.environ.get("RICEMATH_ROUNDING_LIB")
     if env:
         found.append(Path(env))

@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import ast
-import fnmatch
 import importlib.util
 import os
 import runpy
@@ -35,7 +34,7 @@ class WheelContract(unittest.TestCase):
         ))
         for name in NAMES.values():
             with self.subTest(name=name):
-                self.assertTrue(any(fnmatch.fnmatch(f"_lib/{name}", p) for p in patterns))
+                self.assertIn(f"_lib/*{Path(name).suffix}", patterns)
         self.assertIn("py.typed", patterns)
 
     def test_loader_order_and_fallbacks(self) -> None:

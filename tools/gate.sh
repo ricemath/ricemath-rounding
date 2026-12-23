@@ -62,6 +62,7 @@ if have ruff; then ruff check --config tools/lint/ruff-baseline.toml $(find tool
 step "python package: replay fixtures, 4 threads, ruff, mypy"
 cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
 python3 -I python/tests/test_replay.py
+python3 -I python/tests/test_wheel_contract.py -v
 if have ruff; then ruff check --config python/ruff.toml python; fi
 if have mypy; then mypy --strict python/pyrmathrounding python/tests; fi
 

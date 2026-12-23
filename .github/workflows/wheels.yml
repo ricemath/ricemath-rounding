@@ -19,3 +19,4 @@ jobs:
       c-library-dir: capi
       replay-package: ricemath-rounding
       replay-results-variable: RICEMATH_ROUNDING_RESULTS
+      test-command: RICEMATH_ROUNDING_TEST_INSTALLED=1 python -I python/tests/test_replay.py
