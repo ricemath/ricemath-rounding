@@ -373,7 +373,10 @@ func TestEightGoroutinesGetTheirOwnResults(t *testing.T) {
 	const workers, loops = 8, 300
 	results := make(chan goroutineResult, workers*loops)
 	var wg sync.WaitGroup
-	for id := range workers {
+	for id, w := range [workers]struct {
+		places uint32
+		signed int32
+	}{{0, 0}, {1, 1}, {2, 2}, {3, 3}, {4, 4}, {5, 5}, {6, 6}, {7, 7}} {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
@@ -387,8 +390,7 @@ func TestEightGoroutinesGetTheirOwnResults(t *testing.T) {
 					}
 					continue
 				}
-				places := uint32(id) //nolint:gosec // id is below 8
-				signed := int32(id)  //nolint:gosec // id is below 8
+				places, signed := w.places, w.signed
 				var sb strings.Builder
 				if err := WriteFixed(x, places, rounding.ModeHalfEven, rounding.ReadingExact, &sb); err != nil {
 					results <- goroutineResult{id: id, err: err.Error()}
