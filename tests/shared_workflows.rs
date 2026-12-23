@@ -1,0 +1,43 @@
+//! Given release-ci.yml, wheels.yml and .gitattributes, when they are read, then the jobs call
+//! the shared workflows at a full commit id and the text files get LF line ends.
+
+#[cfg(test)]
+fn read(path: &str) -> String {
+    std::fs::read_to_string(path).unwrap_or_default()
+}
+
+#[cfg(test)]
+const PINNED: &str = "@cf8d8115f098bbce09c3b430c688cb653932723a";
+
+#[test]
+fn release_ci_calls_shared_test_workflow() {
+    let text = read(".github/workflows/release-ci.yml");
+    assert!(text.contains(&format!("platform-tests.yml{PINNED}")));
+    assert!(text.contains("tags: ['v*']"));
+    assert!(text.contains("workflow_dispatch:"));
+    assert!(text.contains("c-library-package: ricemath-rounding-capi"));
+    assert!(text.contains("wasm-package: ricemath-rounding-wasm"));
+}
+
+#[test]
+fn wheels_calls_shared_wheel_workflow_and_has_no_publish_job() {
+    let text = read(".github/workflows/wheels.yml");
+    assert!(text.contains(&format!("platform-wheels.yml{PINNED}")));
+    assert!(text.contains("package-kind: ctypes"));
+    assert!(text.contains("python-package: pyrmathrounding"));
+    assert!(text.contains("library-stem: ricemath_rounding_capi"));
+    assert!(!text.contains("pypi"));
+}
+
+#[test]
+fn no_retired_macos_runner() {
+    for file in ["release-ci.yml", "wheels.yml"] {
+        let text = read(&format!(".github/workflows/{file}"));
+        assert!(!text.contains("macos-13") && !text.contains("macos-14"));
+    }
+}
+
+#[test]
+fn gitattributes_forces_lf() {
+    assert!(read(".gitattributes").contains("* text=auto eol=lf"));
+}
