@@ -13,8 +13,9 @@ package body Replay is
          Wanted : constant Real := Parsed.Value;
       begin
          if Wanted /= Wanted or else Got /= Got then
-            return (Same => Wanted /= Wanted and then Got /= Got,
-                    Relative => 0.0);
+            return
+              (Same     => Wanted /= Wanted and then Got /= Got,
+               Relative => 0.0);
          elsif Got = Wanted then
             return
               (Same     =>

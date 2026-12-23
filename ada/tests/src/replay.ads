@@ -7,8 +7,8 @@ package Replay is
 
    --  The comparison of one replayed value with its fixture text, as in the
    --  Rust and Go replays: the fixture value is read once with the helper
-   --  Parse, and the result must have the same sign and the same relative
-   --  error bound (Tolerance; 0.0 means the same value).
+   --  Parse, and the result must have the same sign and a relative error
+   --  of at most Tolerance (0.0 means the same value).
 
    type Outcome is record
       Same     : Boolean;
