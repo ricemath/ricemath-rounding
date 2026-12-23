@@ -30,7 +30,10 @@ my %FUNCTION = (
     divide_rounded    => [ 'divide_rounded',    [ 0, 1 ], 'int' ],
 );
 
-sub function_names { return sort keys %FUNCTION }
+sub function_names {
+    my @name = sort keys %FUNCTION;
+    return @name;
+}
 
 sub read_results {
     my ($path) = @_;
@@ -90,7 +93,7 @@ sub replay_line {
     my $got   = eval { $code->(@arg) };
     if ( !defined $got ) {
         my $err = $@;
-        ref $err && $err->can('status') or croak "not an error object: $err";
+        if ( !( ref $err && $err->can('status') ) ) { croak "not an error object: $err" }
         my $field = $err->field;
         return ( $err->status, q{-}, length $field ? $field : q{-} );
     }

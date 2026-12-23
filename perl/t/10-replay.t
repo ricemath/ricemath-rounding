@@ -1,5 +1,3 @@
-package main;
-
 use strict;
 use warnings;
 use FindBin qw($Bin);
