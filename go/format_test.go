@@ -10,7 +10,6 @@ import (
 
 type writeFunc func(float64, uint32, Mode, Reading, io.Writer) error
 
-
 // failingWriter reports an error on each write.
 type failingWriter struct{}
 

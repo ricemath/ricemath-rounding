@@ -233,7 +233,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		t.Fatal(err)
 	}
 	var names []string
-	for _, line := range regexp.MustCompile(`(?m)^pub use [^{]*\{([^}]*)\};`).FindAllStringSubmatch(string(src), -1) {
+	for _, line := range regexp.MustCompile(`(?m)^pub use [a-z_]+::\{?([^};]*)\}?;`).FindAllStringSubmatch(string(src), -1) {
 		for _, name := range strings.Split(line[1], ",") {
 			name = strings.TrimSpace(name)
 			if name == "" || name[0] < 'a' || name[0] > 'z' {
