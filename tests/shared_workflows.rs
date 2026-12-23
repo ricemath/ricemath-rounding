@@ -41,3 +41,43 @@ fn no_retired_macos_runner() {
 fn gitattributes_forces_lf() {
     assert!(read(".gitattributes").contains("* text=auto eol=lf"));
 }
+
+#[test]
+fn maven_workflow_publishes_only_on_v_tag_with_pinned_actions() {
+    let text = read(".github/workflows/maven.yml");
+    assert!(text.contains("tags: ['v*']"));
+    assert!(text.contains("environment: maven-central"));
+    assert!(text.contains("startsWith(github.ref, 'refs/tags/v')"));
+    assert_eq!(text.matches("environment:").count(), 1);
+    for line in text.lines().filter(|l| l.contains("uses:")) {
+        let target = line.split("uses:").nth(1).unwrap_or("").trim();
+        assert!(!target.starts_with("ricemath/"), "{line}");
+        let id = target.split('@').nth(1).unwrap_or("");
+        assert!(
+            id.len() >= 40 && id[..40].chars().all(|c| c.is_ascii_hexdigit()),
+            "{line}"
+        );
+    }
+}
+
+#[test]
+fn java_pom_has_central_fields_and_cargo_version() {
+    let pom = read("java/pom.xml");
+    let cargo = read("Cargo.toml");
+    let version = cargo
+        .lines()
+        .find_map(|l| l.strip_prefix("version = \"")?.strip_suffix('"'))
+        .unwrap_or("");
+    assert!(pom.contains(&format!("<version>{version}</version>")));
+    for tag in [
+        "<groupId>com.ricemath",
+        "<artifactId>ricemath-rounding<",
+        "<scm>",
+        "<developer>",
+        "<url>https://ricemath.com</url>",
+    ] {
+        assert!(pom.contains(tag), "{tag}");
+    }
+    assert!(pom.contains("MIT") && pom.contains("Apache"));
+    assert!(!pom.contains("<dependencies>"));
+}
