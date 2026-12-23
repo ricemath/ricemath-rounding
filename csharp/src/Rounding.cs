@@ -38,7 +38,7 @@ public enum Reading
 }
 
 /// <summary>Rounding functions over the RiceMath C library. All methods are thread safe.</summary>
-public static class Rounding
+public static unsafe class Rounding
 {
     static Rounding() => NativeLoader.Install();
 
@@ -153,22 +153,13 @@ public static class Rounding
 
     private delegate int Writer(byte[]? buffer, out nuint needed, ref Detail info);
 
-    private static unsafe string Run(Writer writer)
+    private static string Run(Writer writer)
     {
         Detail info = default;
         Check(writer(null, out nuint needed, ref info), info);
         byte[] buffer = new byte[checked((int)needed)];
         Check(writer(buffer, out needed, ref info), info);
         return Encoding.ASCII.GetString(buffer, 0, (int)needed);
-    }
-
-    private static unsafe int Call(byte[]? buffer, out nuint needed, ref Detail info, Func<nint, nuint, int> unused)
-    {
-        _ = buffer;
-        _ = unused;
-        needed = 0;
-        _ = info;
-        return 0;
     }
 
     /// <summary>Writes a number as fixed decimal text with a count of places after the point.</summary>
