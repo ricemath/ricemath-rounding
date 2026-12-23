@@ -11,7 +11,7 @@ is
       How     : Reading) return Places.Result
    is
       Name   : constant String := "round_significant";
-      Digits : Places.Digits_Text;
+      Number : Places.Digits_Text;
       Fits   : Boolean;
       Found  : Boolean;
       First  : Natural;
@@ -32,14 +32,14 @@ is
                Input_Name => To_Text ("figures"),
                Reason     => To_Text ("must be positive")));
       end if;
-      Places.Load (Digits, Helpers.Absolute (X), How, Fits);
+      Places.Load (Number, Helpers.Absolute (X), How, Fits);
       if not Fits then
          return
            (Ok      => False,
             Failure => (Kind => Overflow, Function_Name => To_Text (Name)));
       end if;
-      Places.Significant_Start (Digits, Found, First);
-      if not Found or else Figures > Interfaces.Unsigned_32 (Digits.Len) then
+      Places.Significant_Start (Number, Found, First);
+      if not Found or else Figures > Interfaces.Unsigned_32 (Number.Len) then
          --  Zero, or more figures than digits: nothing is dropped.
          return (Ok => True, Value => X);
       end if;
@@ -48,7 +48,7 @@ is
       begin
          return
            Places.Round
-             (Digits, X, Cut, Places.Point_At (Digits) - Cut, Rule, Name);
+             (Number, X, Cut, Places.Point_At (Number) - Cut, Rule, Name);
       end;
    end Round_Significant;
 
