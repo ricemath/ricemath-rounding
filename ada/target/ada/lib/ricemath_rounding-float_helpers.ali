@@ -1,0 +1,123 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -ffp-contract=off
+A -gnaty3
+A -gnatya
+A -gnatyA
+A -gnatyb
+A -gnatyc
+A -gnatyd
+A -gnatye
+A -gnatyf
+A -gnatyh
+A -gnatyi
+A -gnatyk
+A -gnatyl
+A -gnatym
+A -gnatyn
+A -gnatyp
+A -gnatyr
+A -gnatys
+A -gnatyt
+A -gnatyu
+A -gnatyx
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_EXCEPTION_HANDLERS
+RV NO_EXCEPTIONS
+RV NO_FLOATING_POINT
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U ricemath_rounding.float_helpers%b  ricemath_rounding-float_helpers.adb  583e9afe NE OO PK GE
+W ada%s			ada.ads			ada.ali
+W ada.characters%s	a-charac.ads		a-charac.ali
+W ada.characters.handling%s  a-chahan.adb	a-chahan.ali
+W ricemath_rounding%s	ricemath_rounding.ads	ricemath_rounding.ali
+
+U ricemath_rounding.float_helpers%s  ricemath_rounding-float_helpers.ads  cf1cf1ba BN EE NE OO PK GE
+W ricemath_rounding%s	ricemath_rounding.ads	ricemath_rounding.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-assert.ads		20250523110204 ba465f5c ada.assertions%s
+D a-charac.ads		20250523110204 2d3ec45b ada.characters%s
+D a-chahan.ads		20250523110204 bf752ff6 ada.characters.handling%s
+D a-chlat1.ads		20250523110204 e0d72e76 ada.characters.latin_1%s
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D ricemath_rounding.ads	20261223211554 8158d5aa ricemath_rounding%s
+D ricemath_rounding-float_helpers.ads  20261223211639 4e442410 ricemath_rounding.float_helpers%s
+D ricemath_rounding-float_helpers.adb  20261223211836 a90f9118 ricemath_rounding.float_helpers%b
+D system.ads		20250523110204 14286b0f system%s
+D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-imagei.ads		20250523110204 5e131ce0 system.image_i%s
+D s-imgint.ads		20250523110204 67e4edfb system.img_int%s
+D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+D s-unstyp.ads		20250523110204 fa2a7f59 system.unsigned_types%s
+D s-valspe.ads		20250523110204 b0fcd073 system.val_spec%s
+D s-vaispe.ads		20250523110204 8280550e system.value_i_spec%s
+D s-vauspe.ads		20250523110204 89269ba5 system.value_u_spec%s
+D s-vs_int.ads		20250523110204 06b6b724 system.vs_int%s
+D s-vs_uns.ads		20250523110204 e7f47a27 system.vs_uns%s
+G a e
+G c Z s b [float_helpers ricemath_rounding 3 27 none]
+X 1 ada.ads
+16K9*Ada 20e8 9|1r6 52r37
+X 3 a-charac.ads
+16K13*Characters 18e19 9|1r10 52r41
+X 4 a-chahan.ads
+43K24*Handling 454e28 9|1w21 52r52
+274V13*To_Lower{string} 9|52s61
+X 7 ricemath_rounding.ads
+1K9*Ricemath_Rounding 85e22 8|3r9 39r5 9|3r14 117r5
+X 8 ricemath_rounding-float_helpers.ads
+2F9 Real 13r21 25r31 28r33 31r30 31r43 34r28 34r41 37r28 9|7r20 8r20 10r50
+. 12r50 13r13 13r21 20r33 23r31 26r30 26r43 37r28 37r41 40r28 41r14 88r39
+3k27*Float_Helpers 7|1k9 8|2z9 39l23 39e36 9|3b32 117l23 117t36
+10R9*Parsed 10d17 18e14 21r42 9|49r44 51r44 74r42 82r27
+10b17 Valid{boolean} 11r12 9|64m21 67m16 71m15 79m18 84r19 88m15 105m33 110m19
+. 114m18
+13*13 Value{2F9} 9|64m36 68m16 88m30 105m48 111m19
+21V13*Parse{10R9} 21>20 9|74b13 115l8 115t13
+21a20 Text{string} 9|74b20 76r10 76r34 76r40 77r17 77r23 82r46 88r51 96r22
+. 101r37 102r25 103r22 104r29 104r48 111r39 111r45
+25V13*Is_Finite{boolean} 25>24 9|23b13
+25*24 Item{2F9} 9|24r8 24r15 24r29 24r36
+28V13*Is_Negative{boolean} 28>26 9|20b13 30s13
+28*26 Item{2F9} 9|21r8 21r29 21r56
+31V13*Absolute{2F9} 31>23 9|26b13 35l8 35t16
+31*23 Item{2F9} 9|26b23 28r10 28r18 29r17 30r26 31r18 33r17
+34V13*Negate{2F9} 34>21 9|37b13
+34*21 Item{2F9} 9|38r9
+37V13*Epsilon{2F9} 9|40b13 47l8 47t15
+X 9 ricemath_rounding-float_helpers.adb
+7*4 Zero{8|2F9} 21r15 21r36 21r63 24r43 105r57
+8*4 One{8|2F9} 21r50 41r22 43r13 43r32
+10V13 Infinity{8|2F9} 10>23 12b13 18l8 18t16 64s45 68s26 68s45 111s29
+10b23 Negative{boolean} 12b23 17r18
+13*7 Big{8|2F9} 15m7 15r14 17r33 17r42
+41*7 Step{8|2F9} 43r19 44m10 44r18 46r14
+49V13 Special{8|10R9} 49>22 51b13 72l8 72t15 82s37
+49a22 Text{string} 51b22 52r71
+52a7 Lower{string} 53r30 56r10 57r22 61r36 61r52
+53i7 Start{positive} 56r17 57r29 58m10 58r19 61r43
+54b7 Negative{boolean} 57m10 64r55
+61a10 Word{string} 63r13 63r34 65r16
+82r10 Words{8|10R9} 84r13 85r20
+94b13 Digits_Only{boolean} 98m19 101r16
+96e17 C{character} 97r19
+102i20 I{integer} 103r28 104r25 104r54
+

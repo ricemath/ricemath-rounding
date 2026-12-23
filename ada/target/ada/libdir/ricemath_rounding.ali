@@ -1,0 +1,117 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -ffp-contract=off
+A -gnaty3
+A -gnatya
+A -gnatyA
+A -gnatyb
+A -gnatyc
+A -gnatyd
+A -gnatye
+A -gnatyf
+A -gnatyh
+A -gnatyi
+A -gnatyk
+A -gnatyl
+A -gnatym
+A -gnatyn
+A -gnatyp
+A -gnatyr
+A -gnatys
+A -gnatyt
+A -gnatyu
+A -gnatyx
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_FLOATING_POINT
+RV NO_IMPLICIT_CONDITIONALS
+RV NO_SECONDARY_STACK
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_PRAGMAS
+RV NO_IMPLICIT_LOOPS
+
+U ricemath_rounding%s	ricemath_rounding.ads	8158d5aa NE OO PK
+Z system.assertions%s	s-assert.adb		s-assert.ali
+Z system.img_int%s	s-imgint.ads		s-imgint.ali
+Z system.secondary_stack%s  s-secsta.adb	s-secsta.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-assert.ads		20250523110204 ba465f5c ada.assertions%s
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D ricemath_rounding.ads	20261223211554 8158d5aa ricemath_rounding%s
+D system.ads		20250523110204 14286b0f system%s
+D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-imagei.ads		20250523110204 5e131ce0 system.image_i%s
+D s-imgint.ads		20250523110204 67e4edfb system.img_int%s
+D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+D s-unstyp.ads		20250523110204 fa2a7f59 system.unsigned_types%s
+D s-valspe.ads		20250523110204 b0fcd073 system.val_spec%s
+D s-vaispe.ads		20250523110204 8280550e system.value_i_spec%s
+D s-vauspe.ads		20250523110204 89269ba5 system.value_u_spec%s
+D s-vs_int.ads		20250523110204 06b6b724 system.vs_int%s
+D s-vs_uns.ads		20250523110204 e7f47a27 system.vs_uns%s
+G a e
+G c Z s s [to_text ricemath_rounding 28 13 none]
+G c Z s s [image ricemath_rounding 55 13 none]
+G c Z s s [message ricemath_rounding 59 13 none]
+G c Z s s [textIP ricemath_rounding 23 9 none]
+G c Z s s [errorIP ricemath_rounding 36 9 none]
+X 4 ricemath_rounding.ads
+1K9*Ricemath_Rounding 79r42 85l5 85e22
+5a4*Version{string}
+8N4*Max_Decimals 79r60
+12E9*Mode 12e74
+12n18*Half_Even{12E9}
+12n29*Half_Up{12E9}
+12n38*Half_Down{12E9}
+12n49*Up{12E9}
+12n53*Down{12E9}
+12n59*Ceiling{12E9}
+12n68*Floor{12E9}
+14E9*Reading 14e37
+14n21*Exact{14E9}
+14n28*Shortest{14E9}
+16E9*Status_Kind 16e64 36r23
+16n25*Invalid_Input{16E9} 38r15 61r15
+16n40*Length{16E9} 42r15 62r15
+16n48*Overflow{16E9} 47r15 68r15
+16n58*Write{16E9} 36r38 50r15 70r15
+19N4*Max_Text 21r46 29r42 33r55 34r45
+21I12*Text_Length{natural} 23r22
+23R9*Text 23d15 25e14 28r44 39r26 40r26 43r27 48r29
+23i15*Size{21I12} 24r27 29m8
+24a7*Data{string} 30m8 61r48 61r74 63r29 69r31
+28V13*To_Text{23R9} 28>22
+28a22 Item{string} 29r29 31r10 32r13 33r16 33r42 34r16
+36R9*Error 36d16 53e14 59r29
+36e16*Kind{16E9} 37r12 60r18
+39r13*Input_Name{23R9} 61r37
+40r13*Reason{23R9} 61r67
+43r13*Length_Name{23R9} 63r17
+44i13*Expected{natural} 67r26
+45i13*Found{natural} 65r26
+48r13*Function_Name{23R9} 69r17
+55V13*Image{string} 55>20 65s14 67s14
+55i20 Value{natural} 56r23 56r51
+59V13*Message{string} 59>22
+59r22 Item{36R9} 60r13 61r32 61r62 63r12 65r21 67r21 69r12
+74F12 Real 82r45
+75k12*Generic_Float 74z12 83l8 83e21
+79i7*Max_Decimals{integer}
+82i7*Digits_Of_Real{positive}
+

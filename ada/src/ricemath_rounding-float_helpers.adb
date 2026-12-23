@@ -7,11 +7,15 @@ is
    Zero : constant Real := 0.0;
    One  : constant Real := 1.0;
 
-   Huge : Real := Real'Last with Volatile;
-   --  A variable, so that Huge * 2.0 is computed at run time (an infinity).
+   function Infinity (Negative : Boolean) return Real;
 
-   function Infinity (Negative : Boolean) return Real
-   is (if Negative then -(Huge * 2.0) else Huge * 2.0);
+   function Infinity (Negative : Boolean) return Real is
+      Big : Real := Real'Last;
+   begin
+      Big := Big * 2.0;
+      --  Computed at run time: the product of the largest value is infinite.
+      return (if Negative then -Big else Big);
+   end Infinity;
 
    function Is_Negative (Item : Real) return Boolean
    is (Item < Zero or else (Item = Zero and then One / Item < Zero));
