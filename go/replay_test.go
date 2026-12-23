@@ -212,11 +212,6 @@ func scaled[T Float, N any](k float64, f replayFunc[T, N]) replayFunc[T, N] {
 	}
 }
 
-func TestReplayFailsOnWrongResult(t *testing.T) {
-	bad := scaled(1e-6, RoundDecimals[float64, ])
-	_ = bad
-}
-
 func TestReplayHelpers(t *testing.T) {
 	if !is32[float32]() || is32[float64]() {
 		t.Error("is32")
