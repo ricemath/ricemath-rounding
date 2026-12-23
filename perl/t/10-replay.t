@@ -1,3 +1,5 @@
+package main;
+
 use strict;
 use warnings;
 use FindBin qw($Bin);
@@ -26,3 +28,5 @@ is( scalar @diff, 0, 'every line has the same status, bits and detail' );
 ok( $seen{$_}, "function $_ has a line" ) for function_names();
 
 done_testing;
+
+1;
