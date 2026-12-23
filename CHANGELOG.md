@@ -6,6 +6,8 @@
 
 - Add the Java 22 binding, all C exports, fixture replay and the Java user page.
 
+- Add the C# binding in `csharp/` (assembly `RiceMath.Rounding`, .NET 10), with fixture replay and the C# user page.
+
 - Add the Fortran module in `fortran/`, with fixture tests and C error statuses.
 
 - Include the C library from `_lib/` in Python wheels. Test the installed wheel.
