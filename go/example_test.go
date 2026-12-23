@@ -13,6 +13,7 @@ func ExampleRoundDecimals() {
 	got, err := rounding.RoundDecimals(0.0, -309, rounding.ModeHalfEven, rounding.ReadingExact)
 	fmt.Printf("value %.10g, error %v\n", got, err)
 	// docs:end
+
 	// Output:
 	// value 0, error <nil>
 }
@@ -35,6 +36,7 @@ func Example_errors() {
 	}
 	fmt.Println(err)
 	// docs:end
+
 	// Output:
 	// is overflow: true
 	// function: round_decimals
