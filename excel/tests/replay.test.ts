@@ -94,9 +94,19 @@ await test("replay of every fixture row of a bound function", async (): Promise<
     new URL("../../tests/fixtures/values.tsv", import.meta.url).pathname,
   );
   let replayed = 0;
+  let unsafeSkipped = 0;
   const skipped = new Map<string, number>();
   for (const row of rows) {
     if (row.args[0] === "f32") continue;
+    // A custom function takes a number: an integer above 2^53 - 1 is #NUM!, so it cannot replay.
+    if (
+      row.fn === "divide_rounded" &&
+      row.error === "" &&
+      row.args.slice(0, 2).some((v) => !Number.isSafeInteger(Number(v)))
+    ) {
+      unsafeSkipped += 1;
+      continue;
+    }
     const member = MEMBER[row.fn];
     const bound = member === undefined ? undefined : BOUND[member];
     if (member === undefined || bound === undefined) {
@@ -125,6 +135,8 @@ await test("replay of every fixture row of a bound function", async (): Promise<
     }
     replayed += 1;
   }
-  console.log(`replayed ${String(replayed)} rows; not bound: ${JSON.stringify([...skipped])}`);
+  console.log(
+    `replayed ${String(replayed)} rows; unsafe-integer skipped ${String(unsafeSkipped)}; not bound: ${JSON.stringify([...skipped])}`,
+  );
   assert.ok(replayed > 12000, `only ${String(replayed)} rows replayed`);
 });
