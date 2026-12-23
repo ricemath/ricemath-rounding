@@ -33,7 +33,7 @@ func TestErrors(t *testing.T) {
 	sentinels := []error{ErrInvalidInput, ErrLength, ErrOverflow, ErrWrite}
 	cases := []struct {
 		name string
-		err error
+		err  error
 		text string
 	}{
 		{"invalid", &InvalidInputError{Name: "step", Reason: "must be positive"}, "step: must be positive"},
@@ -183,4 +183,40 @@ func TestFixtureFloats(t *testing.T) {
 			t.Errorf("Floats(%q) accepted an invalid item", field)
 		}
 	}
+}
+
+func ExampleInvalidInputError() {
+	err := &InvalidInputError{Name: "step", Reason: "must be positive"}
+	fmt.Println(err.Error())
+	fmt.Println(errors.Is(err, ErrInvalidInput))
+	// Output:
+	// step: must be positive
+	// true
+}
+
+func ExampleLengthError() {
+	err := &LengthError{Name: "out", Expected: 8, Found: 3}
+	fmt.Println(err.Error())
+	fmt.Println(errors.Is(err, ErrLength))
+	// Output:
+	// out: length 3, expected 8
+	// true
+}
+
+func ExampleOverflowError() {
+	err := &OverflowError{Function: "divide_rounded"}
+	fmt.Println(err.Error())
+	fmt.Println(errors.Is(err, ErrOverflow))
+	// Output:
+	// divide_rounded: the value does not fit
+	// true
+}
+
+func ExampleWriteError() {
+	err := &WriteError{}
+	fmt.Println(err.Error())
+	fmt.Println(errors.Is(err, ErrWrite))
+	// Output:
+	// the writer reported an error
+	// true
 }
