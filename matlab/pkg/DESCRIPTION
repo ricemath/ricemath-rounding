@@ -1,0 +1,9 @@
+Name: ricemath-rounding
+Version: 0.0.0
+Date: 2026-12-23
+Author: Kevin J. Rice
+Maintainer: Kevin J. Rice
+Title: ricemath-rounding
+Description: Rounding with a rule that you choose, over the C library of ricemath-rounding.
+License: MIT OR Apache-2.0
+Depends: octave (>= 8.0.0)

@@ -1,6 +1,7 @@
-function out = round_decimals(x, decimals, mode, reading)
+function [out, err] = round_decimals(x, decimals, mode, reading)
 % ROUND_DECIMALS Round to a number of decimal places.
 %   out = ricemath.rounding.round_decimals(x, decimals, mode, reading)
+%   [out, err] = ricemath.rounding.round_decimals(x, decimals, mode, reading)
 %
 %   Inputs
 %     x: real array (double or single; single uses the f32 export)
@@ -11,10 +12,16 @@ function out = round_decimals(x, decimals, mode, reading)
 %
 %   Outputs
 %     out: rounded array, shape of the input, same class as x
+%     err: with two outputs, [] on success, or a struct (status, kind_name, message,
+%       argument, reason) for a C status; then the result is [] and nothing is thrown
 %
 %   Errors
 %     ricemath:rounding:input, :length, :overflow, :null, :internal with the C detail text.
 %
 %   Copyright (c) 2026 Kevin J. Rice
-    out = ricemath_rounding_call('round_decimals', x, decimals, mode, reading);
+    if nargout > 1
+        [out, err] = ricemath_rounding_call('round_decimals', x, decimals, mode, reading);
+    else
+        out = ricemath_rounding_call('round_decimals', x, decimals, mode, reading);
+    end
 end

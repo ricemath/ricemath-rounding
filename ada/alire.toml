@@ -1,0 +1,9 @@
+name = "ricemath_rounding"
+description = "Decimal rounding of floats with a stated rule (Ada 2022 port)"
+version = "0.0.0"
+licenses = "MIT OR Apache-2.0"
+project-files = ["ricemath_rounding.gpr"]
+website = "https://ricemath.com"
+authors = ["Ricemath"]
+maintainers = ["Ricemath"]
+maintainers-logins = ["ricemath"]
