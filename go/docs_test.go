@@ -7,9 +7,18 @@ import (
 	"testing"
 )
 
-func readText(t *testing.T, path string) string {
+func readDoc(t *testing.T) string {
 	t.Helper()
-	b, err := os.ReadFile(path)
+	b, err := os.ReadFile("../docs/go.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(b)
+}
+
+func readExample(t *testing.T) string {
+	t.Helper()
+	b, err := os.ReadFile("example_test.go")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -19,16 +28,17 @@ func readText(t *testing.T, path string) string {
 // codeBlocks returns the bodies of the fenced blocks with the given language.
 func codeBlocks(doc, lang string) []string {
 	re := regexp.MustCompile("(?s)```" + lang + "\n(.*?)```")
-	var out []string
-	for _, m := range re.FindAllStringSubmatch(doc, -1) {
+	found := re.FindAllStringSubmatch(doc, -1)
+	out := make([]string, 0, len(found))
+	for _, m := range found {
 		out = append(out, m[1])
 	}
 	return out
 }
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	doc := readText(t, "../docs/go.md")
-	example := readText(t, "example_test.go")
+	doc := readDoc(t)
+	example := readExample(t)
 	goBlocks := strings.Join(codeBlocks(doc, "go"), "\n")
 
 	// The marked code parts, indentation removed.
@@ -37,8 +47,9 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 		t.Fatalf("example_test.go has %d marked parts, want 2", len(parts))
 	}
 	for _, p := range parts {
-		var lines []string
-		for _, l := range strings.Split(strings.TrimRight(p[1], "\n"), "\n") {
+		raw := strings.Split(strings.TrimRight(p[1], "\n"), "\n")
+		lines := make([]string, 0, len(raw))
+		for _, l := range raw {
 			lines = append(lines, strings.TrimLeft(l, "\t "))
 		}
 		for _, l := range lines {
@@ -85,7 +96,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 }
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	doc := readText(t, "../docs/go.md")
+	doc := readDoc(t)
 	for _, name := range []string{
 		"RoundDecimals", "RoundSignificant", "WriteFixed",
 		"WriteScientific", "RoundToMultiple", "DivideRounded",
