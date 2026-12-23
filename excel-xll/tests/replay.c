@@ -84,7 +84,11 @@ static bool replay_int(const char *s, double *out)
         return false;
     }
     char *end = NULL;
-    *out = strtod(s + 1, &end);
+    const long long v = strtoll(s + 1, &end, 10);
+    /* An integer above 2^53 in absolute value is not exact in a double: it maps to 2^54, so that the
+     * exact rule of replay_skipped sees it. */
+    const bool wide = v > (long long)REPLAY_EXACT_INT || v < -(long long)REPLAY_EXACT_INT;
+    *out = wide ? 2.0 * REPLAY_EXACT_INT : (double)v;
     return end != s + 1 && *end == '\0';
 }
 
