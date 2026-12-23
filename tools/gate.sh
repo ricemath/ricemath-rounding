@@ -351,6 +351,41 @@ if have_go "cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-end
   (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go build ./... && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 fi
 
+# Ada (ricemath_rounding crate in ada/). Every tool is required (standing rule R9): a missing
+# tool fails the gate and names the tool. Nothing here prints SKIPPED.
+[ -d "$HOME/.local/opt/gnatcheck/gate-bin" ] && PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+ADA_OUT="$PWD/target/ada"
+ADA_X="-XADA_BUILD_DIR=$ADA_OUT"
+ada_need() { command -v "$1" >/dev/null 2>&1 || { echo "ERROR: required Ada tool $1 is not installed"; exit 1; }; }
+for tool in gnat gprbuild gnatformat gnatcheck gnatprove; do ada_need "$tool"; done
+ADA_AUNIT=""
+GPR_DIRS="${GPR_PROJECT_PATH:-}"
+for d in ${GPR_DIRS//:/ } /usr/share/gpr /usr/local/share/gpr "$HOME/.local/share/gpr"; do
+  [ -f "$d/aunit.gpr" ] && ADA_AUNIT="$d/aunit.gpr"
+done
+[ -n "$ADA_AUNIT" ] || { echo "ERROR: required Ada tool AUnit (aunit.gpr) is not installed"; exit 1; }
+
+step "Ada: build with warnings as errors (library, then tests)"
+gprbuild -P ada/ricemath_rounding.gpr "$ADA_X" -p -q
+gprbuild -P ada/tests/ricemath_rounding_tests.gpr "$ADA_X" -p -q
+
+step "Ada: gnatformat --check"
+gnatformat --check -P ada/ricemath_rounding.gpr
+
+step "Ada: gnatcheck (ada/gnatcheck.rules)"
+gnatcheck -P ada/ricemath_rounding.gpr "$ADA_X" -rules -from="$PWD/ada/gnatcheck.rules"
+
+step "Ada: gnatprove level 2, silver, on the SPARK units"
+gnatprove -P ada/ricemath_rounding.gpr "$ADA_X" --level=2 --mode=silver -j2
+
+step "Ada: AUnit tests (Float and Long_Float)"
+"$ADA_OUT/test_runner"
+
+step "Ada: the build left no file under ada/"
+if [ -n "$(find ada \( -name '*.ali' -o -name '*.o' -o -name '*.bexch' -o -name obj -o -name gnatprove \) -print -quit)" ]; then
+  echo "FAILED: a build file is under ada/"; exit 1
+fi
+
 # MATLAB/Octave over the C library (MATLAB `mex` and `checkcode` are documented, not run).
 # Gate tools are required (owner 2026-12-04): a missing tool fails the step and names the tool.
 mneed() { command -v "$1" >/dev/null 2>&1 || { echo "FAILED: $1 is not installed (MATLAB step)"; exit 1; }; }
