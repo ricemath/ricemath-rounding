@@ -52,7 +52,7 @@ sub read_results {
 
 sub _bits {
     my ( $type, $value ) = @_;
-    return unpack 'H8', pack 'L<', unpack 'L<', pack 'f<', $value if $type eq 'f32';
+    return unpack 'H8',  pack 'L<', unpack 'L<', pack 'f<', $value if $type eq 'f32';
     return unpack 'H16', pack 'Q<', unpack 'Q<', pack 'd<', $value;
 }
 
