@@ -50,8 +50,12 @@ func TestRoundDecimalsInputRules(t *testing.T) {
 		d    int32
 		name string
 	}{
-		{math.NaN(), 0, "x"}, {math.Inf(1), 0, "x"}, {math.Inf(-1), 0, "x"},
-		{1, 1101, "decimals"}, {1, math.MinInt32, "decimals"}, {1, -1101, "decimals"},
+		{math.NaN(), 0, "x"},
+		{math.Inf(1), 0, "x"},
+		{math.Inf(-1), 0, "x"},
+		{1, 1101, "decimals"},
+		{1, math.MinInt32, "decimals"},
+		{1, -1101, "decimals"},
 	}
 	for _, c := range cases {
 		var in *InvalidInputError
@@ -81,7 +85,7 @@ func TestRoundDecimalsExamples(t *testing.T) {
 	check(v, err, 2.68)
 	v, err = RoundDecimals(1250.0, -2, ModeHalfEven, ReadingExact)
 	check(v, err, 1200)
-	if v, err := RoundDecimals(math.MaxFloat64, -1, ModeUp, ReadingShortest); !errors.Is(err, ErrOverflow) {
+	if v, err := RoundDecimals(math.MaxFloat64, -308, ModeUp, ReadingShortest); !errors.Is(err, ErrOverflow) {
 		t.Errorf("overflow: %v, %v", v, err)
 	}
 	if v, _ := RoundDecimals(math.Copysign(0, -1), 3, ModeUp, ReadingExact); !math.Signbit(v) {
