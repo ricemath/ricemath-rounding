@@ -30,21 +30,21 @@ end
 %!  if item(1) == 'i'
 %!    v = parse_i64(item(2:end));
 %!  elseif item(1) == 't'
-%!    word = char(hex2dec(reshape(item(2:end), 2, []).')');
+%!    word = char(sscanf(item(2:end), '%2x').');
 %!    if any(strcmp(word, modes))
 %!      v = find(strcmp(word, modes)) - 1;
 %!    else
 %!      v = double(strcmp(word, 'shortest'));
 %!    end
 %!  elseif strcmp(kind, 'f32')
-%!    v = hex2num(item, 'single');
+%!    v = typecast(uint8(flipud(sscanf(item, '%2x'))), 'single');
 %!  else
-%!    v = hex2num(item);
+%!    v = typecast(uint8(flipud(sscanf(item, '%2x'))), 'double');
 %!  end
 %!endfunction
 
 %!function args = build_args(name, kind, field)
-%!  items = strsplit(field, ',');
+%!  items = ostrsplit(field, ',');
 %!  args = cell(1, numel(items));
 %!  for k = 1:numel(items)
 %!    args{k} = parse_item(items{k}, kind, k);
@@ -58,8 +58,7 @@ end
 %!  if strcmp(name, 'divide_rounded')
 %!    text = ['i' sprintf('%d', r)];
 %!  elseif any(strcmp(name, {'write_fixed', 'write_scientific'}))
-%!    hex = dec2hex(uint8(r), 2).';
-%!    text = ['t' lower(hex(:).')];
+%!    text = ['t' sprintf('%02x', double(r))];
 %!  elseif strcmp(kind, 'f32')
 %!    text = num2hex(single(r));
 %!  else
@@ -75,10 +74,11 @@ end
 %!  alias = struct('format_fixed', 'write_fixed', 'format_scientific', 'write_scientific');
 %!  fid = fopen(path, 'r');
 %!  assert(fid > 0, 'cannot open %s', path);
+%!  handles = struct();
 %!  count = 0; ndiff = 0; first = {}; seen = {}; declared = -1;
 %!  line = fgetl(fid);
 %!  while ischar(line)
-%!    f = strsplit(line, "\t", 'CollapseDelimiters', false);
+%!    f = ostrsplit(line, "\t");
 %!    if strncmp(line, 'END ', 4)
 %!      declared = str2double(strtrim(line(5:end)));
 %!    elseif strcmp(f{1}, 'R') && numel(f) == 8
@@ -89,16 +89,21 @@ end
 %!      end
 %!      seen{end+1} = name;
 %!      args = build_args(name, f{2}, f{5});
-%!      [r, err] = feval(['ricemath.rounding.' name], args{:});
+%!      if ~isfield(handles, name)
+%!        handles.(name) = str2func(['ricemath.rounding.' name]);
+%!      end
+%!      [r, err] = handles.(name)(args{:});
 %!      if isempty(err)
 %!        got = {0, result_text(name, f{2}, r), '-'};
 %!      else
-%!        got = {err.status, '-', err.argument};
+%!        % A '-' detail field means none: an empty argument, never a hex number.
+%!        arg = err.argument;
+%!        if isempty(arg)
+%!          arg = '-';
+%!        end
+%!        got = {err.status, '-', arg};
 %!      end
 %!      want = {str2double(f{7}), f{6}, f{8}};
-%!      if strcmp(want{3}, '-') && ~isempty(err)
-%!        want{3} = got{3};
-%!      end
 %!      if ~isequal(got, want)
 %!        ndiff = ndiff + 1;
 %!        if numel(first) < 10
