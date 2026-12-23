@@ -16,9 +16,10 @@ import java.nio.file.StandardCopyOption;
 import java.util.HashMap;
 import java.util.Map;
 
+// FFM calls use header-matched layouts and buffers owned by a confined call arena.
+@SuppressWarnings("restricted")
 final class NativeLibrary {
-    static final ValueLayout SIZE = Linker.nativeLinker().canonicalLayouts().get("size_t")
-            instanceof ValueLayout value ? value : ValueLayout.JAVA_LONG;
+    static final ValueLayout SIZE = (ValueLayout) Linker.nativeLinker().canonicalLayouts().get("size_t");
     private static final Map<String, MethodHandle> HANDLES = handles();
 
     private NativeLibrary() { }
