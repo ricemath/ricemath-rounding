@@ -375,7 +375,7 @@ step "MATLAB: MEX gateway C lint"
 for tool in mkoctfile gcc clang-tidy cppcheck; do mneed "$tool"; done
 M_OCT_INC="$(mkoctfile -p OCTINCLUDEDIR)"
 M_INC="-Icapi/include -Imatlab/src -Imatlab/generated"
-gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $M_INC -isystem "$M_OCT_INC" -c matlab/src/mex_core.c -o /dev/null
+gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -U_FORTIFY_SOURCE -fanalyzer $M_INC -isystem "$M_OCT_INC" -c matlab/src/mex_core.c -o /dev/null
 clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_INC -isystem "$M_OCT_INC"
 cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $M_INC matlab/src/mex_core.c
 
@@ -383,7 +383,7 @@ step "MATLAB: mkoctfile --mex build and Octave tests"
 for tool in octave mkoctfile; do mneed "$tool"; done
 cargo build --offline --locked $J --release -p ricemath-rounding-capi
 mkdir -p target/matlab
-CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_rounding_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_rounding_mex.mex
+CFLAGS="-std=c99 -Wall -Wextra -Werror -U_FORTIFY_SOURCE" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_rounding_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_rounding_mex.mex
 if [ -f wasm/examples/fixture_results.rs ]; then
   cargo run --offline --locked $J --quiet -p ricemath-rounding-wasm --example fixture_results > target/matlab/fixture_results.tsv
 else
