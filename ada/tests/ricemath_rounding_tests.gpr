@@ -1,4 +1,4 @@
-with "ricemath_rounding.gpr";
+with "../ricemath_rounding.gpr";
 with "aunit.gpr";
 
 project Ricemath_Rounding_Tests is
