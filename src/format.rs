@@ -122,7 +122,10 @@ fn digits<W: Write>(
     zeros(out, width.saturating_sub(text.len()))
 }
 
-/// Writes `x` rounded to `decimals` places after the point, as fixed decimal text with trailing
+/// Writes a number as fixed decimal text with a chosen number of places. Use it to show a
+/// number to a person or to a file.
+///
+/// The function writes `x` rounded to `decimals` places after the point, as fixed decimal text with trailing
 /// zeros: 1.5 with two places is `1.50`. The text is the exact result of one rounding, and the
 /// sign stays, also for `-0.00`. With 0 places there is no point.
 ///
@@ -131,6 +134,11 @@ fn digits<W: Write>(
 /// [`MAX_DECIMALS`], [`Error::Overflow`] when the digits do not fit the internal buffer and
 /// [`Error::Write`] when `out` reports an error. In the last case part of the text can be in
 /// `out`; in the first two cases `out` is unchanged.
+///
+/// # How it fits
+/// Use [`round_decimals`](crate::round_decimals) when you need a float for a later calculation.
+/// Use [`write_scientific`] for scientific notation. The text comes from one
+/// [rounding](https://en.wikipedia.org/wiki/Rounding) of the digits.
 ///
 /// # Examples
 /// ```
@@ -177,13 +185,20 @@ pub fn write_fixed<T: Float, W: Write>(
     Ok(())
 }
 
-/// Writes `x` rounded to `decimals` places after the first digit, as scientific text with
+/// Writes a number in [scientific notation](https://en.wikipedia.org/wiki/Scientific_notation).
+/// Use it for very large or very small values.
+///
+/// The function writes `x` rounded to `decimals` places after the first digit, as scientific text with
 /// trailing zeros and no plus sign or leading zeros in the exponent: 1.5 with two places is
 /// `1.50e0`, and 0.05 with no place is `5e-2`. The text is the exact result of one rounding, and
 /// the sign stays. Zero is `0e0`, `0.00e0` and so on.
 ///
 /// # Errors
 /// The same as [`write_fixed`].
+///
+/// # How it fits
+/// It is the scientific partner of [`write_fixed`]. To keep the digits as a float, use
+/// [`round_significant`](crate::round_significant).
 ///
 /// # Examples
 /// ```

@@ -3,7 +3,10 @@
 use crate::decimals::Digits;
 use crate::{Error, Float, Mode, Reading};
 
-/// Rounds `x` to `figures` significant decimal digits with `mode` and `reading`.
+/// Rounds `x` to a chosen number of [significant figures](https://en.wikipedia.org/wiki/Significant_figures).
+/// Use it when a result must keep only the digits that carry meaning.
+///
+/// The function rounds `x` to `figures` significant decimal digits with `mode` and `reading`.
 /// Leading zeros do not count. The result is the float nearest to the decimal
 /// result. Zero keeps its sign. A carry can add an integer digit.
 /// Every positive `figures` is valid; excess precision leaves `x` unchanged.
@@ -15,6 +18,10 @@ use crate::{Error, Float, Mode, Reading};
 /// to a decimal can be a little above or below it. Example: 1.25 to two figures
 /// with `Down` gives 1.2. The float 1.2 is 1.1999999999999999556 in binary, so the
 /// same call on it gives 1.1.
+///
+/// # How it fits
+/// It counts digits where [`round_decimals`](crate::round_decimals) counts places. To write the
+/// result in scientific notation, use [`write_scientific`](crate::write_scientific).
 ///
 /// # Errors
 /// Returns [`Error::InvalidInput`] with the argument name when `x` is not finite

@@ -309,7 +309,10 @@ fn multiple_of<T: Float>(x: T, step: T, mode: Mode, reading: Reading) -> Option<
     T::parse(out.text()?).filter(|v| v.is_finite())
 }
 
-/// Rounds `x` to a multiple of `step` with `mode` and `reading`.
+/// Rounds `x` to the nearest multiple of `step`. Use it to snap a value to a step such as 0.25
+/// or 0.05.
+///
+/// The function rounds `x` to a multiple of `step` with `mode` and `reading`.
 ///
 /// The quotient `x / step` is a ratio of two decimal numbers: the exact binary values with
 /// [`Reading::Exact`], the shortest decimal texts with [`Reading::Shortest`]. The mode
@@ -325,6 +328,11 @@ fn multiple_of<T: Float>(x: T, step: T, mode: Mode, reading: Reading) -> Option<
 /// [`Error::InvalidInput`] with the name `x` when `x` is not finite, and with the name `step`
 /// when `step` is not finite or not greater than zero. [`Error::Overflow`] as above.
 /// The function takes no caller buffer.
+///
+/// # How it fits
+/// For a step that is a power of ten, [`round_decimals`](crate::round_decimals) does the same
+/// work. For whole numbers use [`divide_rounded`]. The work is
+/// [long division](https://en.wikipedia.org/wiki/Long_division) of big integers.
 ///
 /// # Examples
 /// ```
@@ -362,7 +370,8 @@ pub fn round_to_multiple<T: Float>(
     Ok(if x.is_negative() { size.negate() } else { size })
 }
 
-/// Divides `a` by `b` and rounds the quotient to an integer with `mode`.
+/// Divides `a` by `b` and rounds the quotient to a whole number with `mode`. Use it to split a
+/// count without a float.
 ///
 /// The decision uses the exact remainder. A tie is a remainder of exactly half of `b`.
 /// `Up` goes away from zero, `Down` toward zero, `Ceiling` toward positive and `Floor`
@@ -371,6 +380,12 @@ pub fn round_to_multiple<T: Float>(
 /// # Errors
 /// [`Error::InvalidInput`] with the name `b` when `b` is zero. [`Error::Overflow`] when the
 /// result does not fit in `i64`: only `i64::MIN / -1`. The function takes no caller buffer.
+///
+/// # How it fits
+/// It is the whole-number partner of [`round_to_multiple`]. It uses the same [`Mode`] values as
+/// [`round_decimals`](crate::round_decimals). The method is
+/// [integer division](https://en.wikipedia.org/wiki/Euclidean_division) with a
+/// chosen rounding of the quotient.
 ///
 /// # Examples
 /// ```
