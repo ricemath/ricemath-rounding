@@ -1,3 +1,4 @@
+with Ada.Containers.Vectors;
 with Ada.Strings.Unbounded;
 
 package Fixture_Reader is
@@ -11,21 +12,24 @@ package Fixture_Reader is
    type Result (Ok : Boolean := True) is record
       case Ok is
          when True =>
-            Data : Ada.Strings.Unbounded.Unbounded_String;
+            null;
 
          when False =>
             Message : Ada.Strings.Unbounded.Unbounded_String;
       end case;
    end record;
 
-   function Read_Text (Content : String; Item : out Table) return Result;
+   procedure Read_Text
+     (Content : String; Item : out Table; Status : out Result);
    --  Reads a whole text. On error the message names the line number, as
    --  "fixture line 7: 3 fields, expected 5".
 
-   function Read_File (Path : String; Item : out Table) return Result;
+   procedure Read_File
+     (Path : String; Item : out Table; Status : out Result);
    --  The same for a file.
 
    function Row_Count (Item : Table) return Natural;
+
    function Column_Count (Item : Table) return Natural;
 
    function Column (Item : Table; Name : String) return Natural;
@@ -37,13 +41,17 @@ package Fixture_Reader is
 
 private
 
+   package Line_Vectors is new
+     Ada.Containers.Vectors
+       (Index_Type   => Positive,
+        Element_Type => Ada.Strings.Unbounded.Unbounded_String,
+        "="          => Ada.Strings.Unbounded."=");
+
    type Table is record
-      Rows    : Ada.Strings.Unbounded.Unbounded_String;
-      --  The data lines, each ended by LF.
+      Lines   : Line_Vectors.Vector;
+      --  The data lines, without the header.
       Header  : Ada.Strings.Unbounded.Unbounded_String;
-      Count   : Natural := 0;
       Columns : Natural := 0;
-      Starts  : Ada.Strings.Unbounded.Unbounded_String;
    end record;
 
 end Fixture_Reader;
