@@ -118,7 +118,8 @@ static XLOPER12 *call_I32(xll_fn_i32 fn, double x, double a, double m, double r)
     if (!to_i32(a, &ai) || !to_i32(m, &mi) || !to_i32(r, &ri)) {
         return error_result(xlerrNum);
     }
-    return finish(fn(x, ai, mi, ri, &out, NULL), out);
+    const int32_t status = fn(x, ai, mi, ri, &out, NULL);
+    return finish(status, out);
 }
 
 static XLOPER12 *call_U32(xll_fn_u32 fn, double x, double a, double m, double r)
@@ -130,7 +131,8 @@ static XLOPER12 *call_U32(xll_fn_u32 fn, double x, double a, double m, double r)
     if (!to_u32(a, &au) || !to_i32(m, &mi) || !to_i32(r, &ri)) {
         return error_result(xlerrNum);
     }
-    return finish(fn(x, au, mi, ri, &out, NULL), out);
+    const int32_t status = fn(x, au, mi, ri, &out, NULL);
+    return finish(status, out);
 }
 
 /* Prototypes and bodies of the UDFs, from the list. */
