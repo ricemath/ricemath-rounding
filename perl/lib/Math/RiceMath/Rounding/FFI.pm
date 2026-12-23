@@ -3,7 +3,7 @@ package Math::RiceMath::Rounding::FFI;
 use strict;
 use warnings;
 
-use Cwd qw(abs_path);
+use Cwd            qw(abs_path);
 use File::Basename qw(dirname);
 use File::Spec;
 use FFI::Platypus 2.00;
@@ -13,6 +13,7 @@ our $VERSION = '0.0.0';
 
 {
 
+    ## no critic (Modules::ProhibitMultiplePackages) -- the record class is internal to the loader
     package Math::RiceMath::Rounding::FFI::Detail;
     use FFI::Platypus::Record;
     record_layout_1(
@@ -35,7 +36,7 @@ sub library_path {
     else {
         push @tried, 'RICEMATH_ROUNDING_LIB (not set)';
     }
-    my $ext  = $^O eq 'darwin' ? 'dylib' : 'so';
+    my $ext = $^O eq 'darwin' ? 'dylib' : 'so';
     $root //= abs_path( File::Spec->catdir( dirname(__FILE__), ('..') x 5 ) );
     my $path = File::Spec->catfile( $root, 'target', 'release', "libricemath_rounding_capi.$ext" );
     return $path if -f $path;

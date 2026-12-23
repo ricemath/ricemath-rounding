@@ -3,6 +3,8 @@ package Math::RiceMath::Rounding::Error;
 use strict;
 use warnings;
 
+use Carp qw(croak);
+
 use overload
     q{""}    => sub { return $_[0]->message },
     fallback => 1;
@@ -26,15 +28,8 @@ sub new {
 
 sub throw {
     my ( $class, %arg ) = @_;
-    die $class->new(%arg);
+    croak $class->new(%arg);
 }
-
-sub status    { return $_[0]{status} }
-sub kind      { return $_[0]{kind} }
-sub kind_name { return $_[0]{kind_name} }
-sub field     { return $_[0]{field} }
-sub reason    { return $_[0]{reason} }
-sub position  { return $_[0]{position} }
 
 sub message {
     my ($self) = @_;
@@ -43,17 +38,16 @@ sub message {
     return "$self->{kind_name}$field: " . ( $self->{reason} // q{} );
 }
 
-for my $kind ( sort { $a <=> $b } keys %KIND_NAME ) {
-    my $class = __PACKAGE__ . q{::} . $KIND_NAME{$kind};
-    ## no critic (BuiltinFunctions::ProhibitStringyEval) -- declare a subclass per C kind
-    eval "package $class; our \@ISA = ('" . __PACKAGE__ . "'); 1;" or die $@;
+# One read accessor per field and one subclass per C kind, made from lists.
+## no critic (TestingAndDebugging::ProhibitNoStrict) -- install subs and @ISA by name
+no strict 'refs';
+for my $field (qw(status kind kind_name field reason position)) {
+    *{ __PACKAGE__ . q{::} . $field } = sub { my ($self) = @_; return $self->{$field} };
 }
-
-{
-
-    package Math::RiceMath::Rounding::Error::LibraryNotFound;
-    our @ISA = ('Math::RiceMath::Rounding::Error');
+for my $name ( values %KIND_NAME, 'LibraryNotFound' ) {
+    @{ __PACKAGE__ . "::${name}::ISA" } = (__PACKAGE__);
 }
+use strict 'refs';
 
 1;
 

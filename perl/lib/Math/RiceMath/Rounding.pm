@@ -28,8 +28,8 @@ my @TABLE = (
     [   'write_scientific', 'write_scientific', 'text',
         [ [ x => 'F' ], [ decimals => 'uint32' ], [ mode => 'sint32' ], [ reading => 'sint32' ] ]
     ],
-    [   'divide_rounded', 'divide_rounded', 'int64',
-        [ [ a => 'sint64' ], [ b => 'sint64' ], [ mode => 'sint32' ] ]
+    [   'divide_rounded', 'divide_rounded',
+        'int64',          [ [ a => 'sint64' ], [ b => 'sint64' ], [ mode => 'sint32' ] ]
     ],
 );
 
@@ -86,7 +86,8 @@ sub _make_sub {
     my @in  = @{$types};
     my $function;
     if ( $kind eq 'text' ) {
-        $function = $ffi->function( $c_name => [ @in, 'opaque', 'size_t', 'size_t*', 'detail_p' ] => 'sint32' );
+        $function = $ffi->function(
+            $c_name => [ @in, 'opaque', 'size_t', 'size_t*', 'detail_p' ] => 'sint32' );
         return sub {
             my @arg = @_;
             my $out = @arg > @in ? pop @arg : undef;
@@ -149,6 +150,69 @@ Math::RiceMath::Rounding - Perl binding of the RiceMath rounding C library
 
 This module binds the C library of the rounding crate with FFI::Platypus.
 Later versions add the functions.
+
+=head1 FUNCTIONS
+
+Mode is an integer from 0 to 6 and reading is 0 or 1, as in the C API.
+Each function with an F<_f32> twin has the same arguments in C float.
+
+=over
+
+=item round_decimals
+
+round_decimals(x, decimals, mode, reading) rounds x to decimal places.
+
+=item round_decimals_f32
+
+The C float form of round_decimals.
+
+=item round_significant
+
+round_significant(x, figures, mode, reading) rounds x to significant digits.
+
+=item round_significant_f32
+
+The C float form of round_significant.
+
+=item round_to_multiple
+
+round_to_multiple(x, step, mode, reading) rounds x to a multiple of step.
+
+=item round_to_multiple_f32
+
+The C float form of round_to_multiple.
+
+=item write_fixed
+
+write_fixed(x, decimals, mode, reading, [out]) returns fixed text.
+An optional scalar reference in out also receives the text.
+
+=item write_fixed_f32
+
+The C float form of write_fixed.
+
+=item write_scientific
+
+write_scientific(x, decimals, mode, reading, [out]) returns scientific text.
+An optional scalar reference in out also receives the text.
+
+=item write_scientific_f32
+
+The C float form of write_scientific.
+
+=item divide_rounded
+
+divide_rounded(a, b, mode) returns the integer quotient of a and b, rounded by mode.
+
+=back
+
+=head1 ERRORS
+
+A non-zero C status throws an object of a subclass of
+Math::RiceMath::Rounding::Error: InvalidInput, Length, Overflow, NullPointer
+or Internal.
+Its fields come from the C detail.
+A missing C library throws Math::RiceMath::Rounding::Error::LibraryNotFound.
 
 =head1 LICENSE
 
