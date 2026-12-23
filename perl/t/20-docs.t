@@ -2,16 +2,16 @@ package main;
 
 use strict;
 use warnings;
-use Carp qw(croak);
+use Carp    qw(croak);
 use FindBin qw($Bin);
 use File::Spec;
 use Test2::V0;
 
-my $root    = File::Spec->catdir( $Bin, File::Spec->updir, File::Spec->updir );
-my $script  = File::Spec->catfile( $root, 'perl', 'examples', 'example.pl' );
-my $lib     = File::Spec->catdir( $root, 'perl', 'lib' );
-my $doc     = File::Spec->catfile( $root, 'docs', 'perl.md' );
-my $marker  = '<!-- expected output of perl/examples/example.pl -->';
+my $root   = File::Spec->catdir( $Bin, File::Spec->updir, File::Spec->updir );
+my $script = File::Spec->catfile( $root, 'perl', 'examples', 'example.pl' );
+my $lib    = File::Spec->catdir( $root, 'perl', 'lib' );
+my $doc    = File::Spec->catfile( $root, 'docs', 'perl.md' );
+my $marker = '<!-- expected output of perl/examples/example.pl -->';
 
 sub slurp {
     my ($path) = @_;
@@ -50,8 +50,10 @@ for my $name ( sort @export ) {
 }
 
 # Run the example and compare line by line.
-my $got = qx{"$^X" "-I$lib" "$script" 2>&1};
-is( $? , 0, 'the example exits with 0' );
+open my $pipe, '-|', $^X, "-I$lib", $script or croak "cannot run $script: $!";
+my $got = do { local $/ = undef; <$pipe> };
+close $pipe;
+is( $?, 0, 'the example exits with 0' );
 my @got  = split /\n/xms, $got;
 my @want = defined $want ? split( /\n/xms, $want ) : ();
 is( scalar @got, scalar @want, 'the output has the lines of the document' );
