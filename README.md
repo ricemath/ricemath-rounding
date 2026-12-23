@@ -1,6 +1,19 @@
 # ricemath-rounding
 
-Decimal rounding of f32 and f64 with a stated rule: decimal places, significant figures, multiples and integer division, with seven modes that include banker's rounding, on the exact binary value or on the shortest decimal text. no_std, no allocation.
+This library rounds a decimal number in the way you choose, and it tells you the rule. It works on `f32` and `f64` numbers and on whole numbers (`i64`).
+
+**What you can do with it:**
+
+- Round a price or a measurement to a number of decimal places: `round_decimals`.
+- Round to tens, hundreds or thousands with a negative number of places: `round_decimals`.
+- Keep a number of significant figures, for example 3 figures of a lab result: `round_significant`.
+- Snap a value to the nearest step, such as 0.25 or 0.05: `round_to_multiple`.
+- Divide two whole numbers and round the quotient with a rule you choose: `divide_rounded`.
+- Print a rounded number as fixed text such as `1.50`: `write_fixed`.
+- Print a rounded number in scientific notation such as `1.23e3`: `write_scientific`.
+- Decide how a tie like 2.5 is treated, with seven modes, including banker's rounding.
+
+Read the full guide with pictures in [docs/pages/functions.md](docs/pages/functions.md).
 
 ## Status
 

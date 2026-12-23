@@ -116,9 +116,19 @@ impl Digits {
     }
 }
 
-/// `x` rounded to `decimals` places after the decimal point. A negative `decimals` rounds to
+/// Rounds `x` to a chosen number of decimal places. Use it for a price, a measurement or any
+/// value with a fixed number of digits after the point.
+///
+/// The function rounds `x` to `decimals` places after the decimal point. A negative `decimals` rounds to
 /// tens (-1), hundreds (-2) and so on. The result is the float nearest to the exact decimal
 /// result, and it keeps the sign of `x` when it is 0.
+///
+/// # How it fits
+/// Use [`round_significant`](crate::round_significant) to count digits and not places, and
+/// [`round_to_multiple`](crate::round_to_multiple) for a step that is not a power of ten. To show
+/// the result as text, use [`write_fixed`](crate::write_fixed). The rule of rounding is
+/// [rounding](https://en.wikipedia.org/wiki/Rounding); the [`Mode`] and the [`Reading`] choose
+/// the details.
 ///
 /// # Errors
 /// [`Error::InvalidInput`] when `x` is not finite or `decimals` is outside
