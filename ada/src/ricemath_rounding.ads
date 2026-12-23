@@ -31,7 +31,7 @@ is
          Item
            (Item'First
             .. Item'First + Natural'Min (Item'Length, Max_Text) - 1))
-   with Pre => Item'Length < Natural'Last;
+   with Pre => Item'Last <= Positive'Last - Max_Text;
 
    type Error (Kind : Status_Kind := Write) is record
       case Kind is
