@@ -47,6 +47,7 @@ module ricemath_rounding
   interface
     ! Round x to decimal places; negative places round left of the point.
     ! Returns rm_input_error for bad inputs, rm_overflow if the result does not fit.
+    ! Tested examples: test/replay.f90 (repository fixtures).
     function rm_rounding_round_decimals(x, decimals, mode, reading, out, info) &
         bind(C, name="rm_rounding_round_decimals") result(status)
       import
@@ -60,6 +61,7 @@ module ricemath_rounding
 
     ! Round x to decimal places; negative places round left of the point.
     ! Returns rm_input_error for bad inputs, rm_overflow if the result does not fit.
+    ! Tested examples: test/replay.f90 (repository fixtures).
     function rm_rounding_round_decimals_f32(x, decimals, mode, reading, out, info) &
         bind(C, name="rm_rounding_round_decimals_f32") result(status)
       import
@@ -73,6 +75,7 @@ module ricemath_rounding
 
     ! Round x to a positive count of significant figures.
     ! Returns rm_input_error for bad inputs, rm_overflow if the result does not fit.
+    ! Tested examples: test/replay.f90 (repository fixtures).
     function rm_rounding_round_significant(x, figures, mode, reading, out, info) &
         bind(C, name="rm_rounding_round_significant") result(status)
       import
@@ -86,6 +89,7 @@ module ricemath_rounding
 
     ! Round x to a positive count of significant figures.
     ! Returns rm_input_error for bad inputs, rm_overflow if the result does not fit.
+    ! Tested examples: test/replay.f90 (repository fixtures).
     function rm_rounding_round_significant_f32(x, figures, mode, reading, out, info) &
         bind(C, name="rm_rounding_round_significant_f32") result(status)
       import
@@ -99,6 +103,7 @@ module ricemath_rounding
 
     ! Round x to a finite positive step in the same units.
     ! Returns rm_input_error for bad inputs, rm_overflow if the result does not fit.
+    ! Tested examples: test/replay.f90 (repository fixtures).
     function rm_rounding_round_to_multiple(x, step, mode, reading, out, info) &
         bind(C, name="rm_rounding_round_to_multiple") result(status)
       import
@@ -112,6 +117,7 @@ module ricemath_rounding
 
     ! Round x to a finite positive step in the same units.
     ! Returns rm_input_error for bad inputs, rm_overflow if the result does not fit.
+    ! Tested examples: test/replay.f90 (repository fixtures).
     function rm_rounding_round_to_multiple_f32(x, step, mode, reading, out, info) &
         bind(C, name="rm_rounding_round_to_multiple_f32") result(status)
       import
@@ -126,6 +132,7 @@ module ricemath_rounding
     ! Write fixed ASCII text, with decimals places after the point.
     ! Returns rm_input_error for bad inputs, rm_overflow if the result does not fit.
     ! Returns rm_length_error for a short buffer. A null pointer with zero capacity queries size.
+    ! Tested examples: test/replay.f90 (repository fixtures).
     function rm_rounding_write_fixed(x, decimals, mode, reading, out, capacity, needed, info) &
         bind(C, name="rm_rounding_write_fixed") result(status)
       import
@@ -141,6 +148,7 @@ module ricemath_rounding
     ! Write fixed ASCII text, with decimals places after the point.
     ! Returns rm_input_error for bad inputs, rm_overflow if the result does not fit.
     ! Returns rm_length_error for a short buffer. A null pointer with zero capacity queries size.
+    ! Tested examples: test/contract.f90 (direct C writer comparison).
     function rm_rounding_write_fixed_f32(x, decimals, mode, reading, out, capacity, needed, info) &
         bind(C, name="rm_rounding_write_fixed_f32") result(status)
       import
@@ -156,6 +164,7 @@ module ricemath_rounding
     ! Write scientific ASCII text, with decimals places after the first digit.
     ! Returns rm_input_error for bad inputs, rm_overflow if the result does not fit.
     ! Returns rm_length_error for a short buffer. A null pointer with zero capacity queries size.
+    ! Tested examples: test/replay.f90 (repository fixtures).
     function rm_rounding_write_scientific(x, decimals, mode, reading, out, capacity, needed, info) &
         bind(C, name="rm_rounding_write_scientific") result(status)
       import
@@ -171,6 +180,7 @@ module ricemath_rounding
     ! Write scientific ASCII text, with decimals places after the first digit.
     ! Returns rm_input_error for bad inputs, rm_overflow if the result does not fit.
     ! Returns rm_length_error for a short buffer. A null pointer with zero capacity queries size.
+    ! Tested examples: test/contract.f90 (direct C writer comparison).
     function rm_rounding_write_scientific_f32(x, decimals, mode, reading, out, capacity, needed, info) &
         bind(C, name="rm_rounding_write_scientific_f32") result(status)
       import
@@ -185,6 +195,7 @@ module ricemath_rounding
 
     ! Divide signed 64-bit integers and round the exact quotient; b must not be zero.
     ! Returns rm_input_error for bad inputs, rm_overflow if the result does not fit.
+    ! Tested examples: test/replay.f90 (repository fixtures).
     function rm_rounding_divide_rounded(a, b, mode, out, info) &
         bind(C, name="rm_rounding_divide_rounded") result(status)
       import
