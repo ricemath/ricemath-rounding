@@ -1,7 +1,6 @@
 with AUnit.Assertions;
 with Ada.Unchecked_Conversion;
 with Fixture_Reader;
-with Ada.Text_IO;
 with Interfaces;
 with Replay;
 with Ricemath_Rounding.Decimals;
@@ -153,7 +152,6 @@ package body Decimals_Checks is
          Neg0 : constant Real := Ops.Negate (Zero);
          Tiny : constant Real := Ops.Parse ("1e-45").Value;
       begin
-         Ada.Text_IO.Put_Line ("input_rules (decimals).");
          for X of Real_List'[Nan, Inf, -Inf] loop
             Check (Is_Invalid (Places.Round_Decimals (X, 0, Half_Even, Exact), "x"),
                    Tag & " decimals x");
@@ -166,19 +164,16 @@ package body Decimals_Checks is
                 Tag & " decimals first");
          Check (Is_Invalid (Places.Round_Decimals (1.0, -1101, Half_Even, Exact), "decimals"),
                 Tag & " decimals -1101");
-         Ada.Text_IO.Put_Line ("input_rules_name_the_argument (figures).");
          for X of Real_List'[Zero, Neg0, 1.0, Real'Last] loop
             Check (Is_Invalid (Figs.Round_Significant (X, 0, Half_Even, Shortest), "figures"),
                    Tag & " figures 0");
          end loop;
-         Ada.Text_IO.Put_Line ("doc examples.");
          Check (Is_Value (Places.Round_Decimals (1250.0, -2, Half_Even, Exact), 1200.0),
                 Tag & " 1250 to hundreds");
          Check (Is_Value (Figs.Round_Significant (9.99, 2, Half_Even, Shortest), 10.0),
                 Tag & " 9.99");
          Check (Is_Value (Figs.Round_Significant (1250.0, 2, Half_Up, Exact), 1300.0),
                 Tag & " 1250 to two figures");
-         Ada.Text_IO.Put_Line ("zero_carry_and_large_precisions.");
          for How in Reading loop
             for X of Real_List'[Zero, Neg0] loop
                Check (Is_Value (Figs.Round_Significant (X, 1, Up, How), X),
@@ -189,20 +184,25 @@ package body Decimals_Checks is
             Check (Is_Value (Figs.Round_Significant (-9.99, 2, Half_Even, How), -10.0),
                    Tag & " carry");
             for Figures of Figure_List'[309, 1000, 1074, 1400, Max_Figures] loop
-               Ada.Text_IO.Put_Line (How'Image & Figures'Image);
                Check (Is_Value (Figs.Round_Significant (Real'Last, Figures, Down, How), Real'Last),
                       Tag & " large precision");
-               Ada.Text_IO.Put_Line ("tiny");
                Check (Is_Value (Figs.Round_Significant (Tiny, Figures, Half_Even, How), Tiny),
                       Tag & " tiny");
             end loop;
          end loop;
          --  The result may be too large for the type.
-         Check (not Places.Round_Decimals (Real'Last, -1, Up, Exact).Ok,
-                Tag & " overflow");
-         Check (Places.Round_Decimals (Real'Last, -1, Up, Exact).Failure.Kind = Overflow,
-                Tag & " overflow kind");
-         Ada.Text_IO.Put_Line ("integer_rounding_is_idempotent_for_both_float_sizes.");
+         declare
+            --  The leading digit goes up: 3.4e38 or 1.8e308 becomes 4e38
+            --  or 2e308.
+            Places_Left : constant Integer :=
+              -(Real'Machine_Emax * 30_103 / 100_000);
+            Big         : constant Places.Result :=
+              Places.Round_Decimals (Real'Last, Places_Left, Up, Exact);
+         begin
+            Check (not Big.Ok and then Big.Failure.Kind = Overflow
+                   and then Big.Failure.Function_Name.Data = "round_decimals",
+                   Tag & " overflow");
+         end;
          for Rule of Modes loop
             for How in Reading loop
                for N in -16 .. 16 loop
