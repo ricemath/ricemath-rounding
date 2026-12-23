@@ -15,7 +15,12 @@ export async function readFixtures(path: string): Promise<FixtureRow[]> {
   for (const line of text.split("\n")) {
     if (line === "" || line.startsWith("#") || line.startsWith("function\t")) continue;
     const c = line.split("\t");
-    rows.push({ fn: c[0] ?? "", args: (c[1] ?? "").split(";"), error: c[2] ?? "", value: c[3] ?? "" });
+    rows.push({
+      fn: c[0] ?? "",
+      args: (c[1] ?? "").split(";"),
+      error: c[2] ?? "",
+      value: c[3] ?? "",
+    });
   }
   return rows;
 }

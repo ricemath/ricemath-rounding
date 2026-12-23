@@ -138,5 +138,9 @@ export function multiple(x: number, step: number, mode: number, reading: number)
  * @returns The rounded quotient as digit text.
  */
 export function divideRounded(a: number, b: number, mode: number): string {
-  return call(() => engine().f64.divideRounded(a, b, pick(MODES, mode, "mode")).toString());
+  return call(() =>
+    engine()
+      .f64.divideRounded(a, b, pick(MODES, mode, "mode"))
+      .toString(),
+  );
 }

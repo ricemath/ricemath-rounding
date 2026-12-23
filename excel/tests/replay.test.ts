@@ -74,7 +74,8 @@ function same(got: unknown, want: unknown, label: string): void {
 
 await test("every f64 member of the wrapper has a custom function", (): void => {
   const members = Object.keys(wrapper).filter(
-    (k) => typeof wrap[k] === "function" && !k.endsWith("F32") && k !== "init" && k !== "RoundingError",
+    (k) =>
+      typeof wrap[k] === "function" && !k.endsWith("F32") && k !== "init" && k !== "RoundingError",
   );
   assert.ok(members.length > 0);
   for (const member of members) {
@@ -89,7 +90,9 @@ await test("replay of every fixture row of a bound function", async (): Promise<
   assert.ok(wasm, "RICEMATH_ROUNDING_WASM must be set");
   await wrapper.init(await readFile(wasm));
   setEngine({ f64: wrapper });
-  const rows = await readFixtures(new URL("../../tests/fixtures/values.tsv", import.meta.url).pathname);
+  const rows = await readFixtures(
+    new URL("../../tests/fixtures/values.tsv", import.meta.url).pathname,
+  );
   let replayed = 0;
   const skipped = new Map<string, number>();
   for (const row of rows) {
@@ -106,10 +109,18 @@ await test("replay of every fixture row of a bound function", async (): Promise<
       assert.throws(viaWrapper, /./, label);
     } else {
       const want =
-        member === "divideRounded" ? BigInt(row.value) : member.startsWith("write") ? row.value : Number(row.value);
+        member === "divideRounded"
+          ? BigInt(row.value)
+          : member.startsWith("write")
+            ? row.value
+            : Number(row.value);
       const got = viaCustom();
       same(got, want, label);
-      same(got, typeof want === "bigint" ? (viaWrapper() as bigint).toString() : viaWrapper(), label);
+      same(
+        got,
+        typeof want === "bigint" ? (viaWrapper() as bigint).toString() : viaWrapper(),
+        label,
+      );
     }
     replayed += 1;
   }
