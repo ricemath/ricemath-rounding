@@ -1,7 +1,7 @@
 with Ada.Characters.Handling;
 
-package body Ricemath_Rounding.Float_Helpers with
-    SPARK_Mode => Off
+package body Ricemath_Rounding.Float_Helpers
+  with SPARK_Mode => Off
 is
 
    Zero : constant Real := 0.0;
@@ -64,8 +64,7 @@ is
             return (Valid => True, Value => Infinity (Negative));
          elsif Word = "nan" then
             return
-              (Valid => True,
-               Value  => Infinity (False) - Infinity (False));
+              (Valid => True, Value => Infinity (False) - Infinity (False));
          end if;
       end;
       return (Valid => False);
@@ -73,7 +72,8 @@ is
 
    function Parse (Text : String) return Parsed is
    begin
-      if Text'Length = 0 or else Text (Text'First) = ' '
+      if Text'Length = 0
+        or else Text (Text'First) = ' '
         or else Text (Text'Last) = ' '
       then
          return (Valid => False);
@@ -107,8 +107,7 @@ is
                   end if;
                end loop;
                return
-                 (Valid => True,
-                  Value  => Infinity (Text (Text'First) = '-'));
+                 (Valid => True, Value => Infinity (Text (Text'First) = '-'));
             end if;
          end;
          return (Valid => False);
