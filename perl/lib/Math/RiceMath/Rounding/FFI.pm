@@ -25,6 +25,7 @@ our $VERSION = '0.0.0';
 my $FFI;
 
 sub library_path {
+    my ($root) = @_;
     my @tried;
     my $env = $ENV{RICEMATH_ROUNDING_LIB};
     if ( defined $env && length $env ) {
@@ -35,7 +36,7 @@ sub library_path {
         push @tried, 'RICEMATH_ROUNDING_LIB (not set)';
     }
     my $ext  = $^O eq 'darwin' ? 'dylib' : 'so';
-    my $root = abs_path( File::Spec->catdir( dirname(__FILE__), ('..') x 5 ) );
+    $root //= abs_path( File::Spec->catdir( dirname(__FILE__), ('..') x 5 ) );
     my $path = File::Spec->catfile( $root, 'target', 'release', "libricemath_rounding_capi.$ext" );
     return $path if -f $path;
     push @tried, $path;
@@ -79,7 +80,7 @@ A missing library throws Math::RiceMath::Rounding::Error::LibraryNotFound.
 
 =over
 
-=item library_path
+=item library_path([$root])
 
 Returns the path of the C library or throws.
 
