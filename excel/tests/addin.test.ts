@@ -32,7 +32,7 @@ interface Metadata {
   functions: { id: string }[];
 }
 
-test("functions.json holds 6 functions and the check passes", () => {
+await test("functions.json holds 6 functions and the check passes", () => {
   const root = scratch();
   assert.equal(tool(root, "functions-json", "--check").status, 0);
   const meta = JSON.parse(
@@ -41,7 +41,7 @@ test("functions.json holds 6 functions and the check passes", () => {
   assert.equal(meta.functions.length, 6);
 });
 
-test("one changed @param makes --check fail and name the function", () => {
+await test("one changed @param makes --check fail and name the function", () => {
   const root = scratch();
   edit(join(root, "excel/src/functions.ts"), "The step, a finite", "The stride, a finite");
   const r = tool(root, "functions-json", "--check");
@@ -49,7 +49,7 @@ test("one changed @param makes --check fail and name the function", () => {
   assert.match(r.output, /MULTIPLE/);
 });
 
-test("a @param without text fails and names the function", () => {
+await test("a @param without text fails and names the function", () => {
   const root = scratch();
   edit(join(root, "excel/src/functions.ts"), "@param b The divisor,", "@param b");
   edit(
@@ -62,7 +62,7 @@ test("a @param without text fails and names the function", () => {
   assert.match(r.output, /DIVIDE_ROUNDED/);
 });
 
-test("the manifest passes, and a wrong namespace or a missing resource fails", () => {
+await test("the manifest passes, and a wrong namespace or a missing resource fails", () => {
   const root = scratch();
   assert.equal(tool(root, "check-manifest").status, 0);
   const manifest = join(root, "excel/manifest.xml");
@@ -75,7 +75,7 @@ test("the manifest passes, and a wrong namespace or a missing resource fails", (
   assert.match(r.output, /missing\.js/);
 });
 
-test("the map of register.ts holds every id of functions.json and no other", () => {
+await test("the map of register.ts holds every id of functions.json and no other", () => {
   const meta = JSON.parse(
     readFileSync(join(EXCEL, "generated/functions.json"), "utf8"),
   ) as Metadata;
