@@ -13,7 +13,7 @@ It is pure Go. It does not use cgo.
 | 2 | `RoundSignificant` and the fixture replays | done |
 | 3 | `WriteFixed`, `WriteScientific`, `RoundToMultiple`, `DivideRounded` | done |
 | 4 | This document, the checked example, the README line | done |
-| 5 | A cgo package over the C library | planned |
+| 5 | A cgo package over the C library | done |
 
 ## Use
 
@@ -96,6 +96,44 @@ The Go steps of `tools/gate.sh` run these commands:
 - A build and `go vet` for big-endian linux/s390x.
 
 `go/docs_test.go` keeps the example below equal to `go/example_test.go`.
+
+## cgo package
+
+- Import path: `github.com/ricemath/ricemath-rounding/go/cgo`.
+- Package name: `roundingcgo`.
+- It needs cgo and a C compiler.
+
+Build the static library first, from the repository root:
+
+```sh
+cargo build --release -p ricemath-rounding-capi
+```
+
+The package links `target/release/libricemath_rounding_capi.a`.
+It gives the Rust results through the C library.
+The names are those of package `rounding`, for `float64`.
+The `float32` forms have the suffix `F32`, for example `RoundDecimalsF32`.
+`Mode`, `Reading` and the error types are those of package `rounding`.
+With `CGO_ENABLED=0` only the package comment is built.
+
+The tests check that cgo and pure Go agree on every row of `tests/fixtures/values.tsv`.
+Run the benchmarks with `cd go && go test -run '^$' -bench . ./cgo/`.
+One run on an Intel Xeon E5-2699 v4 gave these results:
+
+| Benchmark | ns/op |
+| --- | --- |
+| `BenchmarkWriteFixedGo` | 17890 |
+| `BenchmarkWriteFixedCgo` | 12320 |
+| `BenchmarkRoundDecimalsGo` | 21042 |
+| `BenchmarkRoundDecimalsCgo` | 6401 |
+
+Each benchmark uses the arguments of the first good row of its function.
+Your numbers will differ.
+
+Which package to choose:
+
+- Use `rounding` by default. It is pure Go and cross-builds everywhere.
+- Use `roundingcgo` when you need the exact Rust results, or the speed of the Rust code, and you accept cgo.
 
 ## Example
 
