@@ -150,7 +150,7 @@ static void check_results_file(const char *path)
     } else {
         check(end, "results file ends with END");
     }
-    (void)printf("results file: %zu R lines\n", rows);
+    (void)printf("results file: %u R lines\n", (unsigned)rows);
 }
 
 int main(int argc, char **argv)
@@ -176,7 +176,7 @@ int main(int argc, char **argv)
 #include "udf_list.h"
 #undef XLL_UDF
     check(g_reg_count == rows, "no row registered twice or extra");
-    (void)printf("registered %zu of %zu rows\n", g_reg_count, rows);
+    (void)printf("registered %u of %u rows\n", (unsigned)g_reg_count, (unsigned)rows);
 
     double out = 0.0;
     double dec_ok[4] = {2.675, 2.0, 1.0, 1.0};

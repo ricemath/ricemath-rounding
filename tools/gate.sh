@@ -351,7 +351,7 @@ fi
 step "XLL: clang-tidy and cppcheck"
 if have_xll; then
   XLL_SYS=""
-  for d in $(echo | $XLL_CC -E -Wp,-v -xc - 2>&1 >/dev/null | sed -n 's/^ //p'); do XLL_SYS="$XLL_SYS -isystem $d"; done
+  for d in $(echo | $XLL_CC -E -Wp,-v -xc - 2>&1 >/dev/null | sed -n 's/^ //p' | grep -v '/gcc/'); do XLL_SYS="$XLL_SYS -isystem $d"; done
   if have clang-tidy; then
     # shellcheck disable=SC2086
     clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- -std=c11 --target=x86_64-w64-mingw32 -Icapi/include -Iexcel-xll/src $XLL_SYS
