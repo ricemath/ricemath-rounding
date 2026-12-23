@@ -189,8 +189,10 @@ package body Decimals_Checks is
             Check (Is_Value (Figs.Round_Significant (-9.99, 2, Half_Even, How), -10.0),
                    Tag & " carry");
             for Figures of Figure_List'[309, 1000, 1074, 1400, Max_Figures] loop
+               Ada.Text_IO.Put_Line (How'Image & Figures'Image);
                Check (Is_Value (Figs.Round_Significant (Real'Last, Figures, Down, How), Real'Last),
                       Tag & " large precision");
+               Ada.Text_IO.Put_Line ("tiny");
                Check (Is_Value (Figs.Round_Significant (Tiny, Figures, Half_Even, How), Tiny),
                       Tag & " tiny");
             end loop;
