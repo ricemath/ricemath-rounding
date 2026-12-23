@@ -322,4 +322,54 @@ if have_go "cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-end
   (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go build ./... && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 fi
 
+XLL_CC=x86_64-w64-mingw32-gcc
+XLL_TARGET=x86_64-pc-windows-gnu
+# Prints the SKIPPED reason and fails when the compiler or the Rust target is missing.
+have_xll() {
+  command -v "$XLL_CC" >/dev/null 2>&1 || { echo "SKIPPED: $XLL_CC is not installed"; return 1; }
+  rustup target list --installed 2>/dev/null | grep -qx "$XLL_TARGET" || { echo "SKIPPED: rust target $XLL_TARGET is not installed"; return 1; }
+}
+XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -Icapi/include -Iexcel-xll/src"
+XLL_LIB="target/$XLL_TARGET/release/libricemath_rounding_capi.a"
+
+step "XLL: capi static library (windows-gnu)"
+if have_xll; then
+  cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-rounding-capi
+fi
+
+step "XLL: cross build with -Werror"
+if have_xll; then
+  mkdir -p target/xll
+  XLL_NATIVE=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-rounding-capi --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/.*native-static-libs: //p' | tail -n 1 || true)
+  [ -n "$XLL_NATIVE" ] || XLL_NATIVE="-lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt"
+  # shellcheck disable=SC2086
+  $XLL_CC $XLL_FLAGS -shared -static-libgcc excel-xll/src/xll.c "$XLL_LIB" $XLL_NATIVE -o target/xll/ricemath_rounding.xll
+  # shellcheck disable=SC2086
+  $XLL_CC $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c "$XLL_LIB" $XLL_NATIVE -o target/xll/harness.exe
+fi
+
+step "XLL: clang-tidy and cppcheck"
+if have_xll; then
+  XLL_SYS=""
+  for d in $(echo | $XLL_CC -E -Wp,-v -xc - 2>&1 >/dev/null | sed -n 's/^ //p'); do XLL_SYS="$XLL_SYS -isystem $d"; done
+  if have clang-tidy; then
+    # shellcheck disable=SC2086
+    clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- -std=c11 --target=x86_64-w64-mingw32 -Icapi/include -Iexcel-xll/src $XLL_SYS
+  fi
+  if have cppcheck; then
+    cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -I capi/include -I excel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
+  fi
+fi
+
+step "XLL: UDF harness under wine"
+if ! have_xll; then :
+elif ! have wine; then :
+else
+  mkdir -p target/xll/run target/xll/tmp
+  chmod 700 target/xll/run
+  cargo run --offline --locked $J --quiet -p ricemath-rounding-wasm --example fixture_results > target/xll/fixture_results.tsv
+  XDG_RUNTIME_DIR="$PWD/target/xll/run" TMPDIR="$PWD/target/xll/tmp" WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" \
+    wine target/xll/harness.exe target/xll/ricemath_rounding.xll target/xll/fixture_results.tsv tests/fixtures
+fi
+
 printf '\nGATE GREEN\n'
