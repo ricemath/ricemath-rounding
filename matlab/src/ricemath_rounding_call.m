@@ -41,10 +41,10 @@ function err = status_struct(caught)
     kinds = {'input', 'length', 'overflow', 'null', 'internal'};
     err = [];
     parts = regexp(caught.identifier, '^ricemath:rounding:(\w+)$', 'tokens', 'once');
-    detail = regexp(caught.message, '^([^:]*): (.*)$', 'tokens', 'once');
+    detail = regexp(caught.message, '^(?:ricemath_rounding_mex: )?([^:]*): (.*)$', 'tokens', 'once');
     if isempty(parts) || isempty(detail) || ~any(strcmp(parts{1}, kinds))
         return
     end
     err = struct('status', find(strcmp(parts{1}, kinds)), 'kind_name', parts{1}, ...
-                 'message', caught.message, 'argument', detail{1}, 'reason', detail{2});
+                 'message', [detail{1} ': ' detail{2}], 'argument', detail{1}, 'reason', detail{2});
 end
