@@ -39,6 +39,7 @@ end
 %! pkg('local_list', fullfile(work, 'octave_packages'));
 %! pkg('install', '-local', tarball);
 %! pkg('load', 'ricemath-rounding');
+%! assert(strncmp(which('ricemath_rounding_call'), fullfile(work, 'prefix'), numel(work) + 7));
 %! assert(ricemath.rounding.write_fixed(2.675, 2, 1, 1), '2.68');
 %! assert(ricemath.rounding.version(), tok{1});
 %! pkg('unload', 'ricemath-rounding');

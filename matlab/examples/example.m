@@ -1,7 +1,7 @@
 % EXAMPLE Typical calls of ricemath.rounding and one error in the two-output form.
 %
 %   Run from the root of the clone, after the MEX file is built:
-%   addpath('matlab/src', 'matlab/generated', 'target/matlab'); run('matlab/examples/example.m')
+%   addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/examples'); example
 %
 %   Copyright (c) 2026 Kevin J. Rice
 HALF_EVEN = 0;

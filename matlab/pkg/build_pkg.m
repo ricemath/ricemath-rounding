@@ -24,6 +24,8 @@ function tarball = build_pkg(out_dir, mex_file)
     copyfile(fullfile(here, 'DESCRIPTION'), stage);
     copyfile(fullfile(root, 'LICENSE-MIT'), stage);
     copyfile(fullfile(root, 'LICENSE-APACHE'), stage);
+    % Octave needs a file named COPYING; it holds the MIT licence text.
+    copyfile(fullfile(root, 'LICENSE-MIT'), fullfile(stage, 'COPYING'));
     write_index(stage, root);
     tar_file = fullfile(out_dir, [pkg_name '-' version '.tar']);
     tar(tar_file, pkg_name, stage_root);
