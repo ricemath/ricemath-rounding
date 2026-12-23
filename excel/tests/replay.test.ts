@@ -45,7 +45,7 @@ function both(row: FixtureRow, member: string, bound: string): [() => unknown, (
   const run = (f: Fn | undefined, coded: boolean): unknown => {
     assert.ok(f, `missing function for ${member}`);
     const pick = (t: readonly string[], n: string | undefined): unknown =>
-      coded ? code(t, n) : n!.replaceAll(/_(\w)/g, (_, c: string) => c.toUpperCase());
+      coded ? code(t, n) : String(n).replaceAll(/_(\w)/g, (_, c: string) => c.toUpperCase());
     const g = f as (...v: unknown[]) => unknown;
     switch (member) {
       case "roundDecimals":
