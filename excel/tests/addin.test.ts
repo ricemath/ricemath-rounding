@@ -35,7 +35,9 @@ interface Metadata {
 test("functions.json holds 6 functions and the check passes", () => {
   const root = scratch();
   assert.equal(tool(root, "functions-json", "--check").status, 0);
-  const meta = JSON.parse(readFileSync(join(EXCEL, "generated/functions.json"), "utf8")) as Metadata;
+  const meta = JSON.parse(
+    readFileSync(join(EXCEL, "generated/functions.json"), "utf8"),
+  ) as Metadata;
   assert.equal(meta.functions.length, 6);
 });
 
@@ -50,7 +52,11 @@ test("one changed @param makes --check fail and name the function", () => {
 test("a @param without text fails and names the function", () => {
   const root = scratch();
   edit(join(root, "excel/src/functions.ts"), "@param b The divisor,", "@param b");
-  edit(join(root, "excel/src/functions.ts"), "a whole number from -9007199254740991 to 9007199254740991, not zero.", "");
+  edit(
+    join(root, "excel/src/functions.ts"),
+    "a whole number from -9007199254740991 to 9007199254740991, not zero.",
+    "",
+  );
   const r = tool(root, "functions-json", "--check");
   assert.notEqual(r.status, 0);
   assert.match(r.output, /DIVIDE_ROUNDED/);
@@ -70,9 +76,11 @@ test("the manifest passes, and a wrong namespace or a missing resource fails", (
 });
 
 test("the map of register.ts holds every id of functions.json and no other", () => {
-  const meta = JSON.parse(readFileSync(join(EXCEL, "generated/functions.json"), "utf8")) as Metadata;
+  const meta = JSON.parse(
+    readFileSync(join(EXCEL, "generated/functions.json"), "utf8"),
+  ) as Metadata;
   const source = readFileSync(join(EXCEL, "src/register.ts"), "utf8");
-  const block = /ASSOCIATIONS[^=]*=\s*\{([^}]*)\}/.exec(source)?.[1] ?? "";
+  const block = /unknown> = \{([^}]*)\}/.exec(source)?.[1] ?? "";
   const ids = [...block.matchAll(/^\s*([A-Z_]+):/gm)].map((m) => m[1]);
   assert.deepEqual(ids.sort(), meta.functions.map((f) => f.id).sort());
 });

@@ -4,7 +4,14 @@
 //   check-manifest [--root <dir>]
 //   build <out> [--root <dir>]
 import { spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  writeFileSync,
+} from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -36,11 +43,10 @@ function metaType(tsType, where) {
 /** Parse the @customfunction blocks of one source text. */
 export function parseFunctions(text, file) {
   const found = [];
-  const re = /\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*export function (\w+)\s*\(([\s\S]*?)\)\s*:\s*(\w+)\s*\{/g;
+  const re =
+    /\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*export function (\w+)\s*\(([\s\S]*?)\)\s*:\s*(\w+)\s*\{/g;
   for (const m of text.matchAll(re)) {
-    const body = (m[1] ?? "")
-      .split("\n")
-      .map((l) => l.replace(/^\s*\* ?/, "").trimEnd());
+    const body = (m[1] ?? "").split("\n").map((l) => l.replace(/^\s*\* ?/, "").trimEnd());
     const tagAt = body.findIndex((l) => l.startsWith("@"));
     const description = body
       .slice(0, tagAt < 0 ? body.length : tagAt)
@@ -90,7 +96,9 @@ export function parseFunctions(text, file) {
 function renderFunctions(root) {
   const dir = join(root, "excel/src");
   const all = [];
-  for (const f of readdirSync(dir).filter((n) => n.endsWith(".ts")).sort()) {
+  for (const f of readdirSync(dir)
+    .filter((n) => n.endsWith(".ts"))
+    .sort()) {
     all.push(...parseFunctions(readFileSync(join(dir, f), "utf8"), f));
   }
   return `${JSON.stringify({ functions: all }, null, 2)}\n`;
@@ -137,7 +145,8 @@ function checkManifest(root) {
   const path = join(root, "excel/manifest.xml");
   if (!existsSync(path)) fail("excel/manifest.xml does not exist");
   const xml = checkWellFormed(readFileSync(path, "utf8"));
-  const guid = /<Id>([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})<\/Id>/;
+  const guid =
+    /<Id>([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})<\/Id>/;
   if (!guid.test(xml)) fail("manifest: Id is not a GUID");
   const ns = /<bt:String id="Functions\.Namespace" DefaultValue="([^"]*)"/.exec(xml);
   if (ns?.[1] !== "ROUNDING") fail(`manifest: namespace is ${ns?.[1] ?? "missing"}, not ROUNDING`);
