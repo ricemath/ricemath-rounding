@@ -21,7 +21,10 @@ const TARGETS: [&str; 6] = [
 fn workflow_pins_every_action_to_a_full_commit_id() {
     let text = read(".github/workflows/c-release.yml");
     let mut count = 0;
-    for line in text.lines().filter(|l| l.trim_start().starts_with("- uses:")) {
+    for line in text
+        .lines()
+        .filter(|l| l.trim_start().starts_with("- uses:"))
+    {
         let at = line.split('@').nth(1).unwrap_or_default();
         let id: String = at.chars().take_while(char::is_ascii_hexdigit).collect();
         assert_eq!(id.len(), 40, "unpinned action: {line}");
