@@ -1,5 +1,7 @@
 # ricemath-rounding
 
+Languages: [Rust](README.md) · [C](docs/c-api.md) · [Python](python/README.md) · [JavaScript](wasm/js/README.md) · [R](r/README.md) · [Fortran](fortran/README.md) · [Java](java/README.md)
+
 This library rounds a decimal number in the way you choose, and it tells you the rule. It works on `f32` and `f64` numbers and on whole numbers (`i64`).
 
 **What you can do with it:**
@@ -38,6 +40,11 @@ assert_eq!(round_decimals(2.675, 2, Mode::HalfUp, Reading::Shortest), Ok(2.68));
 
 All six functions have C exports. Float functions support `double` and `float`.
 See [the C API guide](docs/c-api.md) for build steps and errors.
+
+## Fortran module
+
+`fortran/` provides all eleven C exports through `iso_c_binding`.
+See [the Fortran guide](fortran/README.md) for fpm build steps, functions and errors.
 
 ## WebAssembly package
 

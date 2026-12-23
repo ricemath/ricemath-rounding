@@ -66,6 +66,33 @@ python3 -I python/tests/test_wheel_contract.py -v
 if have ruff; then ruff check --config python/ruff.toml python; fi
 if have mypy; then mypy --strict python/pyrmathrounding python/tests; fi
 
+step "Java binding: required tools, strict compile, replay, loader and user example"
+for tool in javac java javadoc jar gcc; do
+  command -v "$tool" >/dev/null 2>&1 || { echo "ERROR: required Java tool $tool is not installed"; exit 1; }
+done
+mkdir -p target/java target/java-tests target/java-example
+javac --release 22 -Xlint:all -Werror -d target/java java/src/main/java/com/ricemath/rounding/*.java
+javac --release 22 -Xlint:all -Werror -cp target/java -d target/java-tests java/src/test/java/com/ricemath/rounding/*.java
+javadoc --release 22 -quiet -Xdoclint:all -Werror -d target/java-doc java/src/main/java/com/ricemath/rounding/*.java
+gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -I capi/include java/src/test/c/reference.c \
+  target/release/libricemath_rounding_capi.a -ldl -lpthread -lm -o target/java-c-reference
+java --enable-native-access=ALL-UNNAMED -Djava.library.path="$PWD/target/release" \
+  -cp target/java:target/java-tests com.ricemath.rounding.ReplayTest
+java --enable-native-access=ALL-UNNAMED -cp target/java:target/java-tests com.ricemath.rounding.LoaderTest
+jar --create --file target/ricemath-rounding.jar -C target/java .
+python3 -I - <<'PYJAVA'
+from pathlib import Path
+text = Path("java/README.md").read_text(encoding="utf-8")
+source = text.split("```java\n", 1)[1].split("```", 1)[0]
+expected = text.split("```text\n", 1)[1].split("```", 1)[0]
+Path("target/java-example/Example.java").write_text(source, encoding="utf-8")
+Path("target/java-example/expected").write_text(expected, encoding="utf-8")
+PYJAVA
+javac --release 22 -Xlint:all -Werror -cp target/ricemath-rounding.jar -d target/java-example target/java-example/Example.java
+java --enable-native-access=ALL-UNNAMED -Djava.library.path="$PWD/target/release" \
+  -cp target/ricemath-rounding.jar:target/java-example Example > target/java-example/actual
+cmp target/java-example/expected target/java-example/actual
+
 step "R package: install, fixture replay, C comparison and examples"
 for tool in R Rscript; do
   command -v "$tool" >/dev/null 2>&1 || { echo "ERROR: required R tool $tool is not installed"; exit 1; }
@@ -79,6 +106,31 @@ PKG_CPPFLAGS="-I$PWD/capi/include" PKG_LIBS="$PWD/target/release/libricemath_rou
 ROUNDING_REPO="$PWD" ROUNDING_R_REFERENCE="$PWD/target/r-tests/reference.so" \
   R_LIBS="$PWD/target/r-library" Rscript --vanilla -e 'testthat::test_dir("r/tests/testthat", package = "ricemathrounding", stop_on_failure = TRUE)'
 R_LIBS="$PWD/target/r-library" Rscript --vanilla -e 'tools::Rd2ex("r/man/rounding.Rd", out = "target/r-tests/examples.R"); library(ricemathrounding); source("target/r-tests/examples.R")'
+
+step "Fortran package: required tools, fixture replay, C comparison and user example"
+for tool in gfortran fpm; do
+  command -v "$tool" >/dev/null 2>&1 || { echo "ERROR: required Fortran tool $tool is not installed"; exit 1; }
+done
+(
+  cd fortran
+  fpm test --compiler gfortran --flag "-std=f2008 -Wall -Wextra -Werror -fcheck=all" \
+    --link-flag "-L$PWD/../target/release -Wl,-rpath,$PWD/../target/release"
+)
+mkdir -p target/fortran-example
+python3 -I - <<'PYFORTRAN'
+from pathlib import Path
+text = Path("fortran/README.md").read_text(encoding="utf-8")
+source = text.split("```fortran\n", 1)[1].split("```", 1)[0]
+expected = text.split("```text\n", 1)[1].split("```", 1)[0]
+Path("target/fortran-example/example.f90").write_text(source, encoding="utf-8")
+Path("target/fortran-example/expected").write_text(expected, encoding="utf-8")
+PYFORTRAN
+gfortran -std=f2008 -Wall -Wextra -Werror -fcheck=all -J target/fortran-example \
+  fortran/src/ricemath_rounding.f90 target/fortran-example/example.f90 \
+  -L target/release -lricemath_rounding_capi -Wl,-rpath,"$PWD/target/release" \
+  -o target/fortran-example/example
+target/fortran-example/example > target/fortran-example/actual
+cmp target/fortran-example/expected target/fortran-example/actual
 
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
