@@ -121,6 +121,7 @@ static void check_udf(HMODULE xll, const char *c_id, double ok_args[4], double b
     }
     const XLOPER12 *good = fn(ok_args[0], ok_args[1], ok_args[2], ok_args[3]);
     check(good->xltype == xltypeNum, "valid input gives a number");
+    if (good->xltype == xltypeNum) { (void)printf("udf %s %.17g expected %.17g\n", c_id, good->val.num, expected); }
     check(good->xltype == xltypeNum && bits(good->val.num) == bits(expected), "valid input gives the C bits");
     const XLOPER12 *bad = fn(bad_args[0], bad_args[1], bad_args[2], bad_args[3]);
     check(bad->xltype == xltypeErr && bad->val.err == xlerrNum, "invalid input gives #NUM!");
