@@ -1,6 +1,7 @@
 with Ada.Text_IO;
 with AUnit.Assertions;
 with AUnit.Simple_Test_Cases;
+with Fixture_Checks;
 with Ricemath_Rounding;
 
 package body Rounding_Suite is
@@ -12,7 +13,8 @@ package body Rounding_Suite is
      new Ricemath_Rounding.Generic_Float (Long_Float);
 
    type Case_Kind is
-     (Version_Case, Text_Case, Constants_Case, Cut_Case);
+     (Version_Case, Text_Case, Constants_Case, Cut_Case, Rows_Case,
+      Bad_Row_Case, Helper_Case, Replay_Case);
 
    type Rounding_Case (Kind : Case_Kind) is
      new AUnit.Simple_Test_Cases.Test_Case with null record;
@@ -123,6 +125,18 @@ package body Rounding_Suite is
 
          when Cut_Case       =>
             Check_Cut;
+
+         when Rows_Case      =>
+            Fixture_Checks.Check_Row_Counts;
+
+         when Bad_Row_Case   =>
+            Fixture_Checks.Check_Bad_Rows;
+
+         when Helper_Case    =>
+            Fixture_Checks.Check_Helpers;
+
+         when Replay_Case    =>
+            Fixture_Checks.Check_Replay;
       end case;
    end Run_Test;
 
