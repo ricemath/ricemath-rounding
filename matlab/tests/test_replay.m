@@ -88,7 +88,6 @@ end
 %!        name = alias.(name);
 %!      end
 %!      seen{end+1} = name;
-%!      disp(line);
 %!      args = build_args(name, f{2}, f{5});
 %!      [r, err] = feval(['ricemath.rounding.' name], args{:});
 %!      if isempty(err)
@@ -110,7 +109,7 @@ end
 %!    line = fgetl(fid);
 %!  end
 %!  fclose(fid);
-%!  assert(declared, count, 'END count differs from the R lines');
+%!  assert(declared == count, 'END count differs from the R lines');
 %!endfunction
 
 %!function test_replay_unset()
