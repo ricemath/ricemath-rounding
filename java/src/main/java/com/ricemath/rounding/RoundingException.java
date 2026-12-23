@@ -15,8 +15,11 @@ public final class RoundingException extends RuntimeException {
         /** Internal library or binding failure. */ INTERNAL
     }
 
+    /** @serial C error kind. */
     private final Kind kind;
+    /** @serial C argument or function name. */
     private final String argument;
+    /** @serial C error reason. */
     private final String reason;
 
     RoundingException(Kind kind, String argument, String reason) {
