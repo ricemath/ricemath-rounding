@@ -97,8 +97,8 @@ sub replay_line {
         my $field = $err->field;
         return ( $err->status, q{-}, length $field ? $field : q{-} );
     }
-    my $result =
-          $entry->[2] eq 'text' ? 't' . unpack 'H*', $got
+    my $result
+        = $entry->[2] eq 'text' ? 't' . unpack 'H*', $got
         : $entry->[2] eq 'int'  ? "i$got"
         :                         _bits( $type, $got );
     return ( 0, $result, q{-} );
