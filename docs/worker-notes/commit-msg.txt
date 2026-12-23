@@ -1,7 +1,0 @@
-ROUNDING-EXCEL-2: format and multiple custom functions, fixture replay
-
-Adds FORMAT_FIXED, FORMAT_SCIENTIFIC, MULTIPLE, DIVIDE_ROUNDED and a Node replay
-of tests/fixtures/values.tsv. Wrapper members with no custom function: none.
-Not run here: node tests, prettier, tsc (tool calls were refused).
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
