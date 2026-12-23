@@ -41,6 +41,8 @@ assert_eq!(round_decimals(2.675, 2, Mode::HalfUp, Reading::Shortest), Ok(2.68));
 All six functions have C exports. Float functions support `double` and `float`.
 See [the C API guide](docs/c-api.md) for build steps and errors.
 
+A pure Go port of every function is in `go/` (package `rounding`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+
 ## Fortran module
 
 `fortran/` provides all eleven C exports through `iso_c_binding`.
