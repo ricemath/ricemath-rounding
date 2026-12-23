@@ -10,8 +10,6 @@ import (
 
 type writeFunc func(float64, uint32, Mode, Reading, io.Writer) error
 
-// allModes lists the seven modes.
-var allModes = []Mode{ModeHalfEven, ModeHalfUp, ModeHalfDown, ModeUp, ModeDown, ModeCeiling, ModeFloor}
 
 // failingWriter reports an error on each write.
 type failingWriter struct{}
