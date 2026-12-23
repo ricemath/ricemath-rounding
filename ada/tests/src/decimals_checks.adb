@@ -1,6 +1,7 @@
 with AUnit.Assertions;
 with Ada.Unchecked_Conversion;
 with Fixture_Reader;
+with Ada.Text_IO;
 with Interfaces;
 with Replay;
 with Ricemath_Rounding.Decimals;
@@ -152,7 +153,7 @@ package body Decimals_Checks is
          Neg0 : constant Real := Ops.Negate (Zero);
          Tiny : constant Real := Ops.Parse ("1e-45").Value;
       begin
-         --  Rust: input_rules (decimals).
+         Ada.Text_IO.Put_Line ("input_rules (decimals).");
          for X of Real_List'[Nan, Inf, -Inf] loop
             Check (Is_Invalid (Places.Round_Decimals (X, 0, Half_Even, Exact), "x"),
                    Tag & " decimals x");
@@ -165,19 +166,19 @@ package body Decimals_Checks is
                 Tag & " decimals first");
          Check (Is_Invalid (Places.Round_Decimals (1.0, -1101, Half_Even, Exact), "decimals"),
                 Tag & " decimals -1101");
-         --  Rust: input_rules_name_the_argument (figures).
+         Ada.Text_IO.Put_Line ("input_rules_name_the_argument (figures).");
          for X of Real_List'[Zero, Neg0, 1.0, Real'Last] loop
             Check (Is_Invalid (Figs.Round_Significant (X, 0, Half_Even, Shortest), "figures"),
                    Tag & " figures 0");
          end loop;
-         --  Rust: doc examples.
+         Ada.Text_IO.Put_Line ("doc examples.");
          Check (Is_Value (Places.Round_Decimals (1250.0, -2, Half_Even, Exact), 1200.0),
                 Tag & " 1250 to hundreds");
          Check (Is_Value (Figs.Round_Significant (9.99, 2, Half_Even, Shortest), 10.0),
                 Tag & " 9.99");
          Check (Is_Value (Figs.Round_Significant (1250.0, 2, Half_Up, Exact), 1300.0),
                 Tag & " 1250 to two figures");
-         --  Rust: zero_carry_and_large_precisions.
+         Ada.Text_IO.Put_Line ("zero_carry_and_large_precisions.");
          for How in Reading loop
             for X of Real_List'[Zero, Neg0] loop
                Check (Is_Value (Figs.Round_Significant (X, 1, Up, How), X),
@@ -199,7 +200,7 @@ package body Decimals_Checks is
                 Tag & " overflow");
          Check (Places.Round_Decimals (Real'Last, -1, Up, Exact).Failure.Kind = Overflow,
                 Tag & " overflow kind");
-         --  Rust: integer_rounding_is_idempotent_for_both_float_sizes.
+         Ada.Text_IO.Put_Line ("integer_rounding_is_idempotent_for_both_float_sizes.");
          for Rule of Modes loop
             for How in Reading loop
                for N in -16 .. 16 loop
