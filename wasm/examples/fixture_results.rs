@@ -24,8 +24,8 @@
 //! value (exact bits for floats, exact text and integers) and ends with a failure status when one
 //! does not agree.
 
+use core::fmt::Write as _;
 use std::collections::BTreeSet;
-use std::fmt::Write as _;
 use std::io::Write as _;
 use std::process::ExitCode;
 
@@ -99,7 +99,7 @@ fn text(value: &str) -> String {
 }
 
 /// An integer as `i` and decimal digits.
-fn int<T: std::fmt::Display>(value: T) -> String {
+fn int<T: core::fmt::Display>(value: T) -> String {
     format!("i{value}")
 }
 
@@ -111,7 +111,7 @@ fn at<'a>(args: &[&'a str], index: usize) -> Result<&'a str, String> {
 }
 
 /// A number from text.
-fn number<T: std::str::FromStr>(value: &str) -> Result<T, String> {
+fn number<T: core::str::FromStr>(value: &str) -> Result<T, String> {
     value.parse().map_err(|_| format!("bad number {value}"))
 }
 
@@ -328,6 +328,10 @@ pub(crate) fn render() -> Result<Report, String> {
 /// Prints the results, or the first disagreement.
 pub(crate) fn main() -> ExitCode {
     match render() {
+        Ok(report) if report.lines + EXCEPTIONS.len() != report.rows => {
+            let _ = writeln!(std::io::stderr(), "fixture_results: row count");
+            ExitCode::FAILURE
+        }
         Ok(report) => {
             let mut stdout = std::io::stdout().lock();
             if stdout.write_all(report.text.as_bytes()).is_ok() {

@@ -49,5 +49,5 @@ fn exceptions_are_listed_by_exact_name_with_a_reason() {
         assert!(row.starts_with(function), "{name}");
         assert!(!reason.is_empty(), "{name}");
     }
-    assert!(program::EXCEPTIONS.is_empty());
+    assert_eq!(program::EXCEPTIONS.len(), 0);
 }
