@@ -34,8 +34,7 @@ is
       How      : Reading;
       Digit    : out Places.Digits_Text;
       Result   : out Status);
-   procedure Finish
-     (Item : Output; Buffer : out String; Result : out Status);
+   procedure Finish (Item : Output; Buffer : out String; Result : out Status);
 
    procedure Put (Item : in out Output; Part : String) is
    begin
@@ -112,7 +111,8 @@ is
       Decimals : Interfaces.Unsigned_32;
       How      : Reading;
       Digit    : out Places.Digits_Text;
-      Result   : out Status) is
+      Result   : out Status)
+   is
       Fits : Boolean;
    begin
       Result := (Ok => True, Length => 0);
@@ -142,8 +142,7 @@ is
    end Prepare;
 
    --  Copies the text to the caller buffer and sets the status.
-   procedure Finish
-     (Item : Output; Buffer : out String; Result : out Status)
+   procedure Finish (Item : Output; Buffer : out String; Result : out Status)
    is
       Count : constant Natural := Natural'Min (Item.Len, Buffer'Length);
    begin

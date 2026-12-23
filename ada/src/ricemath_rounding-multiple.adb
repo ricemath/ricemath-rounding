@@ -83,7 +83,7 @@ is
       Item : Big;
    begin
       Item.Limbs (0) := Limb (Value and 16#FFFF_FFFF#);
-      Item.Limbs (1) := Limb (Value / 2 ** 32);
+      Item.Limbs (1) := Limb (Value / 2**32);
       return Item;
    end From_U64;
 
@@ -108,7 +108,7 @@ is
       if Count = 0 then
          return 0;
       end if;
-      while High < 32 and then Item.Limbs (Count - 1) / 2 ** High /= 0 loop
+      while High < 32 and then Item.Limbs (Count - 1) / 2**High /= 0 loop
          High := High + 1;
       end loop;
       return (Count - 1) * 32 + High;
@@ -116,12 +116,12 @@ is
 
    function Bit (Item : Big; Index : Natural) return Boolean
    is (Index / 32 < Limb_Count
-       and then (Item.Limbs (Index / 32) / 2 ** (Index mod 32)) mod 2 = 1);
+       and then (Item.Limbs (Index / 32) / 2**(Index mod 32)) mod 2 = 1);
 
    procedure Set_Bit (Item : in out Big; Index : Natural) is
    begin
       Item.Limbs (Index / 32) :=
-        Item.Limbs (Index / 32) or Limb (2 ** (Index mod 32));
+        Item.Limbs (Index / 32) or Limb (2**(Index mod 32));
    end Set_Bit;
 
    procedure Shift_Left
@@ -159,7 +159,7 @@ is
       for L of Item.Limbs loop
          Cur := Wide (L) * Wide (Factor) + Carry;
          L := Limb (Cur and 16#FFFF_FFFF#);
-         Carry := Cur / 2 ** 32;
+         Carry := Cur / 2**32;
       end loop;
    end Mul_Small;
 
@@ -171,14 +171,14 @@ is
    begin
       Mul_Small (Item, Limb (Factor and 16#FFFF_FFFF#), Carry);
       Ok := Ok and then Carry = 0;
-      if Factor >= 2 ** 32 then
-         Mul_Small (High, Limb (Factor / 2 ** 32), Extra);
+      if Factor >= 2**32 then
+         Mul_Small (High, Limb (Factor / 2**32), Extra);
          Ok := Ok and then Extra = 0 and then High.Limbs (Limb_Count - 1) = 0;
          Carry := 0;
          for I in 1 .. Limb_Count - 1 loop
             Sum := Wide (Item.Limbs (I)) + Wide (High.Limbs (I - 1)) + Carry;
             Item.Limbs (I) := Limb (Sum and 16#FFFF_FFFF#);
-            Carry := Sum / 2 ** 32;
+            Carry := Sum / 2**32;
          end loop;
          Ok := Ok and then Carry = 0;
       end if;
@@ -189,7 +189,7 @@ is
      (Item : in out Big; Base : Wide; Count : Natural; Ok : in out Boolean)
    is
       Step  : constant Natural := (if Base = 5 then 13 else 9);
-      Chunk : constant Wide := Base ** Step;
+      Chunk : constant Wide := Base**Step;
       Left  : Natural := Count;
    begin
       while Left >= Step and then Ok loop
@@ -197,7 +197,7 @@ is
          Left := Left - Step;
       end loop;
       if Ok then
-         Mul_U64 (Item, Base ** Left, Ok);
+         Mul_U64 (Item, Base**Left, Ok);
       end if;
    end Mul_Pow;
 
@@ -232,9 +232,9 @@ is
    begin
       for I in 0 .. K - 1 loop
          Diff :=
-           Wide (Item.Limbs (I)) + 2 ** 32 - Wide (Other.Limbs (I)) - Borrow;
+           Wide (Item.Limbs (I)) + 2**32 - Wide (Other.Limbs (I)) - Borrow;
          Item.Limbs (I) := Limb (Diff and 16#FFFF_FFFF#);
-         Borrow := 1 - Diff / 2 ** 32;
+         Borrow := 1 - Diff / 2**32;
       end loop;
    end Subtract;
 
@@ -244,7 +244,7 @@ is
       Next  : Limb;
    begin
       for I in 0 .. K - 1 loop
-         Next := Item.Limbs (I) / 2 ** 31;
+         Next := Item.Limbs (I) / 2**31;
          Item.Limbs (I) := Interfaces.Shift_Left (Item.Limbs (I), 1) or Carry;
          Carry := Next;
       end loop;
@@ -257,7 +257,7 @@ is
       Cur  : Wide;
    begin
       for I in reverse Item.Limbs'Range loop
-         Cur := Rest * 2 ** 32 + Wide (Item.Limbs (I));
+         Cur := Rest * 2**32 + Wide (Item.Limbs (I));
          Item.Limbs (I) := Limb (Cur / Wide (Divisor));
          Rest := Cur mod Wide (Divisor);
       end loop;
@@ -410,12 +410,12 @@ is
       Size    : out Real;
       Ok      : out Boolean)
    is
-      A, S                       : Parts;
-      Dividend, Divisor          : Big;
-      Quotient, Rest             : Big;
-      Zero, Good                 : Boolean;
-      Half                       : Places.Half_Kind;
-      K                          : Natural;
+      A, S              : Parts;
+      Dividend, Divisor : Big;
+      Quotient, Rest    : Big;
+      Zero, Good        : Boolean;
+      Half              : Places.Half_Kind;
+      K                 : Natural;
    begin
       Size := 0.0;
       Split (Helpers.Absolute (X), How, A, Ok);
@@ -448,8 +448,7 @@ is
    end Multiple_Of;
 
    function Round_To_Multiple
-     (X : Real; Step : Real; Rule : Mode; How : Reading)
-      return Places.Result
+     (X : Real; Step : Real; Rule : Mode; How : Reading) return Places.Result
    is
       Name : constant String := "round_to_multiple";
       Size : Real;
@@ -518,18 +517,16 @@ is
          elsif Rest * 2 = Size_B
          then Places.Equal
          else Places.Greater);
-      if Places.Increments
-           (Rule, Negative, Quotient mod 2 = 1, Half, Rest = 0)
+      if Places.Increments (Rule, Negative, Quotient mod 2 = 1, Half, Rest = 0)
       then
          Quotient := Quotient + 1;
       end if;
-      if Negative and then Quotient <= 2 ** 63 then
+      if Negative and then Quotient <= 2**63 then
          return
            (Ok    => True,
             Value =>
-              (if Quotient = 2 ** 63 then Whole'First
-               else -Whole (Quotient)));
-      elsif not Negative and then Quotient < 2 ** 63 then
+              (if Quotient = 2**63 then Whole'First else -Whole (Quotient)));
+      elsif not Negative and then Quotient < 2**63 then
          return (Ok => True, Value => Whole (Quotient));
       end if;
       return

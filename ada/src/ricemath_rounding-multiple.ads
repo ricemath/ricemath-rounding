@@ -27,8 +27,7 @@ is
    --  A whole number or an error (Rust: Result<i64, Error>).
 
    function Round_To_Multiple
-     (X : Real; Step : Real; Rule : Mode; How : Reading)
-      return Places.Result;
+     (X : Real; Step : Real; Rule : Mode; How : Reading) return Places.Result;
    --  Formula: the float nearest to q * Step, where q is the exact ratio
    --  X / Step rounded to a whole number by Rule. The ratio is that of two
    --  decimal numbers (the exact binary values with Exact, the shortest
