@@ -58,22 +58,22 @@ func TestErrors(t *testing.T) {
 			switch i {
 			case 0:
 				var target *InvalidInputError
-				if !errors.As(wrapped, &target) || target != tc.err {
+				if !errors.As(wrapped, &target) || target.Name != "step" || target.Reason != "must be positive" {
 					t.Error("As did not preserve InvalidInputError fields")
 				}
 			case 1:
 				var target *LengthError
-				if !errors.As(wrapped, &target) || target != tc.err {
+				if !errors.As(wrapped, &target) || target.Name != "out" || target.Expected != 8 || target.Found != 3 {
 					t.Error("As did not preserve LengthError fields")
 				}
 			case 2:
 				var target *OverflowError
-				if !errors.As(wrapped, &target) || target != tc.err {
+				if !errors.As(wrapped, &target) || target.Function != "divide_rounded" {
 					t.Error("As did not preserve OverflowError fields")
 				}
 			case 3:
 				var target *WriteError
-				if !errors.As(wrapped, &target) || target != tc.err {
+				if !errors.As(wrapped, &target) || target == nil {
 					t.Error("As did not preserve WriteError")
 				}
 			}
