@@ -1,0 +1,6 @@
+ROUNDING-MATLAB-3: Octave package, user document, example and README line
+
+Add docs/matlab.md, matlab/examples/example.m, matlab/pkg (DESCRIPTION, build_pkg.m),
+and the Octave tests test_docs.m and test_pkg.m. README gets one MATLAB bullet.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
