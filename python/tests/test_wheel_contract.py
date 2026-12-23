@@ -97,7 +97,7 @@ class WheelContract(unittest.TestCase):
             shutil.copy2(library, staged / name)
             output = work / "wheels"
             output.mkdir()
-            environment = dict(os.environ)
+            environment = os.environ.copy()
             for key in ("RICEMATH_ROUNDING_LIB", "PYTHONPATH", "PYTHONHOME"):
                 environment.pop(key, None)
             environment["PIP_NO_INDEX"] = "1"
@@ -154,4 +154,4 @@ class WheelContract(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    unittest.main()
+    unittest.main(defaultTest=WheelContract.__name__)
