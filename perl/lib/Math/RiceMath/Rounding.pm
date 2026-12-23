@@ -3,10 +3,128 @@ package Math::RiceMath::Rounding;
 use strict;
 use warnings;
 
+use Carp qw(croak);
 use Exporter 'import';
+use FFI::Platypus::Buffer qw(scalar_to_buffer);
+use Math::RiceMath::Rounding::Error;
+use Math::RiceMath::Rounding::FFI;
 
-our $VERSION   = '0.0.0';
-our @EXPORT_OK = ();
+our $VERSION = '0.0.0';
+
+# One line per function: name, C name, [ argument name, C type ]..., kind of result.
+my @TABLE = (
+    [   'round_decimals', 'round_decimals', 'double',
+        [ [ x => 'F' ], [ decimals => 'int32' ], [ mode => 'int32' ], [ reading => 'int32' ] ]
+    ],
+    [   'round_significant', 'round_significant', 'double',
+        [ [ x => 'F' ], [ figures => 'uint32' ], [ mode => 'int32' ], [ reading => 'int32' ] ]
+    ],
+    [   'round_to_multiple', 'round_to_multiple', 'double',
+        [ [ x => 'F' ], [ step => 'F' ], [ mode => 'int32' ], [ reading => 'int32' ] ]
+    ],
+    [   'write_fixed', 'write_fixed', 'text',
+        [ [ x => 'F' ], [ decimals => 'uint32' ], [ mode => 'int32' ], [ reading => 'int32' ] ]
+    ],
+    [   'write_scientific', 'write_scientific', 'text',
+        [ [ x => 'F' ], [ decimals => 'uint32' ], [ mode => 'int32' ], [ reading => 'int32' ] ]
+    ],
+    [   'divide_rounded', 'divide_rounded', 'int64',
+        [ [ a => 'int64' ], [ b => 'int64' ], [ mode => 'int32' ] ]
+    ],
+);
+
+my %CLASS_OF = Math::RiceMath::Rounding::Error->kind_names;
+my %FLOAT_OF = ( F => { q{} => 'double', _f32 => 'float' } );
+
+sub _throw_status {
+    my ( $status, $detail ) = @_;
+    my $kind  = $detail->kind || $status;
+    my $name  = $CLASS_OF{$kind} // 'Internal';
+    my $class = "Math::RiceMath::Rounding::Error::$name";
+    return $class->throw(
+        status    => $status,
+        kind      => $kind,
+        kind_name => $name,
+        field     => $detail->argument,
+        reason    => $detail->reason,
+    );
+}
+
+sub _run_scalar {
+    my ( $function, $ctype, @arg ) = @_;
+    my $detail = Math::RiceMath::Rounding::FFI::new_detail();
+    my $out    = 0;
+    my $status = $function->( @arg, \$out, $detail );
+    _throw_status( $status, $detail ) if $status;
+    return $out;
+}
+
+sub _run_text {
+    my ( $function, $out_ref, @arg ) = @_;
+    my $detail = Math::RiceMath::Rounding::FFI::new_detail();
+    my $needed = 0;
+    my $status = $function->( @arg, 0, 0, 0, \$needed, $detail );
+    _throw_status( $status, $detail ) if $status;
+    my $buffer = "\0" x ( $needed || 1 );
+    my ( $pointer, $size ) = scalar_to_buffer($buffer);
+    $status = $function->( @arg, $pointer, $size, \$needed, $detail );
+    _throw_status( $status, $detail ) if $status;
+    my $text = substr $buffer, 0, $needed;
+    ${$out_ref} = $text if $out_ref;
+    return $text;
+}
+
+sub _make_sub {
+    my ( $c_name, $kind, $types, $names ) = @_;
+    my $ffi = Math::RiceMath::Rounding::FFI::ffi();
+    my @in  = @{$types};
+    my $function;
+    if ( $kind eq 'text' ) {
+        $function = $ffi->function( $c_name => [ @in, 'opaque', 'size_t', 'size_t*', 'detail_p' ] => 'int32' );
+        return sub {
+            my @arg = @_;
+            my $out = @arg > @in ? pop @arg : undef;
+            croak "expected @{$names}" if @arg != @in;
+            return _run_text( $function, $out, @arg );
+        };
+    }
+    my $out_type = $kind eq 'int64' ? 'int64' : $types->[0];
+    $function = $ffi->function( $c_name => [ @in, "${out_type}*", 'detail_p' ] => 'int32' );
+    return sub {
+        my @arg = @_;
+        croak "expected @{$names}" if @arg != @in;
+        return _run_scalar( $function, $out_type, @arg );
+    };
+}
+
+sub _install {
+    my ( $name, $c_name, $kind, $spec ) = @_;
+    my @float = $kind eq 'int64' ? (q{}) : ( q{}, '_f32' );
+    for my $suffix (@float) {
+        my @types = map { $_->[1] eq 'F' ? $FLOAT_OF{F}{$suffix} : $_->[1] } @{$spec};
+        my @names = map { $_->[0] } @{$spec};
+        my $maker = $kind eq 'text' ? 'text' : $kind;
+        my $code  = _lazy( "rm_rounding_$c_name$suffix", $maker, \@types, \@names );
+        ## no critic (TestingAndDebugging::ProhibitNoStrict) -- install the subs of the table
+        no strict 'refs';
+        *{ __PACKAGE__ . q{::} . $name . $suffix } = $code;
+        push @Math::RiceMath::Rounding::EXPORT_OK, $name . $suffix;
+    }
+    return;
+}
+
+# Bind the C function on the first call, so that loading the module needs no library.
+sub _lazy {
+    my @spec = @_;
+    my $real;
+    return sub {
+        $real ||= _make_sub(@spec);
+        return $real->(@_);
+    };
+}
+
+our @EXPORT_OK;
+_install( @{$_}[ 0, 1, 2 ], $_->[3] ) for @TABLE;
 
 1;
 
