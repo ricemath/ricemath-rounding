@@ -14,9 +14,14 @@
 typedef int32_t (*xll_fn_i32)(double, int32_t, int32_t, int32_t, double *, rm_rounding_detail *);
 typedef int32_t (*xll_fn_u32)(double, uint32_t, int32_t, int32_t, double *, rm_rounding_detail *);
 
+typedef int32_t (*xll_fn_str)(double, uint32_t, int32_t, int32_t, uint8_t *, size_t, size_t *, rm_rounding_detail *);
+typedef int32_t (*xll_fn_mul)(double, double, int32_t, int32_t, double *, rm_rounding_detail *);
+typedef int32_t (*xll_fn_div)(int64_t, int64_t, int32_t, int64_t *, rm_rounding_detail *);
+
 /* One result per thread: every UDF is registered thread safe. */
 static _Thread_local XLOPER12 g_result;
 static _Thread_local XCHAR g_info_text[XLL_STR_MAX + 1U];
+static _Thread_local XCHAR g_text_result[XLL_STR_MAX + 1U];
 
 /* Calls the Excel call-back. Returns xlretFailed when the host has none. */
 static int excel12v(int xlfn, XLOPER12 *result, int count, XLOPER12 **opers)
@@ -133,6 +138,65 @@ static XLOPER12 *call_U32(xll_fn_u32 fn, double x, double a, double m, double r)
     }
     const int32_t status = fn(x, au, mi, ri, &out, NULL);
     return finish(status, out);
+}
+
+static XLOPER12 *call_STR(xll_fn_str fn, double x, double a, double m, double r)
+{
+    uint32_t au = 0;
+    int32_t mi = 0;
+    int32_t ri = 0;
+    uint8_t buf[XLL_STR_MAX + 1U];
+    size_t needed = 0;
+    if (!to_u32(a, &au) || !to_i32(m, &mi) || !to_i32(r, &ri)) {
+        return error_result(xlerrNum);
+    }
+    const int32_t status = fn(x, au, mi, ri, buf, XLL_STR_MAX, &needed, NULL);
+    if (status != 0) {
+        return finish(status, 0.0);
+    }
+    if (needed > XLL_STR_MAX) {
+        return error_result(xlerrValue);
+    }
+    buf[needed] = 0U;
+    set_str(&g_result, g_text_result, (const char *)buf);
+    return &g_result;
+}
+
+static XLOPER12 *call_MUL(xll_fn_mul fn, double x, double a, double m, double r)
+{
+    int32_t mi = 0;
+    int32_t ri = 0;
+    double out = 0.0;
+    if (!to_i32(m, &mi) || !to_i32(r, &ri)) {
+        return error_result(xlerrNum);
+    }
+    const int32_t status = fn(x, a, mi, ri, &out, NULL);
+    return finish(status, out);
+}
+
+/* A whole number up to 2^53 in absolute value is exact in a double. */
+static bool to_i64(double v, int64_t *out)
+{
+    if (!(v >= -9007199254740992.0 && v <= 9007199254740992.0)) {
+        return false;
+    }
+    const int64_t i = (int64_t)v;
+    *out = i;
+    return (double)i == v;
+}
+
+static XLOPER12 *call_DIV(xll_fn_div fn, double x, double a, double m, double r)
+{
+    int64_t xi = 0;
+    int64_t ai = 0;
+    int32_t mi = 0;
+    int64_t out = 0;
+    (void)r; /* no fourth argument: the registered shape has three */
+    if (!to_i64(x, &xi) || !to_i64(a, &ai) || !to_i32(m, &mi)) {
+        return error_result(xlerrNum);
+    }
+    const int32_t status = fn(xi, ai, mi, &out, NULL);
+    return finish(status, (double)out);
 }
 
 /* Prototypes and bodies of the UDFs, from the list. */

@@ -41,3 +41,5 @@ Read `PLAN.md` first.
 9. The Go module `go/` ports the public API with the Go standard library only (no `require`, no `go.sum`); Go rows edit only `go/` (the document row also `docs/go.md` and `README.md`), may add up to 30 new files, keep the Go steps of `tools/gate.sh` green, write a lint exception only as `//nolint:<linter> // reason`, and write `T(x*y) + z` where a product feeds a sum.
 
 10. The XLL `excel-xll/` is C over the static library of `capi/` with its own Excel C API declarations (`excel-xll/src/xll_abi.h`); never add, read or copy a Microsoft SDK file; XLL rows edit only `excel-xll/` (the document row also `docs/excel-xll.md` and `README.md`), add at most 30 new files, keep the XLL steps of `tools/gate.sh` green, and write a lint exception only as `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
+
+11. The C# assembly `csharp/` (`RiceMath.Rounding`, `net10.0`) binds the C library with `LibraryImport` and no third-party package; C# rows edit only `csharp/` (the document row also `README.md`), add at most 30 new files, keep the C# steps of `tools/gate.sh` green, and keep build output under `target/`.
