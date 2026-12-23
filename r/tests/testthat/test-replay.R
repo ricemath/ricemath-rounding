@@ -9,7 +9,7 @@ test_that("Given the repository fixtures, all calls agree with their results", {
   for (i in seq_len(nrow(rows))) {
     row <- rows[i, ]
     a <- strsplit(row$args, ";", fixed = TRUE)[[1]]
-    name <- row$function
+    name <- row[["function"]]
     if (name == "divide_rounded") {
       args <- list(a[[1]], a[[2]], a[[3]])
       want <- row$value
@@ -31,7 +31,7 @@ test_that("Given the repository fixtures, all calls agree with their results", {
       ok <- !inherits(got, "error") && identical(got, want)
       if (ok && is.numeric(want) && want == 0) ok <- identical(1 / got, 1 / want)
     }
-    if (!ok) failures <- c(failures, paste("row", i, row$function, row$args))
+    if (!ok) failures <- c(failures, paste("row", i, row[["function"]], row$args))
   }
   expect_identical(failures, character())
   expect_length(seen, 9L)
@@ -47,7 +47,7 @@ test_that("Given binary32 writer inputs, results agree with the C library", {
   rows <- read.delim(file.path(Sys.getenv("ROUNDING_REPO"), "tests/fixtures/values.tsv"),
                      skip = 1, colClasses = "character", quote = "", comment.char = "",
                      na.strings = NULL)
-  rows <- rows[startsWith(rows$function, "format_"), ]
+  rows <- rows[startsWith(rows[["function"]], "format_"), ]
   failures <- character()
   modes <- c("half_even", "half_up", "half_down", "up", "down", "ceiling", "floor")
   for (i in seq_len(nrow(rows))) {
@@ -56,7 +56,7 @@ test_that("Given binary32 writer inputs, results agree with the C library", {
     d <- as.double(a[[2]])
     m <- as.integer(match(a[[3]], modes) - 1L)
     r <- as.integer(match(a[[4]], c("exact", "shortest")) - 1L)
-    scientific <- rows$function[[i]] == "format_scientific"
+    scientific <- rows[["function"]][[i]] == "format_scientific"
     expected <- tryCatch(.Call(symbol, x, d, m, r, scientific), error = identity)
     fn <- if (scientific) write_scientific_f32 else write_fixed_f32
     got <- tryCatch(fn(x, d, a[[3]], a[[4]]), error = identity)

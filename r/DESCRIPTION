@@ -2,7 +2,7 @@ Package: ricemathrounding
 Type: Package
 Title: Decimal Rounding with a Stated Rule
 Version: 0.0.0
-Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre"), email = "kevin@ricemath.com")
+Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre"))
 Description: Round binary floating-point numbers to decimal places,
     significant figures or a multiple. Write fixed and scientific text.
     Divide signed 64-bit integers with one of seven rounding modes.
