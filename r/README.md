@@ -110,7 +110,7 @@ The 32-bit form is `write_scientific_f32(x, decimals, mode = "half_even", readin
 ## Errors
 
 A bad call raises an R error. Its message names the argument and the rule.
-For example, `round_significant(1, 0)` reports `figures: must be > 0 (status 1)`.
+For example, `round_significant(1, 0)` reports `figures: must be positive (status 1)`.
 C status 1 means bad input. Status 2 means a short buffer. Status 3 means overflow.
 Status 4 means a null pointer. Status 5 means an internal error.
 R input checks report the argument and rule without a C status.

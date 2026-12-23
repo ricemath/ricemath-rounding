@@ -2,7 +2,8 @@ Package: ricemathrounding
 Type: Package
 Title: Decimal Rounding with a Stated Rule
 Version: 0.0.0
-Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre"))
+Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre"),
+    email = "maintainer@example.invalid")
 Description: Round binary floating-point numbers to decimal places,
     significant figures or a multiple. Write fixed and scientific text.
     Divide signed 64-bit integers with one of seven rounding modes.
@@ -13,3 +14,5 @@ NeedsCompilation: yes
 SystemRequirements: ricemath-rounding C static library, C99
 Suggests: testthat (>= 3.0.0)
 Config/testthat/edition: 3
+URL: https://github.com/ricemath/ricemath-rounding/tree/main/r
+Comment: The maintainer email is a reserved placeholder for this unpublished package.

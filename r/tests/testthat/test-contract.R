@@ -33,3 +33,26 @@ test_that("Given the user example, its output is reproducible", {
   expect_output(print(round_decimals(2.5, 0, "half_even", "exact")), "[1] 2", fixed = TRUE)
   expect_output(cat(write_fixed(2.675, 2, "half_up", "shortest"), "\n", sep = ""), "2.68", fixed = TRUE)
 })
+
+test_that("Given any float entry point, nonfinite input raises a recoverable error", {
+  for (name in c("round_decimals", "round_significant", "round_to_multiple",
+                 "write_fixed", "write_scientific")) {
+    for (suffix in c("", "_f32")) {
+      fn <- getExportedValue("ricemathrounding", paste0(name, suffix))
+      for (bad in c(Inf, -Inf, NaN, NA_real_)) {
+        expect_error(fn(bad, 2), "x:")
+      }
+      expect_error(fn(1, NA_real_), if (name == "round_to_multiple") "step:" else ":")
+      expect_error(fn(numeric(), 2), "x:")
+      expect_error(fn("1", 2), "x:")
+      expect_error(fn(1, 2, reading = NA_character_), "reading:")
+      expect_error(fn(1, 2, mode = character()), "mode:")
+      expect_error(fn(1, 2, mode = c("up", "down")), "mode:")
+      expect_false(inherits(tryCatch(fn(1.5, 2), error = identity), "error"))
+    }
+  }
+  expect_error(divide_rounded(NA_integer_, 1), "a:")
+  expect_error(divide_rounded("", "1"), "a:")
+  expect_error(divide_rounded(" 1", "1"), "a:")
+  expect_error(divide_rounded("1", "-9223372036854775809"), "b:")
+})
