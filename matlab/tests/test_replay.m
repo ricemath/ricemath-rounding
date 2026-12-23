@@ -79,7 +79,7 @@ end
 %!  line = fgetl(fid);
 %!  while ischar(line)
 %!    f = strsplit(line, "\t", 'CollapseDelimiters', false);
-%!    if strcmp(f{1}, 'END')
+%!    if strncmp(line, 'END ', 4)
 %!      declared = str2double(strtrim(line(5:end)));
 %!    elseif strcmp(f{1}, 'R') && numel(f) == 8
 %!      count = count + 1;
