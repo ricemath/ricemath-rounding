@@ -4,9 +4,33 @@ Languages: [Rust](../README.md) · [C](../docs/c-api.md) · [Python](../python/R
 
 Round decimal numbers with a rule you choose. Use `float`, `double` or whole `long` numbers.
 The package `com.ricemath.rounding` calls the C library. It needs Java 22 or later.
-It has no third-party dependency. It is not published yet.
+It has no third-party dependency. The Maven Central jar holds the C library for six platforms.
 
 ## Install
+
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-rounding</artifactId>
+  <version>0.0.0</version>
+</dependency>
+```
+
+Gradle:
+
+```groovy
+implementation 'com.ricemath:ricemath-rounding:0.0.0'
+```
+
+Platforms in the jar: `linux-x86_64`, `linux-aarch64`, `macos-x86_64`, `macos-aarch64`,
+`windows-x86_64` and `windows-aarch64`. The loader copies the file at
+`native/<os>-<arch>/<file>` to a private temporary folder and loads it.
+A platform that the jar does not hold gives an error that names the platform
+and the property `ricemath.rounding.lib`.
+
+## Build from source
 
 Build from the [Java source](https://github.com/ricemath/ricemath-rounding/tree/main/java).
 Run these commands from the repository root. You need Rust, a JDK and its `jar` tool.
@@ -27,7 +51,7 @@ The loader checks these sources in order:
 
 1. The file named by `-Dricemath.rounding.lib=/full/path/to/library`.
 2. The file named by `RICEMATH_ROUNDING_LIB`.
-3. A jar resource at `com/ricemath/rounding/native/` with the platform library name.
+3. A jar resource at `native/<os>-<arch>/` with the platform library name.
 4. `java.library.path`, then the system loader path.
 
 An explicit file takes precedence. If it cannot load, the call fails with a message
