@@ -1,5 +1,7 @@
 # ricemath-rounding
 
+Languages: [Rust](../../README.md) · [C](../c-api.md) · [Python](../../python/README.md) · [JavaScript](../../wasm/js/README.md) · [R](../../r/README.md) · [Fortran](../../fortran/README.md) · [Java](../../java/README.md)
+
 ## In plain words
 
 This library rounds a decimal number in the way you choose, and it tells you the rule. It works on `f32` and `f64` numbers and on whole numbers (`i64`).
