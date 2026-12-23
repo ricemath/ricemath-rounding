@@ -13,7 +13,7 @@ It is pure Go. It does not use cgo.
 | 2 | `RoundSignificant` and the fixture replays | done |
 | 3 | `WriteFixed`, `WriteScientific`, `RoundToMultiple`, `DivideRounded` | done |
 | 4 | This document, the checked example, the README line | done |
-| 5 | A cgo package over the C library | planned |
+| 5 | A cgo package over the C library | done |
 
 ## Use
 
