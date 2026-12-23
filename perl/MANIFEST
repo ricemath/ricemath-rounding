@@ -2,4 +2,7 @@
 .perltidyrc
 Makefile.PL
 lib/Math/RiceMath/Rounding.pm
+lib/Math/RiceMath/Rounding/Error.pm
+lib/Math/RiceMath/Rounding/FFI.pm
 t/00-dist.t
+t/02-part2.t
