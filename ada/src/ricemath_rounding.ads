@@ -9,8 +9,7 @@ is
    --  The largest number of decimal places, to the right or to the left of
    --  the point (MAX_DECIMALS in src/decimals.rs).
 
-   type Mode is
-     (Half_Even, Half_Up, Half_Down, Up, Down, Ceiling, Floor);
+   type Mode is (Half_Even, Half_Up, Half_Down, Up, Down, Ceiling, Floor);
 
    type Reading is (Exact, Shortest);
 
@@ -29,8 +28,9 @@ is
    function To_Text (Item : String) return Text
    is (Size => Natural'Min (Item'Length, Max_Text),
        Data =>
-         Item (Item'First .. Item'First + Natural'Min (Item'Length, Max_Text)
-                             - 1))
+         Item
+           (Item'First
+            .. Item'First + Natural'Min (Item'Length, Max_Text) - 1))
    with Pre => Item'Length < Natural'Last;
 
    type Error (Kind : Status_Kind := Write) is record
@@ -61,8 +61,10 @@ is
          when Invalid_Input => Item.Input_Name.Data & ": " & Item.Reason.Data,
          when Length        =>
            Item.Length_Name.Data
-           & ": length " & Image (Item.Found)
-           & ", expected " & Image (Item.Expected),
+           & ": length "
+           & Image (Item.Found)
+           & ", expected "
+           & Image (Item.Expected),
          when Overflow      =>
            Item.Function_Name.Data & ": the value does not fit",
          when Write         => "the writer reported an error");
@@ -70,9 +72,9 @@ is
 
    generic
       type Real is digits <>;
-   package Generic_Float
-     with SPARK_Mode => Off
-     --  Off: units with float arithmetic are not proved.
+   package Generic_Float with
+       SPARK_Mode => Off
+       --  Off: units with float arithmetic are not proved.
    is
       Max_Decimals : constant Integer := Ricemath_Rounding.Max_Decimals;
       --  The same bound for every float type.
