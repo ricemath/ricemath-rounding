@@ -7,8 +7,8 @@ module ricemath_rounding
   ! C error detail. Text arrays have a final zero byte; success clears all fields.
   type, bind(C), public :: rm_rounding_detail
     integer(c_int32_t) :: kind
-    character(c_char) :: argument(32)
-    character(c_char) :: reason(80)
+    character(kind=c_char) :: argument(32)
+    character(kind=c_char) :: reason(80)
   end type
 
   integer(c_int32_t), parameter, public :: rm_half_even = 0
@@ -28,7 +28,7 @@ module ricemath_rounding
   integer(c_int32_t), parameter, public :: rm_internal_error = 5
 
   ! Each function returns a status. An error leaves output and needed unchanged.
-  ! Example: see test/replay.f90 and example/rounding.f90.
+  ! Example: see test/replay.f90, test/contract.f90 and README.md.
   ! Unsigned C counts use the same 32 bits in integer(c_int32_t).
   ! Use nonnegative counts for ordinary calls. See README.md for the full range.
 

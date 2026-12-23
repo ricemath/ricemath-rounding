@@ -18,7 +18,7 @@ program contract
       integer(c_int32_t) :: status
     end function
   end interface
-  character(c_char), target :: text(4096), expected(4096)
+  character(kind=c_char), target :: text(4096), expected(4096)
   type(rm_rounding_detail) :: info, expected_info
   integer(c_int32_t) :: status, want, mode, reading, scientific, places
   integer(c_size_t) :: needed, expected_size

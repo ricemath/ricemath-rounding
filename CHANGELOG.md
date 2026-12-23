@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add the Fortran module in `fortran/`, with fixture tests and C error statuses.
+
 - Include the C library from `_lib/` in Python wheels. Test the installed wheel.
 
 - Add the Python package `pyrmathrounding` in `python/` over the C library.

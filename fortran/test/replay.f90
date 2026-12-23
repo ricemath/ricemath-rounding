@@ -7,7 +7,7 @@ program replay
   character(512) :: fixture
   character(12), parameter :: modes(7) = [character(12) :: &
     'half_even', 'half_up', 'half_down', 'up', 'down', 'ceiling', 'floor']
-  character(c_char), target :: text(4096)
+  character(kind=c_char), target :: text(4096)
   type(rm_rounding_detail) :: info
   integer :: unit, ios, row, k, j
   integer(c_int32_t) :: status, mode, reading, precision, want_status

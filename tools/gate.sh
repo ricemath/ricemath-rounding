@@ -80,6 +80,31 @@ ROUNDING_REPO="$PWD" ROUNDING_R_REFERENCE="$PWD/target/r-tests/reference.so" \
   R_LIBS="$PWD/target/r-library" Rscript --vanilla -e 'testthat::test_dir("r/tests/testthat", package = "ricemathrounding", stop_on_failure = TRUE)'
 R_LIBS="$PWD/target/r-library" Rscript --vanilla -e 'tools::Rd2ex("r/man/rounding.Rd", out = "target/r-tests/examples.R"); library(ricemathrounding); source("target/r-tests/examples.R")'
 
+step "Fortran package: required tools, fixture replay, C comparison and user example"
+for tool in gfortran fpm; do
+  command -v "$tool" >/dev/null 2>&1 || { echo "ERROR: required Fortran tool $tool is not installed"; exit 1; }
+done
+(
+  cd fortran
+  fpm test --compiler gfortran --flag "-std=f2008 -Wall -Wextra -Werror -fcheck=all" \
+    --link-flag "-L$PWD/../target/release -Wl,-rpath,$PWD/../target/release"
+)
+mkdir -p target/fortran-example
+python3 -I - <<'PYFORTRAN'
+from pathlib import Path
+text = Path("fortran/README.md").read_text(encoding="utf-8")
+source = text.split("```fortran\n", 1)[1].split("```", 1)[0]
+expected = text.split("```text\n", 1)[1].split("```", 1)[0]
+Path("target/fortran-example/example.f90").write_text(source, encoding="utf-8")
+Path("target/fortran-example/expected").write_text(expected, encoding="utf-8")
+PYFORTRAN
+gfortran -std=f2008 -Wall -Wextra -Werror -fcheck=all -J target/fortran-example \
+  fortran/src/ricemath_rounding.f90 target/fortran-example/example.f90 \
+  -L target/release -lricemath_rounding_capi -Wl,-rpath,"$PWD/target/release" \
+  -o target/fortran-example/example
+target/fortran-example/example > target/fortran-example/actual
+cmp target/fortran-example/expected target/fortran-example/actual
+
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
