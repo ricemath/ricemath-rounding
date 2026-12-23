@@ -3,3 +3,4 @@ Check the C header, existing bindings, and the Java toolchain.
 Add Java calls, plain Java tests, and the user page within the task scope.
 Run focused tests and the project gate to verify the change.
 The header has 11 exports and no callbacks or slices. Java 25 can compile release 22; start with header coverage and fixture replay tests.
+- 2026-12-23T10:21:42Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-6badae0e8ffa4c72afbb0eba94fc806f.md, java/src/test/java/com/ricemath/rounding/ReplayTest.java.
