@@ -34,7 +34,8 @@ test_that("Given the repository fixtures, all calls agree with their results", {
     if (!ok) failures <- c(failures, paste("row", i, row[["function"]], row$args))
   }
   expect_identical(failures, character())
-  expect_length(seen, 9L)
+  expect_setequal(seen, c("round_decimals", "round_decimals_f32", "round_significant",
+                          "round_to_multiple", "divide_rounded", "write_fixed", "write_scientific"))
   expect_gt(nrow(rows), 10000L)
 })
 
@@ -46,7 +47,7 @@ test_that("Given binary32 writer inputs, results agree with the C library", {
   symbol <- getNativeSymbolInfo("rounding_reference", dll)
   rows <- read.delim(file.path(Sys.getenv("ROUNDING_REPO"), "tests/fixtures/values.tsv"),
                      skip = 1, colClasses = "character", quote = "", comment.char = "",
-                     na.strings = NULL)
+                     na.strings = NULL, check.names = FALSE)
   rows <- rows[startsWith(rows[["function"]], "format_"), ]
   failures <- character()
   modes <- c("half_even", "half_up", "half_down", "up", "down", "ceiling", "floor")
