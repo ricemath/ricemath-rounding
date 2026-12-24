@@ -1,0 +1,29 @@
+name: divide_rounded
+module: src/multiple.rs
+status: implemented
+functions:
+  - divide_rounded
+signatures: |
+  pub fn divide_rounded(a: i64, b: i64, mode: Mode) -> Result<i64, Error>
+summary: Divides a by b and rounds the quotient to a whole number with one of seven modes, without a float.
+fixture:
+  file: tests/fixtures/values.tsv
+  function: divide_rounded
+formula: The decision uses the exact remainder of the integer division. A tie is a remainder of exactly half of b. Up goes away from zero, Down toward zero, Ceiling toward positive and Floor toward negative infinity.
+range_note: b must not be zero (InvalidInput naming b). Overflow only for i64::MIN / -1.
+citations:
+  - source: "https://en.wikipedia.org/wiki/Euclidean_division"
+    locator: "missing"
+    read: none
+  - source: "Python decimal module documentation (names and rules of the modes)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: all 945 fixture rows of divide_rounded give the expected quotient
+    test: tests/multiple.rs
+  - route: P
+    what: integer division matches the exact rule
+    test: tests/multiple.rs
+types:
+  - i64

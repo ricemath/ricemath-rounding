@@ -1,0 +1,35 @@
+name: round_decimals
+module: src/decimals.rs
+status: implemented
+functions:
+  - round_decimals
+signatures: |
+  pub fn round_decimals<T: Float>(
+      x: T,
+      decimals: i32,
+      mode: Mode,
+      reading: Reading,
+  ) -> Result<T, Error>
+summary: Rounds x to a chosen number of decimal places with one of seven modes; a negative count rounds to tens, hundreds and so on.
+fixture:
+  file: tests/fixtures/values.tsv
+  function: round_decimals
+formula: The result is the float nearest to the exact decimal result of rounding x at decimals places after the point. The mode decides the tie and the direction on the digits of x, read exactly (Reading::Exact) or as the shortest decimal text (Reading::Shortest). The sign of a zero result is the sign of x.
+range_note: x must be finite and decimals must be in -MAX_DECIMALS..=MAX_DECIMALS (1100); otherwise InvalidInput. Overflow when the rounded result is not finite in the float type.
+citations:
+  - source: "https://en.wikipedia.org/wiki/Rounding"
+    locator: "missing"
+    read: none
+  - source: "Python decimal module documentation (names and rules of the modes)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: all 6650 fixture rows of round_decimals (f64 and f32) match bit for bit or as the expected Overflow error
+    test: tests/decimals.rs
+  - route: P
+    what: input rules; NaN, infinity and a decimals count out of range are errors
+    test: tests/decimals.rs
+types:
+  - f64
+  - f32
