@@ -56,6 +56,8 @@ is
       Gap                   : Integer;
       How                   : Reading;
       Ok                    : in out Boolean);
+   procedure Binary_Size
+     (Item : Big; Shift : Integer; Size : out Real; Ok : in out Boolean);
    procedure Scale_Back
      (Quotient : in out Big;
       Step     : Parts;
@@ -368,6 +370,50 @@ is
 
    --  The quotient scaled back by the step, as a decimal text with an
    --  exponent, and read as a float.
+   --  Size := Item * 2 ** Shift rounded to the nearest float, ties to even.
+   --  Ok is False when the result is not finite.
+   procedure Binary_Size
+     (Item : Big; Shift : Integer; Size : out Real; Ok : in out Boolean)
+   is
+      Length    : constant Natural := Bit_Length (Item);
+      Floor_Exp : constant Integer :=
+        Real'Machine_Emin - Real'Machine_Mantissa;
+      Wanted    : constant Integer :=
+        Integer'Max (Shift + Length - Real'Machine_Mantissa, Floor_Exp);
+      Drop      : constant Integer := Integer'Max (Wanted - Shift, 0);
+      Mant      : Wide := 0;
+      Sticky    : Boolean := False;
+   begin
+      Size := 0.0;
+      if Length = 0 then
+         return;
+      end if;
+      for I in reverse Drop .. Length - 1 loop
+         Mant := Mant * 2 + (if Bit (Item, I) then 1 else 0);
+      end loop;
+      if Drop > 0 then
+         for I in 0 .. Drop - 2 loop
+            Sticky := Sticky or else Bit (Item, I);
+         end loop;
+         if Bit (Item, Drop - 1) and then (Sticky or else Mant mod 2 = 1) then
+            Mant := Mant + 1;
+         end if;
+      end if;
+      declare
+         Place : constant Integer := Shift + Drop;
+         Width : Natural := 0;
+      begin
+         while Width < 64 and then Mant / 2**Width /= 0 loop
+            Width := Width + 1;
+         end loop;
+         if Width + Place > Real'Machine_Emax then
+            Ok := False;
+         elsif Mant /= 0 then
+            Size := Real'Scaling (Real (Mant), Place);
+         end if;
+      end;
+   end Binary_Size;
+
    procedure Scale_Back
      (Quotient : in out Big;
       Step     : Parts;
@@ -375,19 +421,19 @@ is
       Size     : out Real;
       Ok       : in out Boolean)
    is
-      Shift : Integer := Step.Exponent;
+      Shift : constant Integer := Step.Exponent;
    begin
       Size := 0.0;
       Mul_U64 (Quotient, Step.Mantissa, Ok);
-      if Ok and then How = Exact then
-         if Shift >= 0 then
-            Shift_Left (Quotient, Shift, Ok);
-            Shift := 0;
-         else
-            Mul_Pow (Quotient, 5, -Shift, Ok);
-         end if;
-      end if;
       if not Ok then
+         return;
+      end if;
+      if How = Exact then
+         --  The value is Quotient * 2 ** Shift. It is rounded to the nearest
+         --  float here with ties to even: a decimal text of it would go
+         --  through the text reader of the Ada runtime, which can be one
+         --  bit off for a long text.
+         Binary_Size (Quotient, Shift, Size, Ok);
          return;
       end if;
       declare
