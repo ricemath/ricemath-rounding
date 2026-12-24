@@ -12,7 +12,7 @@ import "C"
 import (
 	"io"
 
-	rounding "github.com/ricemath/ricemath-rounding/go"
+	rounding "ricemath.com/rounding"
 )
 
 // C status numbers of docs/c-api.md.

@@ -9,7 +9,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/ricemath/ricemath-rounding/go/internal/fixture"
+	"ricemath.com/rounding/internal/fixture"
 )
 
 // fixtureRow is one row of values.tsv.

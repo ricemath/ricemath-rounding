@@ -1,0 +1,83 @@
+# Builds and checks the CPAN distribution Math::RiceMath::Rounding from perl/.
+# A manual run (workflow_dispatch) is a dry run: it builds and tests, it never publishes.
+# Only a tag perl-v<version> reaches the publish job. PAUSE has no OpenID Connect login and this
+# repository stores no secret, so the job checks the tarball and the owner uploads it by hand.
+name: CPAN
+
+on:
+  push:
+    tags: ["perl-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build the C library
+        run: cargo build --locked --release -p ricemath-rounding-capi
+      - name: Install Perl test dependencies
+        run: cpanm --notest FFI::Platypus Test2::V0
+      - name: Build the CPAN distribution
+        working-directory: perl
+        run: perl Makefile.PL && make distcheck && make dist
+      - name: Test the unpacked distribution
+        shell: bash
+        run: |
+          dist=$(mktemp -d)
+          tarball=$(find perl -maxdepth 1 -name 'Math-RiceMath-Rounding-*.tar.gz' -print -quit)
+          tar -xzf "$tarball" -C "$dist"
+          cd "$dist"/Math-RiceMath-Rounding-*
+          perl Makefile.PL
+          RICEMATH_ROUNDING_LIB="$GITHUB_WORKSPACE/target/release/libricemath_rounding_capi.so" make test
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: perl-dist
+          path: perl/Math-RiceMath-Rounding-*.tar.gz
+
+  publish:
+    needs: test
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/perl-v')
+    runs-on: ubuntu-24.04
+    environment: cpan
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: perl-dist
+          path: dist
+      - name: Check the tag version against the distribution
+        shell: bash
+        run: |
+          tag="$GITHUB_REF_NAME"
+          tag="${tag#perl-}"
+          want="${tag#v}"
+          tarball=$(find dist -maxdepth 1 -name 'Math-RiceMath-Rounding-*.tar.gz' -print -quit)
+          have=$(basename "$tarball" | sed -E 's/^Math-RiceMath-Rounding-(.*)\.tar\.gz$/\1/')
+          if [ -z "$tarball" ] || [ "$have" != "$want" ]; then
+            echo "tag version '$want' does not match distribution version '$have'" >&2
+            exit 1
+          fi
+      - name: Check MetaCPAN for an existing release
+        id: metacpan
+        shell: bash
+        run: |
+          version=$(basename dist/Math-RiceMath-Rounding-*.tar.gz | sed -E 's/^Math-RiceMath-Rounding-(.*)\.tar\.gz$/\1/')
+          status=$(curl --silent --output /dev/null --write-out '%{http_code}' "https://fastapi.metacpan.org/v1/release/Math-RiceMath-Rounding-$version")
+          if [ "$status" = 200 ]; then
+            echo "Math::RiceMath::Rounding $version already exists on MetaCPAN; skipping upload"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ "$status" != 404 ]; then
+            echo "MetaCPAN returned HTTP $status" >&2
+            exit 1
+          fi
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+      - name: Upload step
+        if: steps.metacpan.outputs.skip != 'true'
+        run: echo "PAUSE has no OpenID Connect login. The owner uploads the checked tarball from the perl-dist artifact by hand (docs/release-first.md)."

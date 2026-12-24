@@ -12,8 +12,8 @@ import (
 	"sync"
 	"testing"
 
-	rounding "github.com/ricemath/ricemath-rounding/go"
-	"github.com/ricemath/ricemath-rounding/go/internal/fixture"
+	rounding "ricemath.com/rounding"
+	"ricemath.com/rounding/internal/fixture"
 )
 
 // rowTolerance is the relative tolerance of the replay helper of package

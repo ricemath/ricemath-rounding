@@ -17,7 +17,7 @@ It is pure Go. It does not use cgo.
 
 ## Use
 
-- Module path: `github.com/ricemath/ricemath-rounding/go`.
+- Module path: `ricemath.com/rounding`.
 - Package name: `rounding`.
 - Go 1.24 or newer. Standard library only.
 
@@ -25,11 +25,11 @@ The module is not published. Use it from a clone.
 Add a `replace` line to your `go.mod`:
 
 ```text
-require github.com/ricemath/ricemath-rounding/go v0.0.0
-replace github.com/ricemath/ricemath-rounding/go => ../ricemath-rounding/go
+require ricemath.com/rounding v0.0.0
+replace ricemath.com/rounding => ../ricemath-rounding/go
 ```
 
-Then import it with `rounding "github.com/ricemath/ricemath-rounding/go"`.
+Then import it with `rounding "ricemath.com/rounding"`.
 
 ## API
 
@@ -99,7 +99,7 @@ The Go steps of `tools/gate.sh` run these commands:
 
 ## cgo package
 
-- Import path: `github.com/ricemath/ricemath-rounding/go/cgo`.
+- Import path: `ricemath.com/rounding/cgo`.
 - Package name: `roundingcgo`.
 - It needs cgo and a C compiler.
 
