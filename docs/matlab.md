@@ -33,7 +33,7 @@ To install an Octave package, build the tarball and install it:
 ```matlab
 addpath('matlab/pkg');
 tarball = build_pkg(tempname(), 'target/matlab/ricemath_rounding_mex.mex');
-pkg install -local ricemath-rounding-0.0.0.tar.gz
+pkg install -local ricemath-rounding-0.1.0.tar.gz
 pkg load ricemath-rounding
 ```
 
@@ -293,14 +293,14 @@ ricemath.rounding.divide_rounded(-7, 2, 0)   % -4
 
 **Inputs:** None.
 
-**Result:** Text such as `0.0.0`.
+**Result:** Text such as `0.1.0`.
 
 **Errors:** None.
 
 **Example:**
 
 ```matlab
-ricemath.rounding.version()   % 0.0.0
+ricemath.rounding.version()   % 0.1.0
 ```
 
 **Method:** The C library returns its version text.

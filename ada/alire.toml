@@ -3,7 +3,7 @@ description = "Decimal rounding of floats with a stated rule"
 long-description = """
 Ricemath Rounding rounds a float to a number of decimal places, to a number of significant figures, or to a multiple of a step. It also divides whole numbers with a rounding mode, and it writes the rounded number as fixed or scientific text. You choose the rule: one of seven modes (such as half to even) and one of two readings (the exact binary value or the shortest decimal text). An error is a value, not an exception. The library uses only the Ada standard library. Main functions: Round_Decimals, Round_Significant, Round_To_Multiple, Divide_Rounded, Write_Fixed and Write_Scientific. See https://ricemath.com/rounding for the rules and examples.
 """
-version = "0.0.0"
+version = "0.1.0"
 licenses = "MIT OR Apache-2.0"
 website = "https://ricemath.com"
 authors = ["Kevin J. Rice"]

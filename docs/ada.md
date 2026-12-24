@@ -407,7 +407,7 @@ The tests replay the fixtures of `tests/fixtures/`.
 
 ## Release notes
 
-Version 0.0.0: the first version. All six functions are ported. It is not published.
+Version 0.1.0: the first version. All six functions are ported. It is not published.
 
 ## Help
 

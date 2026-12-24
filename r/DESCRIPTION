@@ -1,7 +1,7 @@
 Package: ricemathrounding
 Type: Package
 Title: Decimal Rounding with a Stated Rule
-Version: 0.0.0
+Version: 0.1.0
 Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre"),
     email = "maintainer@example.invalid")
 Description: Round binary floating-point numbers to decimal places,

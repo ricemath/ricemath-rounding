@@ -2,7 +2,7 @@ package Ricemath_Rounding
   with SPARK_Mode => On
 is
 
-   Version : constant String := "0.0.0";
+   Version : constant String := "0.1.0";
    --  Same text as the version of Cargo.toml.
 
    Max_Decimals : constant := 1100;

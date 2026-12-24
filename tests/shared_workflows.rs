@@ -20,13 +20,18 @@ fn release_ci_calls_shared_test_workflow() {
 }
 
 #[test]
-fn wheels_calls_shared_wheel_workflow_and_has_no_publish_job() {
+fn wheels_calls_shared_wheel_workflow_and_publishes_only_on_py_tag() {
     let text = read(".github/workflows/wheels.yml");
     assert!(text.contains(&format!("platform-wheels.yml{PINNED}")));
     assert!(text.contains("package-kind: ctypes"));
     assert!(text.contains("python-package: pyrmathrounding"));
     assert!(text.contains("library-stem: ricemath_rounding_capi"));
-    assert!(!text.contains("pypi"));
+    assert!(text.contains("tags: ['py-v*']"));
+    assert!(!text.contains("tags: ['v*']"));
+    assert!(text.contains("needs: platform-wheels"));
+    assert!(text.contains("if: startsWith(github.ref, 'refs/tags/py-v')"));
+    assert!(text.contains("environment: pypi"));
+    assert!(text.contains("id-token: write"));
 }
 
 #[test]
@@ -34,6 +39,22 @@ fn no_retired_macos_runner() {
     for file in ["release-ci.yml", "wheels.yml"] {
         let text = read(&format!(".github/workflows/{file}"));
         assert!(!text.contains("macos-13") && !text.contains("macos-14"));
+    }
+}
+
+#[test]
+fn no_file_keeps_version_zero_and_root_crate_is_publishable() {
+    let cargo = read("Cargo.toml");
+    assert!(!cargo.contains("publish = false"));
+    assert!(cargo.contains("version = \"0.1.0\""));
+    assert!(cargo.contains("include = ["));
+    for file in [
+        "capi/Cargo.toml",
+        "wasm/Cargo.toml",
+        "python/pyproject.toml",
+        "CITATION.cff",
+    ] {
+        assert!(!read(file).contains("0.0.0"), "{file}");
     }
 }
 

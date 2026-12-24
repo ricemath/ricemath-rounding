@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-rounding"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Decimal rounding of f32 and f64 with a stated rule: decimal places, significant figures, multiples and integer division, with seven modes that include banker's rounding, on the exact binary value or on the shortest decimal text. no_std, no allocation."
@@ -9,8 +9,19 @@ readme = "README.md"
 keywords = ["rounding", "bankers-rounding", "decimal", "significant-figures", "no-std"]
 categories = ["mathematics", "value-formatting", "no-std"]
 repository = "https://github.com/ricemath/ricemath-rounding"
-# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
-publish = false
+include = [
+    "/src/**",
+    "/tests/**",
+    "/examples/**",
+    "/README.md",
+    "/LICENSE-MIT",
+    "/LICENSE-APACHE",
+    "/NOTICE",
+    "/PROVENANCE.md",
+    "/CHANGELOG.md",
+    "/CITATION.cff",
+    "/Cargo.toml",
+]
 
 [lib]
 name = "ricemath_rounding"

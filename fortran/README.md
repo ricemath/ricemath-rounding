@@ -182,7 +182,7 @@ The example shows how to read the reason and continue after an error.
 
 ## Release notes
 
-Version 0.0.0 adds all eleven C exports through `iso_c_binding`.
+Version 0.1.0 adds all eleven C exports through `iso_c_binding`.
 It includes both float sizes, text size queries and exact 64-bit integer division.
 
 [Source folder](https://github.com/ricemath/ricemath-rounding/tree/main/fortran).

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Publish the Python package to PyPI from the tag `py-v*`, with the job `publish` in `wheels.yml`.
+
+## 0.1.0 - 2026-12-24
+
 - Add the C archives workflow for six platforms, with one `SHA256SUMS` file per release.
 
 - Add the Java 22 binding, all C exports, fixture replay and the Java user page.

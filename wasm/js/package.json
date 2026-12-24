@@ -1,6 +1,6 @@
 {
   "name": "@ricemath/rounding",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Decimal rounding of f32 and f64 with a stated rule, for JavaScript and TypeScript.",
   "license": "MIT OR Apache-2.0",
   "type": "module",
