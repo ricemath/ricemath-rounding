@@ -218,8 +218,10 @@ case "$(cobc --version | head -n 1)" in
   *) echo "ERROR: cobc must be GnuCOBOL 3 or later"; exit 1 ;;
 esac
 mkdir -p target/cobol
-gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes \
-  $C_INC -fsyntax-only cobol/src/rmcobol.c cobol/tests/helper.c
+for f in cobol/src/rmcobol.c cobol/tests/helper.c; do
+  gcc -std=c99 -O1 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes \
+    $C_INC -c "$f" -o /dev/null
+done
 COBOL_LINK="-L target/release -lricemath_rounding_capi -Q -Wl,-rpath,$PWD/target/release"
 for t in replay contract; do
   # shellcheck disable=SC2086
