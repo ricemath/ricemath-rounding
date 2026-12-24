@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add the release workflows `release.yml`, `npm.yml` and `cpan.yml`, the Go licence files and module path `ricemath.com/rounding`, and `docs/release-first.md`.
+
 - Add the C archives workflow for six platforms, with one `SHA256SUMS` file per release.
 
 - Add the Java 22 binding, all C exports, fixture replay and the Java user page.
