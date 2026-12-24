@@ -8,17 +8,23 @@ It has no third-party package.
 
 ## Install
 
-Build the assembly from the `csharp/src` folder and reference it:
+Add the package. It holds the C library for each platform, so no other install is needed:
+
+```sh
+dotnet add package RiceMath.Rounding
+```
+
+The package has the C library in `runtimes/<rid>/native/` for these platforms:
+`linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64`, `win-x64` and `win-arm64`.
+Each one is built on a real runner of that platform. No platform is left out.
+
+To build the assembly from source instead, use the `csharp/src` folder:
 
 ```sh
 dotnet build csharp/src/RiceMath.Rounding.csproj -c Release
 ```
 
-```xml
-<ItemGroup>
-  <Reference Include="RiceMath.Rounding" HintPath="RiceMath.Rounding.dll" />
-</ItemGroup>
-```
+Then reference `RiceMath.Rounding.dll` and supply the C library as described below.
 
 The assembly needs the shared C library `ricemath_rounding_capi`:
 `libricemath_rounding_capi.so` on Linux, `libricemath_rounding_capi.dylib` on macOS,

@@ -152,6 +152,23 @@ RICEMATH_ROUNDING_LIB="$PWD/target/release/libricemath_rounding_capi.so" \
   dotnet target/csharp-example/out/Example.dll > target/csharp-example/actual
 cmp target/csharp-example/expected target/csharp-example/actual
 
+step "C# NuGet package: pack for this platform, metadata, replay from the local folder"
+case "$(uname -s)-$(uname -m)" in
+  Linux-x86_64) CS_RID=linux-x64; CS_LIB=libricemath_rounding_capi.so ;;
+  Linux-aarch64) CS_RID=linux-arm64; CS_LIB=libricemath_rounding_capi.so ;;
+  Darwin-x86_64) CS_RID=osx-x64; CS_LIB=libricemath_rounding_capi.dylib ;;
+  Darwin-arm64) CS_RID=osx-arm64; CS_LIB=libricemath_rounding_capi.dylib ;;
+  *) echo "ERROR: no NuGet runtime id for $(uname -s)-$(uname -m)"; exit 1 ;;
+esac
+CS_VERSION=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+rm -rf target/nuget-native target/nuget-pkg target/nuget-cache
+mkdir -p "target/nuget-native/$CS_RID" target/nuget-pkg
+cp "target/release/$CS_LIB" "target/nuget-native/$CS_RID/"
+dotnet pack csharp/src/RiceMath.Rounding.csproj -c Release --nologo -v q -p:NativeRoot="$PWD/target/nuget-native" -o target/nuget-pkg
+python3 -I csharp/check_nupkg.py "$CS_VERSION" "$CS_RID" "$CS_LIB"
+env -u RICEMATH_ROUNDING_LIB dotnet run --project csharp/package-test/RiceMath.Rounding.PackageTests.csproj -c Release --nologo -v q \
+  -p:PackageVersion="$CS_VERSION" -p:RestoreSources="$PWD/target/nuget-pkg" -p:RestorePackagesPath="$PWD/target/nuget-cache"
+
 step "R package: install, fixture replay, C comparison and examples"
 for tool in R Rscript; do
   command -v "$tool" >/dev/null 2>&1 || { echo "ERROR: required R tool $tool is not installed"; exit 1; }
