@@ -1,6 +1,6 @@
 # C# and .NET rounding
 
-Languages: [Rust](../README.md) · [C](../docs/c-api.md) · [Python](../python/README.md) · [JavaScript](../wasm/js/README.md) · [R](../r/README.md) · [Fortran](../fortran/README.md) · [Java](../java/README.md) · [C# and .NET](README.md)
+Languages: [Rust](../README.md) · [C](../docs/c-api.md) · [Python](../python/README.md) · [JavaScript](../wasm/js/README.md) · [R](../r/README.md) · [Fortran](../fortran/README.md) · [COBOL](../cobol/README.md) · [Java](../java/README.md) · [C# and .NET](README.md)
 
 Round decimal numbers with a rule you choose. Use `float`, `double` or whole `long` numbers.
 The assembly `RiceMath.Rounding` calls the C library. It needs .NET 10 or later.

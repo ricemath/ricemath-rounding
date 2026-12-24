@@ -1,6 +1,6 @@
 # Perl library
 
-**Languages:** [Rust](../README.md) · [C](c-api.md) · [Go](go.md) · [Perl](perl.md) · [Python](../python/README.md) · [JavaScript](../wasm/js/README.md) · [R](../r/README.md) · [Fortran](../fortran/README.md) · [Java](../java/README.md) · [C# and .NET](../csharp/README.md)
+**Languages:** [Rust](../README.md) · [C](c-api.md) · [Go](go.md) · [Perl](perl.md) · [Python](../python/README.md) · [JavaScript](../wasm/js/README.md) · [R](../r/README.md) · [Fortran](../fortran/README.md) · [COBOL](../cobol/README.md) · [Java](../java/README.md) · [C# and .NET](../csharp/README.md)
 
 The Perl module `Math::RiceMath::Rounding` rounds a number with a rule that you choose.
 It calls the C library of this project, so a Perl result has the same bits as the Rust result.

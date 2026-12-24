@@ -1,6 +1,6 @@
 # ricemath-rounding
 
-Languages: [Rust](README.md) · [C](docs/c-api.md) · [Python](python/README.md) · [JavaScript](wasm/js/README.md) · [R](r/README.md) · [Fortran](fortran/README.md) · [Java](java/README.md) · [C# and .NET](csharp/README.md)
+Languages: [Rust](README.md) · [C](docs/c-api.md) · [Python](python/README.md) · [JavaScript](wasm/js/README.md) · [R](r/README.md) · [Fortran](fortran/README.md) · [COBOL](cobol/README.md) · [Java](java/README.md) · [C# and .NET](csharp/README.md)
 
 This library rounds a decimal number in the way you choose, and it tells you the rule. It works on `f32` and `f64` numbers and on whole numbers (`i64`).
 
