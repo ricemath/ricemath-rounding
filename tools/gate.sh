@@ -12,6 +12,8 @@ step() { printf '\n== %s\n' "$*"; }
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
+python3 -I tools/check_workflow_yaml.py --self-test
+python3 -I tools/check_workflow_yaml.py .github/workflows
 
 step "C header matches exports"
 python3 -I tools/gen_capi.py --check
