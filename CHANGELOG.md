@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Keep the wheel and test workflows in this repository: `wheels.yml` and `release-ci.yml` call `platform-wheels.yml` and `platform-tests.yml` here. A test checks each `uses:` line.
 - Publish the Python package to PyPI from the tag `py-v*`, with the job `publish` in `wheels.yml`.
 
 ## 0.1.0 - 2026-12-24
