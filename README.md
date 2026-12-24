@@ -53,6 +53,11 @@ A Perl binding of the C library (`Math::RiceMath::Rounding`, over FFI::Platypus)
 `fortran/` provides all eleven C exports through `iso_c_binding`.
 See [the Fortran guide](fortran/README.md) for fpm build steps, functions and errors.
 
+## COBOL binding
+
+`cobol/` calls the C library from GnuCOBOL with copybooks for the constants and the detail record.
+See [the COBOL guide](cobol/README.md) for build steps, functions and errors.
+
 ## WebAssembly package
 
 `wasm/` builds `@ricemath/rounding` for Node and web pages. See `wasm/js/README.md`.

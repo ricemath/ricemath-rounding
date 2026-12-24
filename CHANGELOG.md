@@ -16,6 +16,8 @@
 
 - Add the Fortran module in `fortran/`, with fixture tests and C error statuses.
 
+- Add the COBOL binding in `cobol/` for GnuCOBOL, with copybooks, fixture replay, error tests and the COBOL user page.
+
 - Include the C library from `_lib/` in Python wheels. Test the installed wheel.
 
 - Add the Python package `pyrmathrounding` in `python/` over the C library.
