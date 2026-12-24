@@ -157,11 +157,13 @@ package body Doc_Checks is
    procedure Check_Section (Doc : Lines; Name : String) is
       Head : constant Natural := Find (Doc, "### " & Name);
       Stop : Natural;
+      Next : Natural;
    begin
       Check (Head > 0, Doc_Path & ": no section for " & Name);
       Stop := Find (Doc, "## ", Head + 1);
-      if Find (Doc, "### ", Head + 1) in 1 .. Stop - 1 or else Stop = 0 then
-         Stop := Find (Doc, "### ", Head + 1);
+      Next := Find (Doc, "### ", Head + 1);
+      if Stop = 0 or else (Next > 0 and then Next < Stop) then
+         Stop := Next;
       end if;
       if Stop = 0 then
          Stop := Natural (Doc.Length) + 1;
@@ -185,8 +187,7 @@ package body Doc_Checks is
          Check_Section (Doc, Name.all);
       end loop;
       Check
-        (Find (Doc, "https://justanyone.com") > 0
-         or else (for some I in 1 .. Natural (Doc.Length) =>
+        ((for some I in 1 .. Natural (Doc.Length) =>
                     Ada.Strings.Fixed.Index
                       (Line (Doc, I), "https://justanyone.com") > 0),
          Doc_Path & ": no footer link");
