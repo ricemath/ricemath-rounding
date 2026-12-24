@@ -5,8 +5,6 @@ is
    Fraction_Places : constant := 1074;
    --  Fraction digits of the exact reading.
 
-   type Half_Kind is (Less, Equal, Greater);
-
    subtype Buffer is String (1 .. Size);
 
    --  The exact digits of a value: Int_Len integer digits, then the
@@ -44,12 +42,6 @@ is
 
    procedure Shortest_Text
      (Item : Expansion; Size_Of : Real; Raw : out Buffer; Last : out Natural);
-
-   procedure Dropped
-     (Item : Digits_Text;
-      Cut  : Natural;
-      Half : out Half_Kind;
-      Zero : out Boolean);
 
    function Fail (Name : String) return Result;
 
@@ -330,8 +322,6 @@ is
       end loop;
    end Significant_Start;
 
-   --  The dropped part (from the digit Cut) against one half, and whether
-   --  it is 0.
    procedure Dropped
      (Item : Digits_Text;
       Cut  : Natural;
@@ -356,7 +346,6 @@ is
       Zero := First = '0' and then not Rest;
    end Dropped;
 
-   --  True when the kept digits go up by one unit (Rust: increments).
    function Increments
      (Rule     : Mode;
       Negative : Boolean;

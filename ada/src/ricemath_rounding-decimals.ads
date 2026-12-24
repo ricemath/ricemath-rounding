@@ -32,6 +32,25 @@ is
    --  The decimal digits of a value (ASCII), with one 0 in front. Point is
    --  the number of digits before the decimal point, or -1 for no point.
 
+   type Half_Kind is (Less, Equal, Greater);
+   --  The dropped digits against one half (Rust: Ordering).
+
+   procedure Dropped
+     (Item : Digits_Text;
+      Cut  : Natural;
+      Half : out Half_Kind;
+      Zero : out Boolean);
+   --  The dropped part (from the digit Cut) against one half, and whether
+   --  it is 0.
+
+   function Increments
+     (Rule     : Mode;
+      Negative : Boolean;
+      Odd      : Boolean;
+      Half     : Half_Kind;
+      Zero     : Boolean) return Boolean;
+   --  True when the kept digits go up by one unit (Rust: Mode::increments).
+
    procedure Load
      (Item      : out Digits_Text;
       Item_Size : Real;
