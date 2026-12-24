@@ -107,7 +107,10 @@ fn every_uses_line_is_local_or_pinned_and_names_no_ricemath_repository() {
     let mut seen = 0;
     for entry in dir.flatten() {
         let path = entry.path().to_string_lossy().into_owned();
-        if !path.ends_with(".yml") {
+        if !std::path::Path::new(&path)
+            .extension()
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("yml"))
+        {
             continue;
         }
         for line in read(&path)
