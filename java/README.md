@@ -14,14 +14,14 @@ Maven:
 <dependency>
   <groupId>com.ricemath</groupId>
   <artifactId>ricemath-rounding</artifactId>
-  <version>0.0.0</version>
+  <version>0.1.0</version>
 </dependency>
 ```
 
 Gradle:
 
 ```groovy
-implementation 'com.ricemath:ricemath-rounding:0.0.0'
+implementation 'com.ricemath:ricemath-rounding:0.1.0'
 ```
 
 Platforms in the jar: `linux-x86_64`, `linux-aarch64`, `macos-x86_64`, `macos-aarch64`,

@@ -124,7 +124,7 @@ stopifnot(grepl("figures:", message, fixed = TRUE))
 
 ## Release notes
 
-Version 0.0.0 adds the eleven C functions as R functions.
+Version 0.1.0 adds the eleven C functions as R functions.
 It includes the 32-bit forms, decimal text output and exact 64-bit integer division.
 
 [Source folder](https://github.com/ricemath/ricemath-rounding/tree/main/r).

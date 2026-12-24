@@ -348,7 +348,7 @@ The tests replay every fixture row and compare the bits, the status and the deta
 
 ## Release notes
 
-The version is 0.0.0. The module is not on CPAN.
+The version is 0.1.0. The module is not on CPAN.
 
 ## Help
 

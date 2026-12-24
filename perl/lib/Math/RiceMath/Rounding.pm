@@ -9,7 +9,7 @@ use FFI::Platypus::Buffer qw(scalar_to_buffer);
 use Math::RiceMath::Rounding::Error;
 use Math::RiceMath::Rounding::FFI;
 
-our $VERSION = '0.0.0';
+our $VERSION = '0.1.0';
 
 # One line per function: name, C name, [ argument name, C type ]..., kind of result.
 my @TABLE = (

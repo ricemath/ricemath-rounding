@@ -1,7 +1,7 @@
 # First release: the steps of the owner
 
 Nothing here runs by itself. The owner does each step by hand.
-The crate has `publish = false` and version `0.0.0`. Change them only when you decide to release.
+The crate has `publish = false` and version `0.1.0`. Change them only when you decide to release.
 
 ## Before all registries
 
