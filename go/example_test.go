@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"os"
 
-	rounding "github.com/ricemath/ricemath-rounding/go"
+	rounding "ricemath.com/rounding"
 )
 
 func ExampleRoundDecimals() {

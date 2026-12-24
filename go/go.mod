@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-rounding/go
+module ricemath.com/rounding
 
 go 1.24

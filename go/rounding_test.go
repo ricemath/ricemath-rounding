@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-rounding/go/internal/fixture"
+	"ricemath.com/rounding/internal/fixture"
 )
 
 func TestVersion(t *testing.T) {
