@@ -128,31 +128,24 @@ package body Doc_Checks is
          Text_Last - Text_First + 1, "output");
    end Check_Example;
 
-   type Name_List is array (Positive range <>) of access constant String;
-
-   Round_Decimals_Name    : aliased constant String := "Round_Decimals";
-   Round_Significant_Name : aliased constant String := "Round_Significant";
-   Round_To_Multiple_Name : aliased constant String := "Round_To_Multiple";
-   Divide_Rounded_Name    : aliased constant String := "Divide_Rounded";
-   Write_Fixed_Name       : aliased constant String := "Write_Fixed";
-   Write_Scientific_Name  : aliased constant String := "Write_Scientific";
+   type Name_List is array (Positive range <>) of Unbounded_String;
 
    Functions : constant Name_List :=
-     [Round_Decimals_Name'Access,
-      Round_Significant_Name'Access,
-      Round_To_Multiple_Name'Access,
-      Divide_Rounded_Name'Access,
-      Write_Fixed_Name'Access,
-      Write_Scientific_Name'Access];
+     [To_Unbounded_String ("Round_Decimals"),
+      To_Unbounded_String ("Round_Significant"),
+      To_Unbounded_String ("Round_To_Multiple"),
+      To_Unbounded_String ("Divide_Rounded"),
+      To_Unbounded_String ("Write_Fixed"),
+      To_Unbounded_String ("Write_Scientific")];
 
    Labels : constant Name_List :=
-     [new String'("**In plain words:**"),
-      new String'("**Call:**"),
-      new String'("**Inputs:**"),
-      new String'("**Result:**"),
-      new String'("**Errors:**"),
-      new String'("**Example:**"),
-      new String'("**Method:**")];
+     [To_Unbounded_String ("**In plain words:**"),
+      To_Unbounded_String ("**Call:**"),
+      To_Unbounded_String ("**Inputs:**"),
+      To_Unbounded_String ("**Result:**"),
+      To_Unbounded_String ("**Errors:**"),
+      To_Unbounded_String ("**Example:**"),
+      To_Unbounded_String ("**Method:**")];
 
    procedure Check_Section (Doc : Lines; Name : String) is
       Head : constant Natural := Find (Doc, "### " & Name);
@@ -170,12 +163,12 @@ package body Doc_Checks is
       end if;
       for Label of Labels loop
          declare
-            Found : constant Natural := Find (Doc, Label.all, Head);
+            Found : constant Natural := Find (Doc, To_String (Label), Head);
          begin
             Check
               (Found in Head .. Stop - 1,
                Doc_Path & " line " & Image (Head) & ": " & Name
-               & " has no " & Label.all);
+               & " has no " & To_String (Label));
          end;
       end loop;
    end Check_Section;
@@ -184,7 +177,7 @@ package body Doc_Checks is
       Doc : constant Lines := Read (Doc_Path);
    begin
       for Name of Functions loop
-         Check_Section (Doc, Name.all);
+         Check_Section (Doc, To_String (Name));
       end loop;
       Check
         ((for some I in 1 .. Natural (Doc.Length) =>
@@ -197,18 +190,20 @@ package body Doc_Checks is
    procedure Check_Alire is
       Item : constant Lines := Read (Alire_Path);
       Keys : constant Name_List :=
-        [new String'("description = "),
-         new String'("long-description = "),
-         new String'("website = "),
-         new String'("authors = [""Kevin J. Rice""]"),
-         new String'
+        [To_Unbounded_String ("description = "),
+         To_Unbounded_String ("long-description = "),
+         To_Unbounded_String ("website = "),
+         To_Unbounded_String ("authors = [""Kevin J. Rice""]"),
+         To_Unbounded_String
            ("maintainers = [""Kevin J. Rice <info@ricemath.com>""]"),
-         new String'("maintainers-logins = [""justanyone""]"),
-         new String'("licenses = "),
-         new String'("tags = ")];
+         To_Unbounded_String ("maintainers-logins = [""justanyone""]"),
+         To_Unbounded_String ("licenses = "),
+         To_Unbounded_String ("tags = ")];
    begin
       for Key of Keys loop
-         Check (Find (Item, Key.all) > 0, Alire_Path & ": no " & Key.all);
+         Check
+           (Find (Item, To_String (Key)) > 0,
+            Alire_Path & ": no " & To_String (Key));
       end loop;
       declare
          Text  : constant String := Line (Item, Find (Item, "description = "));
