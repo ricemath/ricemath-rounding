@@ -10,11 +10,11 @@ import (
 // Given the module folder, when the licence files are read, then each is equal to the file of the root.
 func TestLicenceFilesEqualTheRootFiles(t *testing.T) {
 	for _, name := range []string{"LICENSE-MIT", "LICENSE-APACHE", "NOTICE"} {
-		own, err := os.ReadFile(name)
+		own, err := os.ReadFile(name) //nolint:gosec // fixed names from the list above
 		if err != nil {
 			t.Fatalf("go/%s: %v", name, err)
 		}
-		root, err := os.ReadFile("../" + name)
+		root, err := os.ReadFile("../" + name) //nolint:gosec // fixed names from the list above
 		if err != nil {
 			t.Fatal(err)
 		}
