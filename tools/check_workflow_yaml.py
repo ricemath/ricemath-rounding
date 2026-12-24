@@ -10,7 +10,7 @@ from pathlib import Path
 import yaml
 
 
-def check_text(text):
+def check_text(text: str) -> list[tuple[int, str]]:
     """Return a list of (line, reason) problems for one workflow text."""
     try:
         data = yaml.safe_load(text)
@@ -24,12 +24,13 @@ def check_text(text):
     return []
 
 
-def self_test():
+def self_test() -> int:
+    """Prove on texts in memory that a column 1 program line is refused."""
     head = "on: push\njobs:\n  a:\n    runs-on: x\n    steps:\n      - run: |\n"
     tail = "      - run: echo done\n"
     prog = ["import sys", "try:", "    pass", "except OSError as e:", "    print(e)"]
-    bad = head + "          python -c \"" + "\n".join(prog) + "\"\n" + tail
-    good = head + "          python -c \"" + "\n          ".join(prog) + "\"\n" + tail
+    bad = head + '          python -c "' + "\n".join(prog) + '"\n' + tail
+    good = head + '          python -c "' + "\n          ".join(prog) + '"\n' + tail
     bad_result = check_text(bad)
     if not bad_result:
         print("self-test: column 1 program line was not refused")
@@ -41,7 +42,8 @@ def self_test():
     return 0
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Run the self-test or check every workflow file of a folder."""
     if argv == ["--self-test"]:
         return self_test()
     if len(argv) != 1:
