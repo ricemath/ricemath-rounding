@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 - 2026-12-24
 
 - Add the C archives workflow for six platforms, with one `SHA256SUMS` file per release.
 
