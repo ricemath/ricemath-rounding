@@ -23,7 +23,10 @@ fn workflows_have_no_registry_secret_and_pin_actions() {
         for line in text.lines().filter(|l| l.contains("uses:")) {
             let (_, id) = line.split_once('@').expect("pinned");
             let id = id.split_whitespace().next().unwrap_or("");
-            assert!(id.len() == 40 && id.bytes().all(|b| b.is_ascii_hexdigit()), "{file}: {line}");
+            assert!(
+                id.len() == 40 && id.bytes().all(|b| b.is_ascii_hexdigit()),
+                "{file}: {line}"
+            );
         }
     }
 }
