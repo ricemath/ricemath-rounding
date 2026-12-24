@@ -1,18 +1,16 @@
 //! Given release-ci.yml, wheels.yml and .gitattributes, when they are read, then the jobs call
-//! the shared workflows at a full commit id and the text files get LF line ends.
+//! the workflows of this repository and the text files get LF line ends. Every `uses:` line names
+//! a local file or an action at a full commit id.
 
 #[cfg(test)]
 fn read(path: &str) -> String {
     std::fs::read_to_string(path).unwrap_or_default()
 }
 
-#[cfg(test)]
-const PINNED: &str = "@cf8d8115f098bbce09c3b430c688cb653932723a";
-
 #[test]
 fn release_ci_calls_shared_test_workflow() {
     let text = read(".github/workflows/release-ci.yml");
-    assert!(text.contains(&format!("platform-tests.yml{PINNED}")));
+    assert!(text.contains("uses: ./.github/workflows/platform-tests.yml"));
     assert!(text.contains("tags: ['v*']"));
     assert!(text.contains("workflow_dispatch:"));
     assert!(text.contains("c-library-package: ricemath-rounding-capi"));
@@ -22,7 +20,7 @@ fn release_ci_calls_shared_test_workflow() {
 #[test]
 fn wheels_calls_shared_wheel_workflow_and_publishes_only_on_py_tag() {
     let text = read(".github/workflows/wheels.yml");
-    assert!(text.contains(&format!("platform-wheels.yml{PINNED}")));
+    assert!(text.contains("uses: ./.github/workflows/platform-wheels.yml"));
     assert!(text.contains("package-kind: ctypes"));
     assert!(text.contains("python-package: pyrmathrounding"));
     assert!(text.contains("library-stem: ricemath_rounding_capi"));
@@ -101,4 +99,51 @@ fn java_pom_has_central_fields_and_cargo_version() {
     }
     assert!(pom.contains("MIT") && pom.contains("Apache"));
     assert!(!pom.contains("<dependencies>"));
+}
+
+#[test]
+fn every_uses_line_is_local_or_pinned_and_names_no_ricemath_repository() {
+    let dir = std::fs::read_dir(".github/workflows").unwrap_or_else(|e| panic!("{e}"));
+    let mut seen = 0;
+    for entry in dir.flatten() {
+        let path = entry.path().to_string_lossy().into_owned();
+        if !path.ends_with(".yml") {
+            continue;
+        }
+        for line in read(&path)
+            .lines()
+            .filter(|l| l.trim_start().trim_start_matches("- ").starts_with("uses:"))
+        {
+            seen += 1;
+            let target = line
+                .split("uses:")
+                .nth(1)
+                .unwrap_or("")
+                .split('#')
+                .next()
+                .unwrap_or("")
+                .trim();
+            assert!(!target.starts_with("ricemath/"), "{path}: {line}");
+            if target.starts_with("./") {
+                continue;
+            }
+            let id = target.split('@').nth(1).unwrap_or("");
+            assert!(
+                id.len() == 40 && id.chars().all(|c| c.is_ascii_hexdigit()),
+                "{path}: {line}"
+            );
+        }
+    }
+    assert!(seen > 10);
+}
+
+#[test]
+fn local_workflow_files_exist_and_no_ci_source_folder_remains() {
+    for file in ["platform-wheels.yml", "platform-tests.yml"] {
+        assert!(
+            !read(&format!(".github/workflows/{file}")).is_empty(),
+            "{file}"
+        );
+    }
+    assert!(!std::path::Path::new("docs/sources/ci").exists());
 }
