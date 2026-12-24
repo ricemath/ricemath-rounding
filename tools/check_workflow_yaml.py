@@ -26,8 +26,10 @@ def check_text(text):
 
 def self_test():
     head = "on: push\njobs:\n  a:\n    runs-on: x\n    steps:\n      - run: |\n"
-    bad = head + "          python -c \"import sys\ntry:\n    pass\"\n"
-    good = head + "          python -c \"import sys\n          try:\n              pass\"\n"
+    tail = "      - run: echo done\n"
+    prog = ["import sys", "try:", "    pass", "except OSError as e:", "    print(e)"]
+    bad = head + "          python -c \"" + "\n".join(prog) + "\"\n" + tail
+    good = head + "          python -c \"" + "\n          ".join(prog) + "\"\n" + tail
     bad_result = check_text(bad)
     if not bad_result:
         print("self-test: column 1 program line was not refused")
