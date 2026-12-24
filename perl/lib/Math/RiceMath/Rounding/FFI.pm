@@ -9,7 +9,7 @@ use File::Spec;
 use FFI::Platypus 2.00;
 use Math::RiceMath::Rounding::Error;
 
-our $VERSION = '0.0.0';
+our $VERSION = '0.1.0';
 
 {
 

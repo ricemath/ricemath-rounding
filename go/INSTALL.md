@@ -5,7 +5,7 @@ The module path is `ricemath.com/rounding`. It needs Go 1.24 or newer and uses o
 The module is not published yet. Use it from a clone:
 
 ```text
-require ricemath.com/rounding v0.0.0
+require ricemath.com/rounding v0.1.0
 replace ricemath.com/rounding => ../ricemath-rounding/go
 ```
 
