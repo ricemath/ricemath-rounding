@@ -195,22 +195,22 @@
            IF ARG (1) = "f32"
                EVALUATE C-FUNC
                    WHEN "round_decimals"
-                       CALL "rm_rounding_round_decimals_f32" USING
-                           BY VALUE X32 BY VALUE WS-DEC BY VALUE WS-MODE
+                       CALL "rm_cobol_round_decimals_f32" USING
+                           BY REFERENCE X32 BY VALUE WS-DEC BY VALUE WS-MODE
                            BY VALUE WS-READING BY REFERENCE OUT32
                            BY REFERENCE RM-DETAIL
                            RETURNING STATUS-OUT
                        END-CALL
                    WHEN "round_significant"
-                       CALL "rm_rounding_round_significant_f32" USING
-                           BY VALUE X32 BY VALUE WS-FIG BY VALUE WS-MODE
+                       CALL "rm_cobol_round_significant_f32" USING
+                           BY REFERENCE X32 BY VALUE WS-FIG BY VALUE WS-MODE
                            BY VALUE WS-READING BY REFERENCE OUT32
                            BY REFERENCE RM-DETAIL
                            RETURNING STATUS-OUT
                        END-CALL
                    WHEN OTHER
-                       CALL "rm_rounding_round_to_multiple_f32" USING
-                           BY VALUE X32 BY VALUE STEP32 BY VALUE WS-MODE
+                       CALL "rm_cobol_round_to_multiple_f32" USING
+                           BY REFERENCE X32 BY REFERENCE STEP32 BY VALUE WS-MODE
                            BY VALUE WS-READING BY REFERENCE OUT32
                            BY REFERENCE RM-DETAIL
                            RETURNING STATUS-OUT
