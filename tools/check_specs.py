@@ -17,6 +17,10 @@ KEYS = (
 )  # fmt: skip
 
 
+class SpecError(Exception):
+    """A spec file does not follow the subset."""
+
+
 def scalar(text: str) -> str:
     """Return a plain or double-quoted scalar without its quotes."""
     text = text.strip()
@@ -37,7 +41,8 @@ def parse(text: str) -> dict:
             continue
         match = re.fullmatch(r"([a-z_]+):(?: (.*))?", line)
         if not match:
-            raise ValueError(f"bad line: {line!r}")
+            message = f"bad line: {line!r}"
+            raise SpecError(message)
         key, rest = match.group(1), match.group(2)
         if rest == "|":
             block = []
@@ -56,7 +61,7 @@ def parse(text: str) -> dict:
     return data
 
 
-def parse_body(body: list[str]):
+def parse_body(body: list[str]) -> list | dict | str:
     """Parse an indented list of scalars, a list of maps, or a map."""
     if body and body[0].startswith("- "):
         items: list = []
@@ -64,7 +69,7 @@ def parse_body(body: list[str]):
             if line.startswith("- "):
                 head = line[2:]
                 if re.match(r"[a-z_]+: ", head):
-                    items.append(parse("\n".join([head])))
+                    items.append(parse(head))
                 else:
                     items.append(scalar(head))
             elif isinstance(items[-1], dict):
@@ -82,7 +87,7 @@ def public_functions() -> set[str]:
         exported.update(n.strip() for n in use.split(","))
     found: set[str] = set()
     for path in sorted((ROOT / "src").glob("*.rs")):
-        found.update(re.findall(r"^pub fn (\w+)", path.read_text(encoding="utf-8"), re.M))
+        found.update(re.findall(r"^pub fn (\w+)", path.read_text(encoding="utf-8"), re.MULTILINE))
     return found & exported
 
 
@@ -103,7 +108,7 @@ def main() -> int:
         name = path.relative_to(ROOT).as_posix()
         try:
             spec = parse(path.read_text(encoding="utf-8"))
-        except ValueError as error:
+        except SpecError as error:
             faults.append(f"{name}: {error}")
             continue
         faults.extend(f"{name}: key {k} is missing" for k in KEYS if k not in spec)

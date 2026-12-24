@@ -15,7 +15,7 @@ summary: Writes x rounded to a chosen number of places after the first digit as 
 fixture:
   file: tests/fixtures/values.tsv
   function: format_scientific
-formula: The text is the exact result of one rounding of the digits of x to decimals places after the first digit, with trailing zeros and no plus sign or leading zeros in the exponent: 1.5 with two places is 1.50e0. Zero is 0e0, 0.00e0 and so on; the sign stays.
+formula: The text is the exact result of one rounding of the digits of x to decimals places after the first digit, with trailing zeros and no plus sign or leading zeros in the exponent; 1.5 with two places is 1.50e0. Zero is 0e0, 0.00e0 and so on; the sign stays.
 range_note: The same as write_fixed (x finite, decimals at most MAX_DECIMALS; Overflow and Write as there).
 citations:
   - source: "https://en.wikipedia.org/wiki/Scientific_notation"
