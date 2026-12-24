@@ -2,6 +2,7 @@ with Ada.Text_IO;
 with AUnit.Assertions;
 with AUnit.Simple_Test_Cases;
 with Decimals_Checks;
+with Doc_Checks;
 with Fixture_Checks;
 with Format_Checks;
 with Ricemath_Rounding;
@@ -17,7 +18,8 @@ package body Rounding_Suite is
    type Case_Kind is
      (Version_Case, Text_Case, Constants_Case, Cut_Case, Rows_Case,
       Bad_Row_Case, Helper_Case, Replay_Case, Decimals_Case, Figures_Case,
-      Ports_Case, Format_Case, Multiple_Case, Format_Ports_Case);
+      Ports_Case, Format_Case, Multiple_Case, Format_Ports_Case, Example_Case,
+      Functions_Case, Alire_Case);
 
    type Rounding_Case (Kind : Case_Kind) is
      new AUnit.Simple_Test_Cases.Test_Case with null record;
@@ -158,6 +160,15 @@ package body Rounding_Suite is
 
          when Format_Ports_Case =>
             Format_Checks.Check_Rust_Ports;
+
+         when Example_Case =>
+            Doc_Checks.Check_Example;
+
+         when Functions_Case =>
+            Doc_Checks.Check_Functions;
+
+         when Alire_Case =>
+            Doc_Checks.Check_Alire;
       end case;
    end Run_Test;
 
