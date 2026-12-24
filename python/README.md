@@ -3,7 +3,7 @@
 Languages: [Rust](../README.md) · [C](../docs/c-api.md) · [Python](README.md) · [JavaScript](../wasm/js/README.md) · [R](../r/README.md) · [Fortran](../fortran/README.md) · [Java](../java/README.md) · [C# and .NET](../csharp/README.md)
 
 Decimal rounding of floats with a stated rule. It is a Python package over the C library of
-`ricemath-rounding`. It has no dependency. It needs Python 3.10 or later. It is not published yet.
+`ricemath-rounding`. It has no dependency. It needs Python 3.10 or later. It is on PyPI.
 
 ## Install
 

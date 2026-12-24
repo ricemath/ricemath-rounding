@@ -1,7 +1,7 @@
 # PLAN: ricemath-rounding
 
 Status: seeded. The seed holds the error type, `round_decimals`, types `Mode` and `Reading`, the fixtures of every planned function and
-the gate. The other functions come row by row. Nothing is published (`publish = false`).
+the gate. The other functions come row by row. The root crate is public with version 0.1.0.
 
 Decimal rounding of f32 and f64 with a stated rule: decimal places, significant figures, multiples and integer division, with seven modes that include banker's rounding, on the exact binary value or on the shortest decimal text. no_std, no allocation.
 
