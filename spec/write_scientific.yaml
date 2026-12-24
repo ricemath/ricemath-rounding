@@ -1,0 +1,39 @@
+name: write_scientific
+module: src/format.rs
+status: implemented
+functions:
+  - write_scientific
+signatures: |
+  pub fn write_scientific<T: Float, W: Write>(
+      x: T,
+      decimals: u32,
+      mode: Mode,
+      reading: Reading,
+      out: &mut W,
+  ) -> Result<(), Error>
+summary: Writes x rounded to a chosen number of places after the first digit as scientific text.
+fixture:
+  file: tests/fixtures/values.tsv
+  function: format_scientific
+formula: The text is the exact result of one rounding of the digits of x to decimals places after the first digit, with trailing zeros and no plus sign or leading zeros in the exponent: 1.5 with two places is 1.50e0. Zero is 0e0, 0.00e0 and so on; the sign stays.
+range_note: The same as write_fixed (x finite, decimals at most MAX_DECIMALS; Overflow and Write as there).
+citations:
+  - source: "https://en.wikipedia.org/wiki/Scientific_notation"
+    locator: "missing"
+    read: none
+  - source: "Python decimal module documentation (names and rules of the modes)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: all 644 fixture rows of format_scientific give the expected text
+    test: tests/format.rs
+  - route: P
+    what: the number of places after the first digit equals decimals for 4000 pseudo-random values
+    test: tests/format.rs
+  - route: P
+    what: edge cases, input rules and a failing writer
+    test: tests/format.rs
+types:
+  - f64
+  - f32

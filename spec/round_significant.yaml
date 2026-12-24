@@ -1,0 +1,38 @@
+name: round_significant
+module: src/figures.rs
+status: implemented
+functions:
+  - round_significant
+signatures: |
+  pub fn round_significant<T: Float>(
+      x: T,
+      figures: u32,
+      mode: Mode,
+      reading: Reading,
+  ) -> Result<T, Error>
+summary: Rounds x to a chosen number of significant decimal digits with one of seven modes.
+fixture:
+  file: tests/fixtures/values.tsv
+  function: round_significant
+formula: The result is the float nearest to the decimal result of rounding x to figures significant digits; leading zeros do not count, a carry can add an integer digit, zero keeps its sign, and a figures count above the digits of x leaves x unchanged. Exact reading with a directed mode can change on a second rounding because the nearest float of a decimal can lie a little above or below it.
+range_note: x must be finite and figures must be at least 1; otherwise InvalidInput naming the argument. Overflow when the result is not finite.
+citations:
+  - source: "https://en.wikipedia.org/wiki/Significant_figures"
+    locator: "missing"
+    read: none
+  - source: "Python decimal module documentation (names and rules of the modes)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: all 2940 fixture rows of round_significant match bit for bit or as the expected Overflow error
+    test: tests/figures.rs
+  - route: P
+    what: rounding is idempotent for integers in both float sizes and for the shortest reading across bit patterns
+    test: tests/figures.rs
+  - route: P
+    what: input rules name the argument and extreme precisions do not panic
+    test: tests/figures.rs
+types:
+  - f64
+  - f32
