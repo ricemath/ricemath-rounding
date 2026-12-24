@@ -218,6 +218,8 @@ case "$(cobc --version | head -n 1)" in
   *) echo "ERROR: cobc must be GnuCOBOL 3 or later"; exit 1 ;;
 esac
 mkdir -p target/cobol
+# cobc must use the system C compiler: the R tool folder in PATH has a gcc without libcob.h.
+COB_CC="$(PATH=/usr/bin:/bin command -v gcc)"; export COB_CC
 for f in cobol/src/rmcobol.c cobol/tests/helper.c; do
   gcc -std=c99 -O1 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes \
     $C_INC -c "$f" -o /dev/null
