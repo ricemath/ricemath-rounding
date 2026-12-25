@@ -8,7 +8,8 @@ It has no third-party dependency. The Maven Central jar holds the C library for 
 
 ## Install
 
-Until then, build it from the source. Build the library from the [Java source](https://github.com/ricemath/ricemath-rounding/tree/main/java).
+The package is not on Maven Central yet. Until then, build it from the source
+([Java source](https://github.com/ricemath/ricemath-rounding/tree/main/java)).
 Run these commands from the repository root. You need Rust, a JDK and its `jar` tool.
 
 ```sh

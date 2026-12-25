@@ -8,7 +8,7 @@ It has no third-party package.
 
 ## Install
 
-Until then, build it from the source. Run these commands from the repository root.
+The package is not on NuGet yet. Until then, build it from the source. Run these commands from the repository root.
 You need Rust and the .NET 10 SDK.
 
 1. Build the C library:
