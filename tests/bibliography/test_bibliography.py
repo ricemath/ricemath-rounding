@@ -61,12 +61,10 @@ class Check(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("gamma: no entry", err)
 
-    def test_gap_name_not_in_first_gaps_fails(self) -> None:
+    def test_gap_rules_fail(self) -> None:
         code, err = self.sample(**{"docs/bibliography/first-gaps.txt": "\n"})
         self.assertEqual(code, 1)
         self.assertIn("beta: not in first-gaps.txt", err)
-
-    def test_incomplete_function_not_in_gap_list_fails(self) -> None:
         code, err = self.sample(**{"docs/missing-citations.txt": ""})
         self.assertEqual(code, 1)
         self.assertIn("beta: not complete", err)
@@ -115,4 +113,4 @@ class Check(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    unittest.main()
+    unittest.TextTestRunner().run(unittest.defaultTestLoader.loadTestsFromTestCase(Check))
