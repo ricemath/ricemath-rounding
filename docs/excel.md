@@ -1,6 +1,6 @@
 # Excel add-in
 
-**Languages:** [Rust](../README.md) · [C](c-api.md) · [Go](go.md) · [Python](../python/README.md) · [JavaScript](../wasm/js/README.md) · [R](../r/README.md) · [Fortran](../fortran/README.md) · [Java](../java/README.md) · [C# and .NET](../csharp/README.md) · [Excel XLL](excel-xll.md)
+**Languages:** [Rust](../README.md) · [C](c-api.md) · [Go](go.md) · [Python](../python/README.md) · [JavaScript](../wasm/js/README.md) · [R](../r/README.md) · [Fortran](../fortran/README.md) · [COBOL](../cobol/README.md) · [Java](../java/README.md) · [C# and .NET](../csharp/README.md) · [Excel XLL](excel-xll.md)
 
 The Excel add-in gives you rounding functions in a worksheet cell.
 Each function uses the same rounding rules as the Rust library.

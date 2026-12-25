@@ -1,6 +1,6 @@
 # ricemath-rounding
 
-Languages: [Rust](README.md) · [C](docs/c-api.md) · [Python](python/README.md) · [JavaScript](wasm/js/README.md) · [R](r/README.md) · [Fortran](fortran/README.md) · [Java](java/README.md) · [C# and .NET](csharp/README.md)
+Languages: [Rust](README.md) · [C](docs/c-api.md) · [Python](python/README.md) · [JavaScript](wasm/js/README.md) · [R](r/README.md) · [Fortran](fortran/README.md) · [COBOL](cobol/README.md) · [Java](java/README.md) · [C# and .NET](csharp/README.md)
 
 This library rounds a decimal number in the way you choose, and it tells you the rule. It works on `f32` and `f64` numbers and on whole numbers (`i64`).
 
@@ -52,6 +52,11 @@ A Perl binding of the C library (`Math::RiceMath::Rounding`, over FFI::Platypus)
 
 `fortran/` provides all eleven C exports through `iso_c_binding`.
 See [the Fortran guide](fortran/README.md) for fpm build steps, functions and errors.
+
+## COBOL binding
+
+`cobol/` calls the C library from GnuCOBOL with copybooks for the constants and the detail record.
+See [the COBOL guide](cobol/README.md) for build steps, functions and errors.
 
 ## WebAssembly package
 

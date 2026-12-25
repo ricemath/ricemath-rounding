@@ -1,6 +1,6 @@
 # Go library
 
-Languages: [Rust](../README.md) · [C](c-api.md) · [Go](go.md) · [Python](../python/README.md) · [JavaScript](../wasm/js/README.md) · [R](../r/README.md) · [Fortran](../fortran/README.md) · [Java](../java/README.md) · [C# and .NET](../csharp/README.md)
+Languages: [Rust](../README.md) · [C](c-api.md) · [Go](go.md) · [Python](../python/README.md) · [JavaScript](../wasm/js/README.md) · [R](../r/README.md) · [Fortran](../fortran/README.md) · [COBOL](../cobol/README.md) · [Java](../java/README.md) · [C# and .NET](../csharp/README.md)
 
 The Go package `rounding` uses the same rounding rules as the Rust library.
 It is pure Go. It does not use cgo.

@@ -211,6 +211,41 @@ gfortran -std=f2008 -Wall -Wextra -Werror -fcheck=all -J target/fortran-example 
 target/fortran-example/example > target/fortran-example/actual
 cmp target/fortran-example/expected target/fortran-example/actual
 
+step "COBOL: required tool, fixture replay, C comparison, error statuses and user example"
+command -v cobc >/dev/null 2>&1 || { echo "ERROR: required COBOL tool cobc is not installed"; exit 1; }
+case "$(cobc --version | head -n 1)" in
+  *"(GnuCOBOL) "[3-9].*|*"(GnuCOBOL) "[1-9][0-9].*) ;;
+  *) echo "ERROR: cobc must be GnuCOBOL 3 or later"; exit 1 ;;
+esac
+mkdir -p target/cobol
+# cobc must use the system C compiler: the R tool folder in PATH has a gcc without libcob.h.
+COB_CC="$(PATH=/usr/bin:/bin command -v gcc)"; export COB_CC
+for f in cobol/src/rmcobol.c cobol/tests/helper.c; do
+  gcc -std=c99 -O1 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes \
+    $C_INC -c "$f" -o /dev/null
+done
+COBOL_LINK="-L target/release -lricemath_rounding_capi -Q -Wl,-rpath,$PWD/target/release"
+for t in replay contract; do
+  # shellcheck disable=SC2086
+  cobc -x -free -Wall -I cobol/copy -fstatic-call cobol/tests/$t.cob cobol/tests/helper.c cobol/src/rmcobol.c \
+    $COBOL_LINK -o target/cobol/$t
+done
+target/cobol/replay tests/fixtures/values.tsv
+target/cobol/contract
+python3 -I - <<'PYCOBOL'
+from pathlib import Path
+text = Path("cobol/README.md").read_text(encoding="utf-8")
+source = text.split("```cobol\n", 1)[1].split("```", 1)[0]
+expected = text.split("```text\n", 1)[1].split("```", 1)[0]
+if source != Path("cobol/examples/example.cob").read_text(encoding="utf-8"):
+    raise SystemExit("cobol/README.md example differs from cobol/examples/example.cob")
+Path("target/cobol/expected").write_text(expected, encoding="utf-8")
+PYCOBOL
+# shellcheck disable=SC2086
+cobc -x -free -Wall -I cobol/copy -fstatic-call cobol/examples/example.cob $COBOL_LINK -o target/cobol/example
+target/cobol/example > target/cobol/actual
+cmp target/cobol/expected target/cobol/actual
+
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 

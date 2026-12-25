@@ -1,6 +1,6 @@
 # @ricemath/rounding
 
-Languages: [Rust](../../README.md) · [C](../../docs/c-api.md) · [Python](../../python/README.md) · [JavaScript](README.md) · [R](../../r/README.md) · [Fortran](../../fortran/README.md) · [Java](../../java/README.md) · [C# and .NET](../../csharp/README.md)
+Languages: [Rust](../../README.md) · [C](../../docs/c-api.md) · [Python](../../python/README.md) · [JavaScript](README.md) · [R](../../r/README.md) · [Fortran](../../fortran/README.md) · [COBOL](../../cobol/README.md) · [Java](../../java/README.md) · [C# and .NET](../../csharp/README.md)
 
 Decimal rounding of numbers with a stated rule. It runs in Node and in web pages through WebAssembly.
 It has seven modes, including banker's rounding. It reads the exact binary value of a number, or its shortest decimal text.
