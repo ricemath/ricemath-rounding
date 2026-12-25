@@ -180,3 +180,7 @@ assert_eq!(round_decimals(1250.0, -2, Mode::HalfEven, Reading::Exact), Ok(1200.0
 **How it fits:** It is the scientific partner of [write_fixed](#write_fixed). To keep the digits as a float, use [round_significant](#round_significant).
 
 <!-- user-page -->
+
+## Language coverage
+
+Each language folder has each function of the C header. The gate checks this with `tools/check_language_functions.py`. The exceptions are in [language-coverage.md](../language-coverage.md). The Go, Ada, Excel and XLL folders have no separate `f32` function: Go and Ada are generic over the float type, and an Excel number is a double.

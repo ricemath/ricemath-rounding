@@ -16,6 +16,10 @@ step "workflow files are valid YAML"
 python3 -I tools/check_workflow_yaml.py --self-test
 python3 -I tools/check_workflow_yaml.py .github/workflows
 
+step "each language folder has each C function"
+python3 -I tools/check_language_functions.py --self-test
+python3 -I tools/check_language_functions.py
+
 step "C header matches exports"
 python3 -I tools/gen_capi.py --check
 
