@@ -1,0 +1,55 @@
+# One table for each public function. See docs/bibliography/README.md.
+
+["round_decimals"]
+kind = "algorithm"
+method = "docs/methods/decimals.md#round_decimals"
+refs = [
+  { work = "wikipedia_rounding", locator = "missing", read = "none", role = "see-also" },
+  { work = "python_decimal", locator = "missing", read = "none", role = "see-also" },
+]
+note = "No source was read. The code is the reference; the mode names follow the Python decimal documentation."
+
+["round_significant"]
+kind = "algorithm"
+method = "docs/methods/figures.md#round_significant"
+refs = [
+  { work = "wikipedia_significant_figures", locator = "missing", read = "none", role = "see-also" },
+  { work = "python_decimal", locator = "missing", read = "none", role = "see-also" },
+]
+note = "No source was read. The code is the reference; the mode names follow the Python decimal documentation."
+
+["write_fixed"]
+kind = "algorithm"
+method = "docs/methods/format.md#write_fixed"
+refs = [
+  { work = "wikipedia_rounding", locator = "missing", read = "none", role = "see-also" },
+  { work = "python_decimal", locator = "missing", read = "none", role = "see-also" },
+]
+note = "No source was read. The code is the reference; the mode names follow the Python decimal documentation."
+
+["write_scientific"]
+kind = "algorithm"
+method = "docs/methods/format.md#write_scientific"
+refs = [
+  { work = "wikipedia_scientific_notation", locator = "missing", read = "none", role = "see-also" },
+  { work = "python_decimal", locator = "missing", read = "none", role = "see-also" },
+]
+note = "No source was read. The code is the reference; the mode names follow the Python decimal documentation."
+
+["round_to_multiple"]
+kind = "algorithm"
+method = "docs/methods/multiple.md#round_to_multiple"
+refs = [
+  { work = "wikipedia_long_division", locator = "missing", read = "none", role = "see-also" },
+  { work = "python_decimal", locator = "missing", read = "none", role = "see-also" },
+]
+note = "No source was read. The code is the reference; the mode names follow the Python decimal documentation."
+
+["divide_rounded"]
+kind = "algorithm"
+method = "docs/methods/multiple.md#divide_rounded"
+refs = [
+  { work = "wikipedia_euclidean_division", locator = "missing", read = "none", role = "see-also" },
+  { work = "python_decimal", locator = "missing", read = "none", role = "see-also" },
+]
+note = "No source was read. The code is the reference; the mode names follow the Python decimal documentation."
