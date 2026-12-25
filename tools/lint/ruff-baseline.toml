@@ -3,3 +3,5 @@ extend = "ruff.toml"
 [lint.extend-per-file-ignores]
 "tools/lint/check_lints.py" = ["S603"]
 "tools/check_language_functions.py" = ["ANN001", "ANN201", "D103", "D401", "E501", "PLW2901", "PTH100", "PTH118", "PTH120"]
+"tests/bibliography/test_bibliography.py" = ["D102", "D400", "D415", "E501", "PT009", "S603"]
+"tools/bibliography.py" = ["ARG001", "C901", "D401", "E501", "FURB167", "PERF401", "PLC0207", "PLR0912"]
