@@ -8,23 +8,39 @@ It has no third-party package.
 
 ## Install
 
-Add the package. It holds the C library for each platform, so no other install is needed:
+Until then, build it from the source. Run these commands from the repository root.
+You need Rust and the .NET 10 SDK.
+
+1. Build the C library:
+
+   ```sh
+   cargo build --release -p ricemath-rounding-capi
+   ```
+
+2. Build the assembly:
+
+   ```sh
+   dotnet build csharp/src/RiceMath.Rounding.csproj -c Release
+   ```
+
+3. In your project, add a reference to the project file:
+
+   ```sh
+   dotnet add reference csharp/src/RiceMath.Rounding.csproj
+   ```
+
+4. Set the environment variable `RICEMATH_ROUNDING_LIB` to the full path of the C library,
+   for example `target/release/libricemath_rounding_capi.so` on Linux.
+
+When the package is on NuGet, this command installs it:
 
 ```sh
 dotnet add package RiceMath.Rounding
 ```
 
-The package has the C library in `runtimes/<rid>/native/` for these platforms:
+The package then holds the C library in `runtimes/<rid>/native/` for these platforms:
 `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64`, `win-x64` and `win-arm64`.
-Each one is built on a real runner of that platform. No platform is left out.
-
-To build the assembly from source instead, use the `csharp/src` folder:
-
-```sh
-dotnet build csharp/src/RiceMath.Rounding.csproj -c Release
-```
-
-Then reference `RiceMath.Rounding.dll` and supply the C library as described below.
+No other install is needed.
 
 The assembly needs the shared C library `ricemath_rounding_capi`:
 `libricemath_rounding_capi.so` on Linux, `libricemath_rounding_capi.dylib` on macOS,
