@@ -12,6 +12,9 @@ step() { printf '\n== %s\n' "$*"; }
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
+step "bibliography: register, methods and generated files"
+python3 -I tools/bibliography.py --check
+python3 -I tests/bibliography/test_bibliography.py
 step "workflow files are valid YAML"
 python3 -I tools/check_workflow_yaml.py --self-test
 python3 -I tools/check_workflow_yaml.py .github/workflows

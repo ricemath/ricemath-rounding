@@ -28,6 +28,11 @@ use crate::{Error, Float, Mode, Reading};
 /// or `figures` is zero. Returns [`Error::Overflow`] when the result is not finite.
 /// This function takes no caller buffer.
 ///
+/// # References
+/// Method: `docs/methods/figures.md#round_significant`.
+/// Sources: Significant figures (not read); decimal: Decimal fixed-point and floating-point arithmetic (documentation) (not read).
+/// Status: in the gap list: the source is not read, so the method is not yet backed.
+///
 /// # Examples
 /// ```
 /// use ricemath_rounding::{Mode, Reading, round_significant};

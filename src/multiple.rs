@@ -334,6 +334,11 @@ fn multiple_of<T: Float>(x: T, step: T, mode: Mode, reading: Reading) -> Option<
 /// work. For whole numbers use [`divide_rounded`]. The work is
 /// [long division](https://en.wikipedia.org/wiki/Long_division) of big integers.
 ///
+/// # References
+/// Method: `docs/methods/multiple.md#round_to_multiple`.
+/// Sources: Long division (not read); decimal: Decimal fixed-point and floating-point arithmetic (documentation) (not read).
+/// Status: in the gap list: the source is not read, so the method is not yet backed.
+///
 /// # Examples
 /// ```
 /// use ricemath_rounding::{Mode, Reading, round_to_multiple};
@@ -386,6 +391,11 @@ pub fn round_to_multiple<T: Float>(
 /// [`round_decimals`](crate::round_decimals). The method is
 /// [integer division](https://en.wikipedia.org/wiki/Euclidean_division) with a
 /// chosen rounding of the quotient.
+///
+/// # References
+/// Method: `docs/methods/multiple.md#divide_rounded`.
+/// Sources: Euclidean division (not read); decimal: Decimal fixed-point and floating-point arithmetic (documentation) (not read).
+/// Status: in the gap list: the source is not read, so the method is not yet backed.
 ///
 /// # Examples
 /// ```

@@ -1,0 +1,49 @@
+# One table for each work. See docs/bibliography/README.md.
+
+[wikipedia_rounding]
+kind = "web"
+authors = ["Wikipedia contributors"]
+title = "Rounding"
+year = 2026
+url = "https://en.wikipedia.org/wiki/Rounding"
+checked = "no"
+
+[wikipedia_euclidean_division]
+kind = "web"
+authors = ["Wikipedia contributors"]
+title = "Euclidean division"
+year = 2026
+url = "https://en.wikipedia.org/wiki/Euclidean_division"
+checked = "no"
+
+[wikipedia_significant_figures]
+kind = "web"
+authors = ["Wikipedia contributors"]
+title = "Significant figures"
+year = 2026
+url = "https://en.wikipedia.org/wiki/Significant_figures"
+checked = "no"
+
+[wikipedia_long_division]
+kind = "web"
+authors = ["Wikipedia contributors"]
+title = "Long division"
+year = 2026
+url = "https://en.wikipedia.org/wiki/Long_division"
+checked = "no"
+
+[wikipedia_scientific_notation]
+kind = "web"
+authors = ["Wikipedia contributors"]
+title = "Scientific notation"
+year = 2026
+url = "https://en.wikipedia.org/wiki/Scientific_notation"
+checked = "no"
+
+[python_decimal]
+kind = "web"
+authors = ["Python Software Foundation"]
+title = "decimal: Decimal fixed-point and floating-point arithmetic (documentation)"
+year = 2026
+url = "https://docs.python.org/3/library/decimal.html"
+checked = "no"

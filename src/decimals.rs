@@ -135,6 +135,11 @@ impl Digits {
 /// `-`[`MAX_DECIMALS`]`..=`[`MAX_DECIMALS`], and [`Error::Overflow`] when the result is not
 /// finite.
 ///
+/// # References
+/// Method: `docs/methods/decimals.md#round_decimals`.
+/// Sources: Rounding (not read); decimal: Decimal fixed-point and floating-point arithmetic (documentation) (not read).
+/// Status: in the gap list: the source is not read, so the method is not yet backed.
+///
 /// # Examples
 /// ```
 /// use ricemath_rounding::{Mode, Reading, round_decimals};
