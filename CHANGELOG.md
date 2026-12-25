@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add `tools/check_language_functions.py` and `docs/language-coverage.md`: the gate fails when a language folder lacks a function of the C header and has no listed reason.
+
 - Add one `spec/<function>.yaml` for each public function, `tools/check_specs.py` and `docs/validation-report.json`, which the gate makes again with `examples/validation_report.rs`.
 
 - Keep the wheel and test workflows in this repository: `wheels.yml` and `release-ci.yml` call `platform-wheels.yml` and `platform-tests.yml` here. A test checks each `uses:` line.

@@ -19,8 +19,8 @@ COVERAGE = "docs/language-coverage.md"
 # One table of rules. Keep it short.
 # Functions a user does not call (status text, error kind, work length, struct size).
 NOT_USER_CALLED = ("status_text", "error_kind", "work_length", "struct_size")
-# Endings that a language can drop or move; the form with an uncertainty is compared separately.
-ENDINGS = ("_f32", "_u", "_propagate", "_with", "_batch", "_detail")
+# Endings (_f32, _u, _propagate, _with, _batch, _detail) are part of the name: a name with an
+# ending is compared as its own function, never as the name without it.
 # Languages: folder -> (source suffixes, folders that are not source)
 LANGUAGES = {
     "go": ((".go",), ("go/cgo",)),
@@ -88,15 +88,9 @@ def identifiers(root, lang):
 
 def present(name, ids):
     """A name is there when its normal form is an identifier, with the prefix removed."""
-    n = norm(name)
-    if n in ids:
-        return True
-    base = name
-    for e in ENDINGS:
-        if base.endswith(e):
-            base = base[: -len(e)]
-    # A form with an uncertainty is compared separately: only an exact name counts for it.
-    return False if base != name else False
+    # Case, "_" and the prefix are removed by norm(). An ending such as _f32 stays part of the
+    # name, so a form with an uncertainty or a float size is compared separately.
+    return norm(name) in ids
 
 
 def parse_exceptions(root):
