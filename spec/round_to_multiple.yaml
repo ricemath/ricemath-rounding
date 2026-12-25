@@ -1,0 +1,38 @@
+name: round_to_multiple
+module: src/multiple.rs
+status: implemented
+functions:
+  - round_to_multiple
+signatures: |
+  pub fn round_to_multiple<T: Float>(
+      x: T,
+      step: T,
+      mode: Mode,
+      reading: Reading,
+  ) -> Result<T, Error>
+summary: Rounds x to a multiple of step, such as 0.25 or 0.05, with one of seven modes.
+fixture:
+  file: tests/fixtures/values.tsv
+  function: round_to_multiple
+formula: The quotient x / step is the ratio of two decimal numbers (the exact binary values with Reading::Exact, the shortest decimal texts with Reading::Shortest). The mode decides on that exact ratio with integer arithmetic on the digits, never with a float division. The result is the float nearest to the exact multiple; zero keeps the sign of x.
+range_note: x must be finite; step must be finite and greater than zero; otherwise InvalidInput naming x or step. The integer work has a fixed buffer of 6144 bits, which every finite f32 and f64 fits; Overflow when the result is too large for the float type.
+citations:
+  - source: "https://en.wikipedia.org/wiki/Long_division"
+    locator: "missing"
+    read: none
+  - source: "Python decimal module documentation (names and rules of the modes)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: all 980 fixture rows of round_to_multiple match bit for bit
+    test: tests/multiple.rs
+  - route: P
+    what: each result is within one step of x
+    test: tests/multiple.rs
+  - route: P
+    what: input rules, zero sign, overflow and the difference of the two readings
+    test: tests/multiple.rs
+types:
+  - f64
+  - f32
