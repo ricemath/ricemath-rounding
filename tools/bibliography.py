@@ -318,6 +318,7 @@ def main() -> int:
         works, funcs, gaps, _ = load(root)
         for path, text in render(root, works, funcs, gaps).items():
             if not path.exists() or path.read_text() != text:
+                path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(text)
         return 0
     errors = check(root)
