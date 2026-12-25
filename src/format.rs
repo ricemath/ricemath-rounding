@@ -140,6 +140,11 @@ fn digits<W: Write>(
 /// Use [`write_scientific`] for scientific notation. The text comes from one
 /// [rounding](https://en.wikipedia.org/wiki/Rounding) of the digits.
 ///
+/// # References
+/// Method: `docs/methods/format.md#write_fixed`.
+/// Sources: Rounding (not read); decimal: Decimal fixed-point and floating-point arithmetic (documentation) (not read).
+/// Status: in the gap list: the source is not read, so the method is not yet backed.
+///
 /// # Examples
 /// ```
 /// use ricemath_rounding::{Mode, Reading, write_fixed};
@@ -199,6 +204,11 @@ pub fn write_fixed<T: Float, W: Write>(
 /// # How it fits
 /// It is the scientific partner of [`write_fixed`]. To keep the digits as a float, use
 /// [`round_significant`](crate::round_significant).
+///
+/// # References
+/// Method: `docs/methods/format.md#write_scientific`.
+/// Sources: Scientific notation (not read); decimal: Decimal fixed-point and floating-point arithmetic (documentation) (not read).
+/// Status: in the gap list: the source is not read, so the method is not yet backed.
 ///
 /// # Examples
 /// ```
