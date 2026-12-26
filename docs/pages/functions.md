@@ -4,6 +4,7 @@
 
 
 
+
 ## In plain words
 
 This library rounds a decimal number in the way you choose, and it tells you the rule. It works on `f32` and `f64` numbers and on whole numbers (`i64`).
@@ -198,6 +199,9 @@ assert_eq!(round_decimals(1250.0, -2, Mode::HalfEven, Reading::Exact), Ok(1200.0
 ## Language coverage
 
 Each language folder has each function of the C header. The gate checks this with `tools/check_language_functions.py`. The exceptions are in [language-coverage.md](../language-coverage.md). The Go, Ada, Excel and XLL folders have no separate `f32` function: Go and Ada are generic over the float type, and an Excel number is a double.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

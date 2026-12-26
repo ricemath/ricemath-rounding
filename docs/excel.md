@@ -4,6 +4,7 @@
 
 
 
+
 The Excel add-in gives you rounding functions in a worksheet cell.
 Each function uses the same rounding rules as the Rust library.
 You choose how a tie such as 2.5 is rounded, and you choose how the number is read.
@@ -350,6 +351,9 @@ for (const c of CELLS) console.log(`${c.formula.padEnd(width)}  ${cell(c)}`);
 ```
 
 Run it with `node --experimental-strip-types excel/examples/example.ts <wasm file>`.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

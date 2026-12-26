@@ -4,6 +4,7 @@
 
 
 
+
 The package `ricemath.rounding` rounds a number with a rule that you choose.
 It calls the C library of this project, so a result has the same bits as the Rust result.
 It rounds to decimal places, to significant figures, and to a multiple of a step.
@@ -401,6 +402,9 @@ Open an issue in the repository. Read [the C API guide](c-api.md) for the C stat
 
 The functions call one MEX gateway, `ricemath_rounding_mex`, which calls the C library.
 `tools/matlab/gen_mex.py` writes `matlab/generated/`. Do not edit those files by hand.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

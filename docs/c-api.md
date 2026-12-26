@@ -4,6 +4,7 @@
 
 
 
+
 The C library uses the same rounding rules as the Rust library.
 It does not allocate. It has no shared mutable state or thread-local state.
 Each thread supplies its own output regions.
@@ -200,6 +201,9 @@ Expected output:
 ## Release notes
 
 Version 0.1.0 adds eleven C functions, the header `ricemath_rounding.h` and archives for six platforms.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

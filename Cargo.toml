@@ -14,6 +14,7 @@ include = [
     "/tests/**",
     "!/tests/c_archives.rs",
     "!/tests/release_files.rs",
+    "!/tests/user_pages.rs",
     "!/tests/shared_workflows.rs",
     "!/tests/platform_test_script.rs",
     "!/tests/bibliography/**",

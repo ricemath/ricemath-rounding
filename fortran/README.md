@@ -4,6 +4,7 @@
 
 
 
+
 This library rounds a decimal number in the way you choose, and it tells you the rule.
 It works on 32-bit and 64-bit floats and on signed 64-bit whole numbers.
 The module uses `iso_c_binding` to call the C library.
@@ -188,6 +189,9 @@ Version 0.1.0 adds all eleven C exports through `iso_c_binding`.
 It includes both float sizes, text size queries and exact 64-bit integer division.
 
 [Source folder](https://github.com/ricemath/ricemath-rounding/tree/main/fortran).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
