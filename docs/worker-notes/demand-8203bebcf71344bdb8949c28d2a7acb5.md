@@ -1,1 +1,2 @@
 - Plan: fix Alpine set -f/set +f ordering in .github/workflows/platform-tests.yml; add binfmt install + version check step for emulated jobs; add Rust test under tests/ proving both; keep gate green.
+- Edited workflow (Alpine set +f, emulator steps), added tests/platform_test_script.rs (4 tests pass), Cargo exclude, CHANGELOG. Next: commit, run gate.

@@ -32,15 +32,16 @@ fn finder_block() -> String {
 
 #[cfg(test)]
 fn run_finder(case: &str, crate_files: usize) -> i32 {
-    let dir: PathBuf = std::env::temp_dir().join(format!(
-        "platform-test-{}-{}",
-        std::process::id(),
-        case
-    ));
+    let dir: PathBuf =
+        std::env::temp_dir().join(format!("platform-test-{}-{}", std::process::id(), case));
     let package = dir.join("target").join("package");
     fs::create_dir_all(&package).unwrap_or_default();
     for n in 0..crate_files {
-        fs::write(package.join(format!("ricemath-rounding-0.{n}.0.crate")), b"x").unwrap_or_default();
+        fs::write(
+            package.join(format!("ricemath-rounding-0.{n}.0.crate")),
+            b"x",
+        )
+        .unwrap_or_default();
     }
     let status = Command::new("sh")
         .arg("-eu")
@@ -73,9 +74,7 @@ fn alpine_finder_exits_one_with_two_crate_files() {
 #[test]
 fn emulator_step_runs_before_cross_test_step() {
     let text = workflow();
-    let (_, emulated) = text
-        .split_once("\n  emulated:\n")
-        .unwrap_or(("", ""));
+    let (_, emulated) = text.split_once("\n  emulated:\n").unwrap_or(("", ""));
     let register = emulated
         .find("tonistiigi/binfmt --install all")
         .unwrap_or(usize::MAX);
