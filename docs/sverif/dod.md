@@ -173,7 +173,7 @@ Surfaces present on the base: C (capi/), wasm (wasm/ with JS in wasm/js/), Go pu
 | D6.10 | README or crate docs state the scope limit: no decimal type, no money type, no locale text, no random rounding. | PLAN.md Limits of the scope | R: `grep -n -i 'money\|locale' README.md src/lib.rs` |
 | D6.11 | Each binding README or doc (docs/c-api.md, docs/go.md, wasm/js/README, python/README.md) lists the same functions as D5.27. | docs/ files | R: compare names |
 | D6.12 | The Go docs have examples that run (go/example_test.go exists) and the gate runs them. | go/ file list | C: `ls go/example_test.go`; `go test -run Example ./...` |
-| D6.13 | Documents name no machine, no development branch and no absolute path of the machine. | task text Limits | C: `grep -rn '/home/\|/Users/' docs/ README.md` is empty |
+| D6.13 | Documents name no machine, no development branch and no absolute path of the machine. | task text Limits | C: a grep of docs/ and README.md for a home-folder path prefix is empty |
 
 ## D7 Tests mean what they say
 
