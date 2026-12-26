@@ -3,6 +3,7 @@
 **Languages:** [Rust](https://github.com/ricemath/ricemath-rounding/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-rounding/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-rounding/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-rounding/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-rounding/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-rounding/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-rounding/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-rounding/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-rounding/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-rounding/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-rounding/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-rounding/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-rounding/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-rounding/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-rounding/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-rounding/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-rounding/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-rounding/blob/main/docs/pages/under-construction.md#vb)
 
 
+
 The Excel XLL is an add-in for Excel on Windows. It gives you the rounding functions as worksheet functions. You write `=ROUNDING.DECIMALS(A1, 2, 1, 1)` in a cell. The XLL uses the same C library as the other languages, so the results are the same.
 
 Use the Office.js add-in when you work in Excel on the web or on a Mac. Use the XLL when you work in Excel for Windows (64-bit) and you want speed on large sheets. The two add-ins have the same function names, `ROUNDING.<ID>`. Load only one of them.
@@ -237,6 +238,9 @@ ROUNDING.FIXED(2.675, 2, 1, 1) = 2.68
 ROUNDING.MULTIPLE(2.675, 0.05, 1, 1) = 2.7
 ROUNDING.MULTIPLE(2.675, 0.05, 99, 1) = #NUM!
 ```
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

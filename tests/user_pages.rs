@@ -1,4 +1,4 @@
-//! Given the repository, when tools/check_pages.py runs, then it exits 0. Given a page without
+//! Given the repository, when `tools/check_pages.py` runs, then it exits 0. Given a page without
 //! the footer, when the check runs, then it fails and names the page.
 
 #![cfg(test)]
