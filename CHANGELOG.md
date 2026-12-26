@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add the language line, the footer and release notes to each user page, a page for the languages under construction, `tools/check_pages.py` and its gate step. `tests/user_pages.rs` checks that a page without the footer fails.
+
 - Test the unpacked crate package in the gate and on each platform job. The package leaves out `tests/c_archives.rs`, `tests/release_files.rs`, `tests/shared_workflows.rs` and `tests/bibliography/`, which read repository files; the gate still runs them.
 
 - Fix the platform tests. The Alpine job turns off glob expansion only while it splits the extra flags, so it finds the `.crate` file. The emulated jobs register QEMU with `tonistiigi/binfmt` before the tests, and the s390x and powerpc64le jobs check that the emulator is version 8 or later. `tests/platform_test_script.rs` checks both.
