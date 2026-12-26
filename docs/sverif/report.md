@@ -180,6 +180,6 @@ All findings have grade B. The crate grade is the lowest grade of the findings: 
 
 ## Gate
 
-GATE_PLACEHOLDER
+`tools/gate.sh` exits 0 and its last line is `GATE GREEN`. With `TMPDIR` set to a folder inside the work tree, the step "crate package: unpack it" fails (`current package believes it's in a workspace`); with the default temporary folder and `XDG_CACHE_HOME` under target/, the whole gate passes. One line was added to tools/lint/ruff-baseline.toml for tools/sverif/fresh_points.py, as the lint check asks for each Python file with ruff pairs.
 
 SVERIF: B 2026-12-26 4a2245cb9a2d9125a920094d3d18ffa19801c503
