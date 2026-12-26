@@ -178,24 +178,31 @@ fn fresh_points_are_not_fixture_rows() {
 }
 
 // D3.1, D3.2: not a number and infinity are InvalidInput for each function and type.
+#[cfg(test)]
+fn bad_x(e: Result<(), Error>) -> bool {
+    matches!(e, Err(Error::InvalidInput { name: "x", .. }))
+}
+
+#[cfg(test)]
+fn non_finite_x<T: Float>(x: T, one: T) {
+    let (m, r) = (Mode::HalfEven, Reading::Exact);
+    let mut s = String::new();
+    assert!(bad_x(round_decimals(x, 1, m, r).map(drop)));
+    assert!(bad_x(round_significant(x, 1, m, r).map(drop)));
+    assert!(bad_x(round_to_multiple(x, one, m, r).map(drop)));
+    assert!(bad_x(write_fixed(x, 1, m, r, &mut s)));
+    assert!(bad_x(write_scientific(x, 1, m, r, &mut s)));
+    assert_eq!(s, "");
+}
+
 #[test]
 fn non_finite_x_is_invalid_input_for_every_function() {
-    let bad = |e: Result<(), Error>| matches!(e, Err(Error::InvalidInput { name: "x", .. }));
-    let mut s = String::new();
     for x in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
-        let (m, r) = (Mode::HalfEven, Reading::Exact);
-        assert!(bad(round_decimals(x, 1, m, r).map(drop)));
-        assert!(bad(round_significant(x, 1, m, r).map(drop)));
-        assert!(bad(round_to_multiple(x, 1.0, m, r).map(drop)));
-        assert!(bad(round_decimals(x as f32, 1, m, r).map(drop)));
-        assert!(bad(round_significant(x as f32, 1, m, r).map(drop)));
-        assert!(bad(round_to_multiple(x as f32, 1.0, m, r).map(drop)));
-        assert!(bad(write_fixed(x, 1, m, r, &mut s)));
-        assert!(bad(write_scientific(x, 1, m, r, &mut s)));
-        assert!(bad(write_fixed(x as f32, 1, m, r, &mut s)));
-        assert!(bad(write_scientific(x as f32, 1, m, r, &mut s)));
+        non_finite_x(x, 1.0_f64);
     }
-    assert_eq!(s, "");
+    for x in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY] {
+        non_finite_x(x, 1.0_f32);
+    }
 }
 
 // D3.3, D3.4, D3.5, D3.8: argument ranges.
@@ -226,6 +233,10 @@ fn argument_ranges_name_the_argument() {
     assert!(write_scientific(1.5, 1100, m, r, &mut s).is_ok());
     assert!(write_fixed(1.5, 1101, m, r, &mut s).is_err());
     assert!(write_scientific(1.5, 1101, m, r, &mut s).is_err());
+}
+
+#[test]
+fn divide_rounded_ranges() {
     for mode in MODES.map(|p| p.1) {
         assert!(matches!(
             divide_rounded(7, 0, mode),
@@ -260,12 +271,12 @@ fn writer_errors_are_reported_at_each_position() {
     for n in [0, 1, 5] {
         let (m, r) = (Mode::Down, Reading::Exact);
         assert_eq!(
-            write_fixed(123456.789, 3, m, r, &mut FailAfter(n)),
+            write_fixed(123_456.789, 3, m, r, &mut FailAfter(n)),
             Err(Error::Write),
             "{n}"
         );
         assert_eq!(
-            write_scientific(123456.789, 3, m, r, &mut FailAfter(n)),
+            write_scientific(123_456.789, 3, m, r, &mut FailAfter(n)),
             Err(Error::Write),
             "{n}"
         );
@@ -279,7 +290,7 @@ fn error_text_names_the_argument_and_the_rule() {
     assert!(e.to_string().starts_with("decimals: "), "{e}");
     let e = divide_rounded(i64::MIN, -1, Mode::Up).unwrap_err();
     assert!(e.to_string().starts_with("divide_rounded"), "{e}");
-    assert!(!Error::Write.to_string().is_empty());
+    assert_ne!(Error::Write.to_string(), "");
 }
 
 // D3.13, D2.10, D2.17, D2.19: zero keeps its sign.
@@ -403,7 +414,12 @@ fn no_panic_for_random_bit_patterns() {
         let _ = round_decimals(y, d, m, r);
         let _ = round_significant(x, u32::try_from(state % 1300).unwrap(), m, r);
         let _ = round_to_multiple(x, f64::from_bits(state.rotate_left(17)), m, r);
-        let _ = round_to_multiple(y, f32::from_bits(state.rotate_left(9) as u32), m, r);
+        let _ = round_to_multiple(
+            y,
+            f32::from_bits(u32::try_from(state.rotate_left(9) & 0xFFFF_FFFF).unwrap()),
+            m,
+            r,
+        );
         if i % 20 == 0 {
             s.clear();
             let _ = write_fixed(x, u32::try_from(state % 1200).unwrap(), m, r, &mut s);
