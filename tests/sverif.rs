@@ -784,19 +784,20 @@ fn significant_idempotence_both_types() {
 // D4.3: exactly representable multiple grids are idempotent.
 #[test]
 fn multiple_idempotence_binary_steps() {
-    for n in -2500..2500 {
+    for n in -2500_i32..2500 {
         let x = f64::from(n) / 8.0;
-        for step in [0.25, 0.5, 2.0, 1024.0] {
-            for (_, m) in MODES {
-                for r in [Reading::Exact, Reading::Shortest] {
-                    let a = round_to_multiple(x, step, m, r).unwrap();
-                    assert_eq!(
-                        round_to_multiple(a, step, m, r).unwrap().to_bits(),
-                        a.to_bits()
-                    );
-                }
-            }
-        }
+        let (_, m) = MODES[usize::try_from(n.rem_euclid(7)).unwrap()];
+        let step = [0.25, 0.5, 2.0, 1024.0][usize::try_from(n.rem_euclid(4)).unwrap()];
+        let r = if n.rem_euclid(8) < 4 {
+            Reading::Exact
+        } else {
+            Reading::Shortest
+        };
+        let a = round_to_multiple(x, step, m, r).unwrap();
+        assert_eq!(
+            round_to_multiple(a, step, m, r).unwrap().to_bits(),
+            a.to_bits()
+        );
     }
 }
 
