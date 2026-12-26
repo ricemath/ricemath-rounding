@@ -2,6 +2,9 @@
 #include "ricemath_rounding.h"
 #include <assert.h>
 #include <string.h>
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
 
 static void scalar_exports(void) {
     double out = 0.0;
@@ -44,7 +47,215 @@ static void text_exports(void) {
     assert(needed == 4U);
 }
 
+
+/* Replay fresh oracle values through the C ABI, including each writer capacity. */
+static int32_t fresh_mode(const char *name) {
+    const char *const names[] = {"half_even", "half_up", "half_down", "up", "down", "ceiling", "floor"};
+    for (int32_t i = 0; i < 7; ++i) {
+        if (strcmp(name, names[i]) == 0) { return i; }
+    }
+    assert(0);
+    return -1;
+}
+
+static void input_detail(int32_t status, const rm_rounding_detail *detail, const char *name) {
+    assert(status == 1 && detail->kind == 1);
+    assert(strcmp((const char *)detail->argument, name) == 0);
+}
+
+static void fresh_64(char *const c[8]) {
+    double x = strtod(c[2], NULL);
+    int32_t m = fresh_mode(c[4]);
+    int32_t r = strcmp(c[5], "shortest") == 0 ? 1 : 0;
+    double out = 19;
+    rm_rounding_detail detail = {0};
+    int32_t status;
+    if (strncmp(c[0], "write_", 6U) == 0) {
+        int32_t (*call)(double, uint32_t, int32_t, int32_t, uint8_t *, size_t, size_t *, rm_rounding_detail *) =
+            strcmp(c[0], "write_fixed") == 0 ? rm_rounding_write_fixed : rm_rounding_write_scientific;
+        uint32_t d = (uint32_t)strtoul(c[3], NULL, 10);
+        size_t needed = 0;
+        assert(call(x, d, m, r, NULL, 0U, &needed, &detail) == 0);
+        assert(needed == strlen(c[6]));
+        size_t sizes[] = {0U, 1U, needed - 1U, needed};
+        for (size_t i = 0; i < 4U; ++i) {
+            uint8_t buffer[4096];
+            size_t capacity = sizes[i];
+            assert(needed + 2U < sizeof buffer);
+            memset(buffer, '!', sizeof buffer);
+            /* On a short buffer the ABI preserves needed; query it first. */
+            size_t reported = needed;
+            status = call(x, d, m, r, buffer + 1, capacity, &reported, &detail);
+            assert(reported == needed);
+            assert(status == (capacity < needed ? 2 : 0));
+            assert(buffer[0] == '!');
+            for (size_t j = capacity + 1U; j < sizeof buffer; ++j) { assert(buffer[j] == '!'); }
+            if (status == 0) { assert(memcmp(buffer + 1, c[6], needed) == 0); }
+            else { for (size_t j = 1U; j <= capacity; ++j) { assert(buffer[j] == '!'); } }
+        }
+        return;
+    }
+    if (strcmp(c[0], "round_decimals") == 0) {
+        status = rm_rounding_round_decimals(x, (int32_t)strtol(c[3], NULL, 10), m, r, &out, &detail);
+    } else if (strcmp(c[0], "round_significant") == 0) {
+        status = rm_rounding_round_significant(x, (uint32_t)strtoul(c[3], NULL, 10), m, r, &out, &detail);
+    } else {
+        assert(strcmp(c[0], "round_to_multiple") == 0);
+        status = rm_rounding_round_to_multiple(x, strtod(c[3], NULL), m, r, &out, &detail);
+    }
+    if (strcmp(c[6], "overflow") == 0) {
+        assert(status == 3 && detail.kind == 3);
+        assert(strcmp((const char *)detail.argument, c[0]) == 0);
+    } else {
+        double want = strtod(c[6], NULL);
+        assert(status == 0);
+        assert(memcmp(&out, &want, sizeof out) == 0);
+    }
+}
+
+static void input_64(void) {
+    double out = 19;
+    double bad[] = {NAN, INFINITY, -INFINITY};
+    rm_rounding_detail detail = {0};
+    uint8_t buffer[32];
+    size_t needed = 0;
+    for (size_t i = 0; i < 3U; ++i) {
+        input_detail(rm_rounding_round_decimals(bad[i], 1, 0, 0, &out, &detail), &detail, "x");
+        input_detail(rm_rounding_round_significant(bad[i], 1U, 0, 0, &out, &detail), &detail, "x");
+        input_detail(rm_rounding_round_to_multiple(bad[i], 1, 0, 0, &out, &detail), &detail, "x");
+        input_detail(rm_rounding_write_fixed(bad[i], 1U, 0, 0, buffer, sizeof buffer, &needed, &detail), &detail, "x");
+        input_detail(rm_rounding_write_scientific(bad[i], 1U, 0, 0, buffer, sizeof buffer, &needed, &detail), &detail, "x");
+    }
+    int32_t decimals[] = {1101, -1101, INT32_MIN, INT32_MAX};
+    for (size_t i = 0; i < 4U; ++i) {
+        input_detail(rm_rounding_round_decimals(1, decimals[i], 0, 0, &out, &detail), &detail, "decimals");
+    }
+    input_detail(rm_rounding_round_significant(1, 0U, 0, 0, &out, &detail), &detail, "figures");
+    double steps[] = {0, -1, NAN, INFINITY, -INFINITY};
+    for (size_t i = 0; i < 5U; ++i) {
+        input_detail(rm_rounding_round_to_multiple(1, steps[i], 0, 0, &out, &detail), &detail, "step");
+    }
+    input_detail(rm_rounding_write_fixed(1, 1101U, 0, 0, buffer, sizeof buffer, &needed, &detail), &detail, "decimals");
+    input_detail(rm_rounding_write_scientific(1, 1101U, 0, 0, buffer, sizeof buffer, &needed, &detail), &detail, "decimals");
+}
+
+static void fresh_32(char *const c[8]) {
+    float x = strtof(c[2], NULL);
+    int32_t m = fresh_mode(c[4]);
+    int32_t r = strcmp(c[5], "shortest") == 0 ? 1 : 0;
+    float out = 19;
+    rm_rounding_detail detail = {0};
+    int32_t status;
+    if (strncmp(c[0], "write_", 6U) == 0) {
+        int32_t (*call)(float, uint32_t, int32_t, int32_t, uint8_t *, size_t, size_t *, rm_rounding_detail *) =
+            strcmp(c[0], "write_fixed") == 0 ? rm_rounding_write_fixed_f32 : rm_rounding_write_scientific_f32;
+        uint32_t d = (uint32_t)strtoul(c[3], NULL, 10);
+        size_t needed = 0;
+        assert(call(x, d, m, r, NULL, 0U, &needed, &detail) == 0);
+        assert(needed == strlen(c[6]));
+        size_t sizes[] = {0U, 1U, needed - 1U, needed};
+        for (size_t i = 0; i < 4U; ++i) {
+            uint8_t buffer[4096];
+            size_t capacity = sizes[i];
+            assert(needed + 2U < sizeof buffer);
+            memset(buffer, '!', sizeof buffer);
+            /* On a short buffer the ABI preserves needed; query it first. */
+            size_t reported = needed;
+            status = call(x, d, m, r, buffer + 1, capacity, &reported, &detail);
+            assert(reported == needed);
+            assert(status == (capacity < needed ? 2 : 0));
+            assert(buffer[0] == '!');
+            for (size_t j = capacity + 1U; j < sizeof buffer; ++j) { assert(buffer[j] == '!'); }
+            if (status == 0) { assert(memcmp(buffer + 1, c[6], needed) == 0); }
+            else { for (size_t j = 1U; j <= capacity; ++j) { assert(buffer[j] == '!'); } }
+        }
+        return;
+    }
+    if (strcmp(c[0], "round_decimals") == 0) {
+        status = rm_rounding_round_decimals_f32(x, (int32_t)strtol(c[3], NULL, 10), m, r, &out, &detail);
+    } else if (strcmp(c[0], "round_significant") == 0) {
+        status = rm_rounding_round_significant_f32(x, (uint32_t)strtoul(c[3], NULL, 10), m, r, &out, &detail);
+    } else {
+        assert(strcmp(c[0], "round_to_multiple") == 0);
+        status = rm_rounding_round_to_multiple_f32(x, strtof(c[3], NULL), m, r, &out, &detail);
+    }
+    if (strcmp(c[6], "overflow") == 0) {
+        assert(status == 3 && detail.kind == 3);
+        assert(strcmp((const char *)detail.argument, c[0]) == 0);
+    } else {
+        float want = strtof(c[6], NULL);
+        assert(status == 0);
+        assert(memcmp(&out, &want, sizeof out) == 0);
+    }
+}
+
+static void input_32(void) {
+    float out = 19;
+    float bad[] = {NAN, INFINITY, -INFINITY};
+    rm_rounding_detail detail = {0};
+    uint8_t buffer[32];
+    size_t needed = 0;
+    for (size_t i = 0; i < 3U; ++i) {
+        input_detail(rm_rounding_round_decimals_f32(bad[i], 1, 0, 0, &out, &detail), &detail, "x");
+        input_detail(rm_rounding_round_significant_f32(bad[i], 1U, 0, 0, &out, &detail), &detail, "x");
+        input_detail(rm_rounding_round_to_multiple_f32(bad[i], 1, 0, 0, &out, &detail), &detail, "x");
+        input_detail(rm_rounding_write_fixed_f32(bad[i], 1U, 0, 0, buffer, sizeof buffer, &needed, &detail), &detail, "x");
+        input_detail(rm_rounding_write_scientific_f32(bad[i], 1U, 0, 0, buffer, sizeof buffer, &needed, &detail), &detail, "x");
+    }
+    int32_t decimals[] = {1101, -1101, INT32_MIN, INT32_MAX};
+    for (size_t i = 0; i < 4U; ++i) {
+        input_detail(rm_rounding_round_decimals_f32(1, decimals[i], 0, 0, &out, &detail), &detail, "decimals");
+    }
+    input_detail(rm_rounding_round_significant_f32(1, 0U, 0, 0, &out, &detail), &detail, "figures");
+    float steps[] = {0, -1, NAN, INFINITY, -INFINITY};
+    for (size_t i = 0; i < 5U; ++i) {
+        input_detail(rm_rounding_round_to_multiple_f32(1, steps[i], 0, 0, &out, &detail), &detail, "step");
+    }
+    input_detail(rm_rounding_write_fixed_f32(1, 1101U, 0, 0, buffer, sizeof buffer, &needed, &detail), &detail, "decimals");
+    input_detail(rm_rounding_write_scientific_f32(1, 1101U, 0, 0, buffer, sizeof buffer, &needed, &detail), &detail, "decimals");
+}
+
+static void fresh_points(void) {
+    FILE *points = fopen("tests/sverif/generated/fresh_points.tsv", "r");
+    char line[8192];
+    size_t count = 0;
+    unsigned int surfaces = 0;
+    assert(points != NULL);
+    assert(fgets(line, (int)sizeof line, points) != NULL);
+    assert(fgets(line, (int)sizeof line, points) != NULL);
+    while (fgets(line, (int)sizeof line, points) != NULL) {
+        char *c[8];
+        line[strcspn(line, "\r\n")] = '\0';
+        c[0] = strtok(line, "\t");
+        assert(c[0] != NULL);
+        for (size_t i = 1; i < 8U; ++i) { c[i] = strtok(NULL, "\t"); assert(c[i] != NULL); }
+        if (strcmp(c[1], "i64") == 0) {
+            int64_t out = 0;
+            assert(rm_rounding_divide_rounded((int64_t)strtoll(c[2], NULL, 10),
+                (int64_t)strtoll(c[3], NULL, 10), fresh_mode(c[4]), &out, NULL) == 0);
+            assert(out == (int64_t)strtoll(c[6], NULL, 10));
+            surfaces |= 1U << 10;
+        } else {
+            const char *const names[] = {"round_decimals", "round_significant", "round_to_multiple", "write_fixed", "write_scientific"};
+            int small = strcmp(c[1], "f32") == 0;
+            assert(small || strcmp(c[1], "f64") == 0);
+            for (unsigned int i = 0; i < 5U; ++i) {
+                if (strcmp(c[0], names[i]) == 0) { surfaces |= 1U << (i + (small ? 5U : 0U)); }
+            }
+            if (small) { fresh_32(c); } else { fresh_64(c); }
+        }
+        ++count;
+    }
+    assert(!ferror(points));
+    assert(fclose(points) == 0);
+    assert(count > 0 && surfaces == 2047U);
+    input_64();
+    input_32();
+    printf("C: replayed %zu fresh points; all 11 surfaces, writer capacities and input errors passed\n", count);
+}
+
 int main(void) {
+    fresh_points();
     scalar_exports();
     text_exports();
     return 0;

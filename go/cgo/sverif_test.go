@@ -1,6 +1,6 @@
 //go:build cgo
 
-package roundingcgo
+package roundingcgo_test
 
 import (
 	"encoding/csv"
