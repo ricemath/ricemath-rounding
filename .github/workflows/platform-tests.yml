@@ -124,13 +124,17 @@ jobs:
               # Split optional flags into arguments without evaluating shell code or globs.
               set -f
               set -- $EXTRA_ARGS
+              set +f
               cargo test --release --locked -j 2 --workspace --exclude "$CRATE_NAME" --exclude "$WASM_PACKAGE" --lib --test contract --test fixtures "$@"
               cargo package --no-verify --allow-dirty --locked
               package_root="${CARGO_TARGET_DIR:-target}/package"
+              set +f
               set -- "$package_root"/"$CRATE_NAME"-*.crate
-              if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then echo "expected exactly one .crate file"; exit 1; fi
+              if [ "$#" -ne 1 ]; then echo "expected exactly one .crate file"; echo "reason: found $# .crate files for $CRATE_NAME in $package_root"; exit 1; fi
+              if [ ! -f "$1" ]; then echo "reason: $1 is not a regular file"; exit 1; fi
               mkdir -p /tmp/unpacked
               tar -xzf "$1" -C /tmp/unpacked
+              set +f
               (cd /tmp/unpacked/"$CRATE_NAME"-* && CARGO_TARGET_DIR="$PWD_WORK/target/package-test" cargo test --release)
               cargo build --release --locked -j 2 -p "$C_LIBRARY_PACKAGE"
               library="target/release/lib$(printf "%s" "$C_LIBRARY_PACKAGE" | tr - _).a"
@@ -154,6 +158,17 @@ jobs:
         with:
           tool: cross
       - run: cargo fetch --locked
+      - name: Register QEMU emulators for foreign architectures
+        run: docker run --privileged --rm tonistiigi/binfmt --install all
+      - name: Check emulator version is 8 or later
+        if: matrix.target == 's390x-unknown-linux-gnu' || matrix.target == 'powerpc64le-unknown-linux-gnu'
+        shell: bash
+        run: |
+          version_text="$(docker run --rm --privileged tonistiigi/binfmt --version)"
+          echo "$version_text"
+          major="$(printf '%s\n' "$version_text" | grep -Eo '[0-9]+(\.[0-9]+)+' | head -n 1 | cut -d. -f1 || true)"
+          if [ -z "$major" ]; then echo "reason: no emulator version found in the binfmt output"; exit 1; fi
+          if [ "$major" -lt 8 ]; then echo "reason: emulator major version $major is below 8"; exit 1; fi
       - name: Test root package under cross and QEMU
         shell: bash
         env:

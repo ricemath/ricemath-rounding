@@ -4,6 +4,8 @@
 
 - Test the unpacked crate package in the gate and on each platform job. The package leaves out `tests/c_archives.rs`, `tests/release_files.rs`, `tests/shared_workflows.rs` and `tests/bibliography/`, which read repository files; the gate still runs them.
 
+- Fix the platform tests. The Alpine job turns off glob expansion only while it splits the extra flags, so it finds the `.crate` file. The emulated jobs register QEMU with `tonistiigi/binfmt` before the tests, and the s390x and powerpc64le jobs check that the emulator is version 8 or later. `tests/platform_test_script.rs` checks both.
+
 - Add `tools/check_language_functions.py` and `docs/language-coverage.md`: the gate fails when a language folder lacks a function of the C header and has no listed reason.
 
 - Add one `spec/<function>.yaml` for each public function, `tools/check_specs.py` and `docs/validation-report.json`, which the gate makes again with `examples/validation_report.rs`.
