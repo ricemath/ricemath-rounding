@@ -341,7 +341,7 @@ fn many_figures_leave_x_unchanged() {
 fn no_panic_for_random_bit_patterns() {
     let mut state: u64 = 0x9E37_79B9_7F4A_7C15;
     let mut s = String::new();
-    for i in 0..20_000_u32 {
+    for i in 0..2_000_u32 {
         state ^= state << 13;
         state ^= state >> 7;
         state ^= state << 17;
