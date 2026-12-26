@@ -225,7 +225,10 @@ static void fresh_points(void) {
     assert(fgets(line, (int)sizeof line, points) != NULL);
     while (fgets(line, (int)sizeof line, points) != NULL) {
         char *c[8];
-        line[strcspn(line, "\r\n")] = '\0';
+        for (size_t i = 0; i < sizeof line; ++i) {
+            if (line[i] == '\0') { break; }
+            if (line[i] == '\r' || line[i] == '\n') { line[i] = '\0'; break; }
+        }
         c[0] = strtok(line, "\t");
         assert(c[0] != NULL);
         for (size_t i = 1; i < 8U; ++i) { c[i] = strtok(NULL, "\t"); assert(c[i] != NULL); }

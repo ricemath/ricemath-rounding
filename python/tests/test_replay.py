@@ -100,15 +100,14 @@ class Tests(unittest.TestCase):
             calls = []
             for fn in (*ROUND, "write_fixed", "write_scientific"):
                 f = getattr(r, fn + suffix)
-                for x in (math.nan, math.inf, -math.inf):
-                    calls.append(("x", partial(f, x, 1)))
-            for d in (1101, -1101, -(2**31), 2**31 - 1):
-                calls.append(("decimals", partial(getattr(r, "round_decimals" + suffix), 1.5, d)))
+                calls.extend(("x", partial(f, x, 1)) for x in (math.nan, math.inf, -math.inf))
+            calls.extend(("decimals", partial(getattr(r, "round_decimals" + suffix), 1.5, d))
+                         for d in (1101, -1101, -(2**31), 2**31 - 1))
             calls.append(("figures", partial(getattr(r, "round_significant" + suffix), 1.5, 0)))
-            for step in (0.0, -1.0, math.nan, math.inf, -math.inf):
-                calls.append(("step", partial(getattr(r, "round_to_multiple" + suffix), 1.5, step)))
-            for fn in ("write_fixed", "write_scientific"):
-                calls.append(("decimals", partial(getattr(r, fn + suffix), 1.5, 1101)))
+            calls.extend(("step", partial(getattr(r, "round_to_multiple" + suffix), 1.5, step))
+                         for step in (0.0, -1.0, math.nan, math.inf, -math.inf))
+            calls.extend(("decimals", partial(getattr(r, fn + suffix), 1.5, 1101))
+                         for fn in ("write_fixed", "write_scientific"))
             for name, call in calls:
                 with self.assertRaises(r.RoundingError) as cm:
                     call()
