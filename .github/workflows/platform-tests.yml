@@ -131,7 +131,7 @@ jobs:
               set +f
               set -- "$package_root"/"$CRATE_NAME"-*.crate
               if [ "$#" -ne 1 ]; then echo "expected exactly one .crate file"; echo "reason: found $# .crate files for $CRATE_NAME in $package_root"; exit 1; fi
-              if [ ! -f "$1" ]; then echo "expected exactly one .crate file"; echo "reason: $1 is not a regular file"; exit 1; fi
+              if [ ! -f "$1" ]; then echo "reason: $1 is not a regular file"; exit 1; fi
               mkdir -p /tmp/unpacked
               tar -xzf "$1" -C /tmp/unpacked
               set +f
