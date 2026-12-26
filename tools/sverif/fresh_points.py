@@ -28,6 +28,8 @@ def load_oracle():
     """Import the oracle module of the crate by its path."""
     path = ROOT / "tools" / "oracle" / "gen_fixtures.py"
     spec = importlib.util.spec_from_file_location("gen_fixtures", path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"cannot load {path}")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -82,8 +84,8 @@ def reads(ty, x):
 def check_mpmath(ty, d, got):
     """Check a normal f64 result again with mpmath (round to nearest, 53 bits)."""
     if ty == "f64" and d != 0 and 1e-300 < abs(got) < 1e300:
-        mpmath.mp.prec = 53
-        assert float(mpmath.mpf(str(d))) == got, (d, got)
+        with mpmath.workprec(53):
+            assert float(mpmath.mpf(str(d))) == got, (d, got)
 
 
 def decimals_value(ty, x, places, rule, reading):
