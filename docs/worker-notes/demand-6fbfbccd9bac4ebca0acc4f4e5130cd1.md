@@ -6,3 +6,4 @@ The existing replay tests use the main fixtures only. The C contract leaves need
 Python fresh-point and input-error tests are written. The first run needs the C library built. Go pure and cgo tests now read the TSV by path; wasm replay now checks fresh points with signed-zero-sensitive equality.
 Python focused tests pass in 0.112 s. C strict compilation passes; its first replay found integer overflow rows, so I added explicit overflow-kind and function-name checks to C and Go replay tests.
 All five fresh-point replays pass: C 5810 rows, Python two focused tests, Go pure 0.046 s, Go cgo 0.073 s, and wasm 5810 rows. The full gate is running. Short-buffer needed output remains a contract difference from criterion 2.
+The first gate stopped at C lint. I split replay helpers to meet the complexity limit and compare float bits through integer copies. Clang-tidy now passes. Python lint and mypy pass; Go lint requested switch dispatch, which is fixed.
