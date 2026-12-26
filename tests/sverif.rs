@@ -705,13 +705,40 @@ fn draw(state: &mut u64) -> u64 {
 // D2.1: 300 distinct exact binary rational inputs per mode, with integer expectations.
 #[test]
 fn decimal_integer_oracle_300_points_per_mode() {
-    for (_, m) in MODES {
-        for n in -150..150 {
+    let fixture: std::collections::HashSet<(u64, &str)> = common::rows("round_decimals")
+        .iter()
+        .filter(|row| row.args[0] == "f64" && row.args[2] == "0" && row.args[4] == "exact")
+        .map(|row| (row.args[1].parse::<f64>().unwrap().to_bits(), row.args[3]))
+        .collect();
+    for (name, m) in MODES {
+        let mut count = 0;
+        for index in 0..600 {
+            let n = if index % 2 == 0 {
+                index / 2
+            } else {
+                -(index / 2) - 1
+            };
             let numerator = n * 37 + 11;
             let x = f64::from(numerator) / 8.0;
+            if fixture.contains(&(x.to_bits(), name)) {
+                continue;
+            }
             let want = f64::from(i32::try_from(integer_rule(i64::from(numerator), 8, m)).unwrap());
-            assert_eq!(round_decimals(x, 0, m, Reading::Exact).unwrap(), want);
+            let want = if want.to_bits() == 0 {
+                want.copysign(x)
+            } else {
+                want
+            };
+            assert_eq!(
+                round_decimals(x, 0, m, Reading::Exact).unwrap().to_bits(),
+                want.to_bits()
+            );
+            count += 1;
+            if count == 300 {
+                break;
+            }
         }
+        assert_eq!(count, 300, "{name}");
     }
 }
 
@@ -886,19 +913,45 @@ fn unit_bounds_half_unit_bounds_and_conservation(m: Mode) {
 // D4.12: both text formats have identical integer digits after shifting the decimal point.
 #[test]
 fn fixed_and_scientific_describe_the_same_decimal() {
-    for n in 1000..3000 {
+    for n in -1000_i32..1000 {
         let x = f64::from(n) / 8.0;
+        let decimals = if n.abs() >= 800 {
+            4
+        } else if n.abs() >= 80 {
+            3
+        } else if n.abs() >= 8 {
+            2
+        } else {
+            1
+        };
         for (_, m) in MODES {
             for r in [Reading::Exact, Reading::Shortest] {
                 let (mut a, mut b) = (String::new(), String::new());
                 write_fixed(x, 2, m, r, &mut a).unwrap();
-                write_scientific(x, 4, m, r, &mut b).unwrap();
-                let (digits, exponent) = b.split_once('e').unwrap();
-                assert_eq!(exponent, "2");
-                assert_eq!(a.replace('.', ""), digits.replace('.', ""));
+                write_scientific(x, decimals, m, r, &mut b).unwrap();
+                assert_eq!(decimal_parts(&a), decimal_parts(&b), "{x} {m:?} {r:?}");
             }
         }
     }
+}
+
+/// Canonical integer digits and power of ten, with no float parse or rounding.
+#[cfg(test)]
+fn decimal_parts(text: &str) -> (i64, i32) {
+    let (mantissa, exponent) = text.split_once('e').unwrap_or((text, "0"));
+    let fraction = mantissa
+        .split_once('.')
+        .map_or(0, |(_, digits)| digits.len());
+    let mut coefficient = mantissa.replace('.', "").parse::<i64>().unwrap();
+    let mut exponent = exponent.parse::<i32>().unwrap() - i32::try_from(fraction).unwrap();
+    if coefficient == 0 {
+        return (0, 0);
+    }
+    while coefficient % 10 == 0 {
+        coefficient /= 10;
+        exponent += 1;
+    }
+    (coefficient, exponent)
 }
 
 // D4.13, D4.21: signed remainder identity and half-mode differences only at exact ties.
@@ -1014,7 +1067,7 @@ fn f32_overflow_has_f64_counterparts() {
     for (x, step) in [
         (f32::MAX, 1e38_f32),
         (3e38_f32, 2.5e38_f32),
-        (3e38_f32, 2e38_f32),
+        (f32::MAX, 3e38_f32),
     ] {
         assert!(matches!(
             round_to_multiple(x, step, Mode::Up, Reading::Shortest),
