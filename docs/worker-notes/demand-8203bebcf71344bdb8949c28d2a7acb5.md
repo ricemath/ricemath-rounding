@@ -1,0 +1,1 @@
+- Plan: fix Alpine set -f/set +f ordering in .github/workflows/platform-tests.yml; add binfmt install + version check step for emulated jobs; add Rust test under tests/ proving both; keep gate green.
