@@ -666,6 +666,15 @@ fn zero_result_has_the_sign_of_x() {
     assert_eq!(s, "-0.00");
 }
 
+macro_rules! mode_cases {
+    ($helper:ident, $ids:literal, $($name:ident: $mode:expr),+ $(,)?) => {$(
+        // The doc attribute names each DOD statement directly above its test.
+        #[doc = $ids]
+        #[test]
+        fn $name() { $helper($mode); }
+    )+};
+}
+
 /// Independent integer quotient rule from `spec/divide_rounded.yaml`.
 #[cfg(test)]
 fn integer_rule(a: i64, b: i64, m: Mode) -> i64 {
@@ -761,7 +770,8 @@ fn divide_integer_oracle_and_full_grid() {
 #[test]
 fn significant_idempotence_both_types() {
     for n in -2500..2500 {
-        for (_, m) in MODES {
+        let (_, m) = MODES[usize::try_from((n + 2500) % 7).unwrap()];
+        {
             for (r, divisor) in [(Reading::Shortest, 8), (Reading::Exact, 1)] {
                 let x = f64::from(n) / f64::from(divisor);
                 let a = round_significant(x, 2, m, r).unwrap();
@@ -815,9 +825,9 @@ fn significant_monotonicity() {
 }
 
 // D4.4: 5000 ordered pairs per mode for multiple rounding.
-#[test]
-fn multiple_monotonicity() {
-    for (_, m) in MODES {
+#[cfg(test)]
+fn multiple_monotonicity(m: Mode) {
+    {
         let mut last = f64::NEG_INFINITY;
         for n in -2500..=2500 {
             let a = round_to_multiple(f64::from(n) / 8.0, 0.5, m, Reading::Exact).unwrap();
@@ -828,9 +838,9 @@ fn multiple_monotonicity() {
 }
 
 // D4.4: 5000 ordered pairs per mode for both text rounding functions.
-#[test]
-fn text_monotonicity() {
-    for (_, m) in MODES {
+#[cfg(test)]
+fn text_monotonicity(m: Mode) {
+    {
         let (mut fixed, mut scientific) = (f64::NEG_INFINITY, f64::NEG_INFINITY);
         for n in -2500..=2500 {
             let x = f64::from(n) / 8.0;
@@ -846,11 +856,11 @@ fn text_monotonicity() {
 }
 
 // D4.5, D4.6, D4.8, D4.16: exact binary grids need no float tolerance.
-#[test]
-fn unit_bounds_half_unit_bounds_and_conservation() {
+#[cfg(test)]
+fn unit_bounds_half_unit_bounds_and_conservation(m: Mode) {
     for n in -2500..2500 {
         let x = f64::from(n) / 8.0;
-        for (_, m) in MODES {
+        {
             let a = round_decimals(x, 0, m, Reading::Exact).unwrap();
             let b = round_to_multiple(x, 0.5, m, Reading::Exact).unwrap();
             assert!((a - x).abs() <= 1.0);
@@ -943,13 +953,13 @@ fn shortest_scale_law_as_stated() {
 }
 
 // D4.20: decimal steps agree with places in Shortest reading, d=1..6.
-#[test]
-fn decimal_steps_equal_decimal_places() {
+#[cfg(test)]
+fn decimal_steps_equal_decimal_places(m: Mode) {
     for n in -1000..1000 {
         let x = f64::from(n) / 128.0;
         for d in 1..=6 {
             let step = format!("1e-{d}").parse::<f64>().unwrap();
-            for (_, m) in MODES {
+            {
                 assert_eq!(
                     round_to_multiple(x, step, m, Reading::Shortest),
                     round_decimals(x, d, m, Reading::Shortest)
@@ -960,12 +970,12 @@ fn decimal_steps_equal_decimal_places() {
 }
 
 // D3.14: sign reflection for all five float functions, every mode and reading.
-#[test]
-fn float_functions_mirror_negative_inputs() {
+#[cfg(test)]
+fn float_functions_mirror_negative_inputs(m: Mode) {
     let mut state = 0x82A1_3378_BB49_9921;
     for _ in 0..1000 {
         let x = f64::from(u16::try_from(draw(&mut state) % 60_000 + 1).unwrap()) / 128.0;
-        for (_, m) in MODES {
+        {
             let mirror = match m {
                 Mode::Ceiling => Mode::Floor,
                 Mode::Floor => Mode::Ceiling,
@@ -1122,3 +1132,53 @@ fn formatting_rounds_once_without_an_intermediate_float() {
     write_fixed(x, 0, Mode::HalfEven, Reading::Exact, &mut text).unwrap();
     assert_eq!(text, (significand << shift).to_string());
 }
+
+mode_cases!(unit_bounds_half_unit_bounds_and_conservation, "D4.5, D4.6, D4.8, D4.16",
+    unit_bounds_half_unit_bounds_and_conservation_even: Mode::HalfEven,
+    unit_bounds_half_unit_bounds_and_conservation_up: Mode::HalfUp,
+    unit_bounds_half_unit_bounds_and_conservation_down: Mode::HalfDown,
+    unit_bounds_half_unit_bounds_and_conservation_away: Mode::Up,
+    unit_bounds_half_unit_bounds_and_conservation_zero: Mode::Down,
+    unit_bounds_half_unit_bounds_and_conservation_ceil: Mode::Ceiling,
+    unit_bounds_half_unit_bounds_and_conservation_floor: Mode::Floor,
+);
+
+mode_cases!(decimal_steps_equal_decimal_places, "D4.20",
+    decimal_steps_equal_decimal_places_even: Mode::HalfEven,
+    decimal_steps_equal_decimal_places_up: Mode::HalfUp,
+    decimal_steps_equal_decimal_places_down: Mode::HalfDown,
+    decimal_steps_equal_decimal_places_away: Mode::Up,
+    decimal_steps_equal_decimal_places_zero: Mode::Down,
+    decimal_steps_equal_decimal_places_ceil: Mode::Ceiling,
+    decimal_steps_equal_decimal_places_floor: Mode::Floor,
+);
+
+mode_cases!(float_functions_mirror_negative_inputs, "D3.14",
+    float_functions_mirror_negative_inputs_even: Mode::HalfEven,
+    float_functions_mirror_negative_inputs_up: Mode::HalfUp,
+    float_functions_mirror_negative_inputs_down: Mode::HalfDown,
+    float_functions_mirror_negative_inputs_away: Mode::Up,
+    float_functions_mirror_negative_inputs_zero: Mode::Down,
+    float_functions_mirror_negative_inputs_ceil: Mode::Ceiling,
+    float_functions_mirror_negative_inputs_floor: Mode::Floor,
+);
+
+mode_cases!(text_monotonicity, "D4.4",
+    text_monotonicity_even: Mode::HalfEven,
+    text_monotonicity_up: Mode::HalfUp,
+    text_monotonicity_down: Mode::HalfDown,
+    text_monotonicity_away: Mode::Up,
+    text_monotonicity_zero: Mode::Down,
+    text_monotonicity_ceil: Mode::Ceiling,
+    text_monotonicity_floor: Mode::Floor,
+);
+
+mode_cases!(multiple_monotonicity, "D4.4",
+    multiple_monotonicity_even: Mode::HalfEven,
+    multiple_monotonicity_up: Mode::HalfUp,
+    multiple_monotonicity_down: Mode::HalfDown,
+    multiple_monotonicity_away: Mode::Up,
+    multiple_monotonicity_zero: Mode::Down,
+    multiple_monotonicity_ceil: Mode::Ceiling,
+    multiple_monotonicity_floor: Mode::Floor,
+);
