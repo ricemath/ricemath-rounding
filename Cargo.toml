@@ -15,6 +15,7 @@ include = [
     "!/tests/c_archives.rs",
     "!/tests/release_files.rs",
     "!/tests/shared_workflows.rs",
+    "!/tests/platform_test_script.rs",
     "!/tests/bibliography/**",
     "/examples/**",
     "/README.md",
