@@ -334,6 +334,9 @@ fn multiple_of<T: Float>(x: T, step: T, mode: Mode, reading: Reading) -> Option<
 /// work. For whole numbers use [`divide_rounded`]. The work is
 /// [long division](https://en.wikipedia.org/wiki/Long_division) of big integers.
 ///
+/// # Number type
+/// It works in the caller's number type `T`, with no formula that uses f64 coefficients, and it rounds once.
+///
 /// # References
 /// Method: `docs/methods/multiple.md#round_to_multiple`.
 /// Sources: Long division (not read); decimal: Decimal fixed-point and floating-point arithmetic (documentation) (not read).
@@ -391,6 +394,9 @@ pub fn round_to_multiple<T: Float>(
 /// [`round_decimals`](crate::round_decimals). The method is
 /// [integer division](https://en.wikipedia.org/wiki/Euclidean_division) with a
 /// chosen rounding of the quotient.
+///
+/// # Number type
+/// It works in `i64` whole numbers and uses no float.
 ///
 /// # References
 /// Method: `docs/methods/multiple.md#divide_rounded`.

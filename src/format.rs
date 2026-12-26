@@ -140,6 +140,9 @@ fn digits<W: Write>(
 /// Use [`write_scientific`] for scientific notation. The text comes from one
 /// [rounding](https://en.wikipedia.org/wiki/Rounding) of the digits.
 ///
+/// # Number type
+/// It works in the caller's number type `T`, with no formula that uses f64 coefficients, and it rounds once.
+///
 /// # References
 /// Method: `docs/methods/format.md#write_fixed`.
 /// Sources: Rounding (not read); decimal: Decimal fixed-point and floating-point arithmetic (documentation) (not read).
@@ -204,6 +207,9 @@ pub fn write_fixed<T: Float, W: Write>(
 /// # How it fits
 /// It is the scientific partner of [`write_fixed`]. To keep the digits as a float, use
 /// [`round_significant`](crate::round_significant).
+///
+/// # Number type
+/// It works in the caller's number type `T`, with no formula that uses f64 coefficients, and it rounds once.
 ///
 /// # References
 /// Method: `docs/methods/format.md#write_scientific`.

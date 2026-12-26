@@ -135,6 +135,9 @@ impl Digits {
 /// `-`[`MAX_DECIMALS`]`..=`[`MAX_DECIMALS`], and [`Error::Overflow`] when the result is not
 /// finite.
 ///
+/// # Number type
+/// It works in the caller's number type `T`, with no formula that uses f64 coefficients, and it rounds once.
+///
 /// # References
 /// Method: `docs/methods/decimals.md#round_decimals`.
 /// Sources: Rounding (not read); decimal: Decimal fixed-point and floating-point arithmetic (documentation) (not read).
