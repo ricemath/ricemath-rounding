@@ -150,23 +150,24 @@ fn fresh_points_are_not_fixture_rows() {
     let head = POINTS.lines().next().unwrap();
     assert!(head.starts_with("# generator: tools/sverif/fresh_points.py 20"), "{head}");
     assert!(head.contains(" mpmath "), "{head}");
-    for r in common::rows("divide_rounded") {
-        for c in points("divide_rounded") {
-            assert!(
-                !(c[2] == r.args[0] && c[3] == r.args[1] && c[4] == r.args[2]),
-                "{c:?}"
-            );
-        }
+    let divide: std::collections::HashSet<[&str; 3]> = common::rows("divide_rounded")
+        .iter()
+        .map(|r| [r.args[0], r.args[1], r.args[2]])
+        .collect();
+    for c in points("divide_rounded") {
+        assert!(!divide.contains(&[c[2], c[3], c[4]]), "{c:?}");
     }
-    for r in common::rows("round_decimals") {
-        let x: f64 = r.args[1].parse().unwrap();
-        for c in points("round_decimals").iter().filter(|c| c[1] == r.args[0]) {
-            let same_row = c[2].parse::<f64>().unwrap() == x
-                && c[3] == r.args[2]
-                && c[4] == r.args[3]
-                && c[5] == r.args[4];
-            assert!(!same_row, "{c:?}");
-        }
+    let float: std::collections::HashSet<(&str, u64, &str, &str, &str)> =
+        common::rows("round_decimals")
+            .iter()
+            .map(|r| {
+                let bits = r.args[1].parse::<f64>().unwrap().to_bits();
+                (r.args[0], bits, r.args[2], r.args[3], r.args[4])
+            })
+            .collect();
+    for c in points("round_decimals") {
+        let bits = c[2].parse::<f64>().unwrap().to_bits();
+        assert!(!float.contains(&(c[1], bits, c[3], c[4], c[5])), "{c:?}");
     }
 }
 
@@ -301,7 +302,7 @@ fn carry_over_a_power_of_ten() {
 #[test]
 fn overflow_when_the_result_is_not_finite() {
     let up = (Mode::Up, Reading::Exact);
-    assert!(matches!(round_decimals(f32::MAX, -1, up.0, up.1), Err(Error::Overflow { .. })));
+    assert!(matches!(round_decimals(f32::MAX, -38, up.0, up.1), Err(Error::Overflow { .. })));
     assert!(matches!(round_decimals(f64::MAX, -308, up.0, up.1), Err(Error::Overflow { .. })));
     assert!(matches!(round_significant(f32::MAX, 1, up.0, up.1), Err(Error::Overflow { .. })));
     assert!(matches!(round_significant(f64::MAX, 1, up.0, up.1), Err(Error::Overflow { .. })));

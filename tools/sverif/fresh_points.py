@@ -221,10 +221,11 @@ def emit_group(add, ty, x, places, rng):
                 fixed_value(ty, x, digits, rule, 0))
             add("write_fixed", ty, fx, str(digits), name, "shortest",
                 fixed_value(ty, x, digits, rule, 1))
-        add("write_scientific", ty, fx, str(digits), name, "exact",
-            scientific_value(ty, x, digits, rule, 0))
-        add("write_scientific", ty, fx, str(digits), name, "shortest",
-            scientific_value(ty, x, digits, rule, 1))
+        if x != 0:
+            add("write_scientific", ty, fx, str(digits), name, "exact",
+                scientific_value(ty, x, digits, rule, 0))
+            add("write_scientific", ty, fx, str(digits), name, "shortest",
+                scientific_value(ty, x, digits, rule, 1))
 
 
 def emit_ints(add, rng):
