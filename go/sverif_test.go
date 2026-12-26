@@ -64,11 +64,21 @@ func TestFreshPoints(t *testing.T) {
 		if row[0] == "divide_rounded" {
 			a, ea := strconv.ParseInt(row[2], 10, 64)
 			b, eb := strconv.ParseInt(row[3], 10, 64)
-			want, ew := strconv.ParseInt(row[6], 10, 64)
-			if err := errors.Join(ea, eb, ew); err != nil {
+			if err := errors.Join(ea, eb); err != nil {
 				t.Fatal(err)
 			}
 			got, err := rounding.DivideRounded(a, b, freshMode(t, row[4]))
+			if row[6] == "overflow" {
+				var e *rounding.OverflowError
+				if !errors.As(err, &e) || e.Function != row[0] {
+					t.Fatalf("%v: %v", row, err)
+				}
+				continue
+			}
+			want, ew := strconv.ParseInt(row[6], 10, 64)
+			if ew != nil {
+				t.Fatal(ew)
+			}
 			if err != nil || got != want {
 				t.Fatalf("%v: %d %v", row, got, err)
 			}

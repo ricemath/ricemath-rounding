@@ -231,9 +231,16 @@ static void fresh_points(void) {
         for (size_t i = 1; i < 8U; ++i) { c[i] = strtok(NULL, "\t"); assert(c[i] != NULL); }
         if (strcmp(c[1], "i64") == 0) {
             int64_t out = 0;
-            assert(rm_rounding_divide_rounded((int64_t)strtoll(c[2], NULL, 10),
-                (int64_t)strtoll(c[3], NULL, 10), fresh_mode(c[4]), &out, NULL) == 0);
-            assert(out == (int64_t)strtoll(c[6], NULL, 10));
+            rm_rounding_detail detail = {0};
+            int32_t status = rm_rounding_divide_rounded((int64_t)strtoll(c[2], NULL, 10),
+                (int64_t)strtoll(c[3], NULL, 10), fresh_mode(c[4]), &out, &detail);
+            if (strcmp(c[6], "overflow") == 0) {
+                assert(status == 3 && detail.kind == 3);
+                assert(strcmp((const char *)detail.argument, "divide_rounded") == 0);
+            } else {
+                assert(status == 0);
+                assert(out == (int64_t)strtoll(c[6], NULL, 10));
+            }
             surfaces |= 1U << 10;
         } else {
             const char *const names[] = {"round_decimals", "round_significant", "round_to_multiple", "write_fixed", "write_scientific"};
