@@ -61,7 +61,8 @@ func TestFreshPoints(t *testing.T) {
 	counts := make(map[string]int)
 	for _, row := range freshRows(t) {
 		counts[row[0]+row[1]]++
-		if row[0] == "divide_rounded" {
+		switch {
+		case row[0] == "divide_rounded":
 			a, ea := strconv.ParseInt(row[2], 10, 64)
 			b, eb := strconv.ParseInt(row[3], 10, 64)
 			if err := errors.Join(ea, eb); err != nil {
@@ -82,9 +83,9 @@ func TestFreshPoints(t *testing.T) {
 			if err != nil || got != want {
 				t.Fatalf("%v: %d %v", row, got, err)
 			}
-		} else if row[1] == "f32" {
+		case row[1] == "f32":
 			fresh32(t, row)
-		} else {
+		default:
 			fresh64(t, row)
 		}
 	}
