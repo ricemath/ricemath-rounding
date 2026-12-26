@@ -59,7 +59,10 @@ fn points(function: &str) -> Vec<Vec<&'static str>> {
 #[cfg(test)]
 fn same<T: Float>(got: Result<T, Error>, oracle: &str, what: &[&str]) {
     if oracle == "overflow" {
-        assert!(matches!(got, Err(Error::Overflow { .. })), "{what:?} {got:?}");
+        assert!(
+            matches!(got, Err(Error::Overflow { .. })),
+            "{what:?} {got:?}"
+        );
     } else {
         let want = T::parse(oracle).unwrap();
         assert_eq!(got.unwrap().to_string(), want.to_string(), "{what:?}");
@@ -148,7 +151,10 @@ fn fresh_write_scientific_text() {
 #[test]
 fn fresh_points_are_not_fixture_rows() {
     let head = POINTS.lines().next().unwrap();
-    assert!(head.starts_with("# generator: tools/sverif/fresh_points.py 20"), "{head}");
+    assert!(
+        head.starts_with("# generator: tools/sverif/fresh_points.py 20"),
+        "{head}"
+    );
     assert!(head.contains(" mpmath "), "{head}");
     let divide: std::collections::HashSet<[&str; 3]> = common::rows("divide_rounded")
         .iter()
@@ -209,7 +215,11 @@ fn argument_ranges_name_the_argument() {
     assert!(round_significant(1.5, 1, m, r).is_ok());
     assert_eq!(round_significant(1.5, u32::MAX, m, r), Ok(1.5));
     for step in [0.0, -1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
-        assert_eq!(name(round_to_multiple(1.5, step, m, r)), Some("step"), "{step}");
+        assert_eq!(
+            name(round_to_multiple(1.5, step, m, r)),
+            Some("step"),
+            "{step}"
+        );
     }
     let mut s = String::new();
     assert!(write_fixed(1.5, 1100, m, r, &mut s).is_ok());
@@ -221,7 +231,10 @@ fn argument_ranges_name_the_argument() {
             divide_rounded(7, 0, mode),
             Err(Error::InvalidInput { name: "b", .. })
         ));
-        assert!(matches!(divide_rounded(i64::MIN, -1, mode), Err(Error::Overflow { .. })));
+        assert!(matches!(
+            divide_rounded(i64::MIN, -1, mode),
+            Err(Error::Overflow { .. })
+        ));
         assert_eq!(divide_rounded(i64::MIN, 1, mode), Ok(i64::MIN));
         assert_eq!(divide_rounded(i64::MAX, -1, mode), Ok(-i64::MAX));
     }
@@ -246,8 +259,16 @@ impl Write for FailAfter {
 fn writer_errors_are_reported_at_each_position() {
     for n in [0, 1, 5] {
         let (m, r) = (Mode::Down, Reading::Exact);
-        assert_eq!(write_fixed(123456.789, 3, m, r, &mut FailAfter(n)), Err(Error::Write), "{n}");
-        assert_eq!(write_scientific(123456.789, 3, m, r, &mut FailAfter(n)), Err(Error::Write), "{n}");
+        assert_eq!(
+            write_fixed(123456.789, 3, m, r, &mut FailAfter(n)),
+            Err(Error::Write),
+            "{n}"
+        );
+        assert_eq!(
+            write_scientific(123456.789, 3, m, r, &mut FailAfter(n)),
+            Err(Error::Write),
+            "{n}"
+        );
     }
 }
 
@@ -292,20 +313,44 @@ fn exact_and_shortest_differ_for_2_675() {
 // D3.25: carries over a power of ten.
 #[test]
 fn carry_over_a_power_of_ten() {
-    assert_eq!(round_decimals(9.995_f64, 2, Mode::Up, Reading::Shortest), Ok(10.0));
-    assert_eq!(round_decimals(99.99_f64, 1, Mode::HalfUp, Reading::Exact), Ok(100.0));
-    assert_eq!(round_decimals(0.9995_f64, 3, Mode::Up, Reading::Shortest), Ok(1.0));
-    assert_eq!(round_significant(9.96_f64, 2, Mode::HalfUp, Reading::Exact), Ok(10.0));
+    assert_eq!(
+        round_decimals(9.995_f64, 2, Mode::Up, Reading::Shortest),
+        Ok(10.0)
+    );
+    assert_eq!(
+        round_decimals(99.99_f64, 1, Mode::HalfUp, Reading::Exact),
+        Ok(100.0)
+    );
+    assert_eq!(
+        round_decimals(0.9995_f64, 3, Mode::Up, Reading::Shortest),
+        Ok(1.0)
+    );
+    assert_eq!(
+        round_significant(9.96_f64, 2, Mode::HalfUp, Reading::Exact),
+        Ok(10.0)
+    );
 }
 
 // D3.17, D3.19: overflow when the result is not finite.
 #[test]
 fn overflow_when_the_result_is_not_finite() {
     let up = (Mode::Up, Reading::Exact);
-    assert!(matches!(round_decimals(f32::MAX, -38, up.0, up.1), Err(Error::Overflow { .. })));
-    assert!(matches!(round_decimals(f64::MAX, -308, up.0, up.1), Err(Error::Overflow { .. })));
-    assert!(matches!(round_significant(f32::MAX, 1, up.0, up.1), Err(Error::Overflow { .. })));
-    assert!(matches!(round_significant(f64::MAX, 1, up.0, up.1), Err(Error::Overflow { .. })));
+    assert!(matches!(
+        round_decimals(f32::MAX, -38, up.0, up.1),
+        Err(Error::Overflow { .. })
+    ));
+    assert!(matches!(
+        round_decimals(f64::MAX, -308, up.0, up.1),
+        Err(Error::Overflow { .. })
+    ));
+    assert!(matches!(
+        round_significant(f32::MAX, 1, up.0, up.1),
+        Err(Error::Overflow { .. })
+    ));
+    assert!(matches!(
+        round_significant(f64::MAX, 1, up.0, up.1),
+        Err(Error::Overflow { .. })
+    ));
 }
 
 // D3.16: the largest finite value is unchanged for decimals >= 0.
@@ -348,7 +393,11 @@ fn no_panic_for_random_bit_patterns() {
         let x = f64::from_bits(state);
         let y = f32::from_bits(u32::try_from(state >> 32).unwrap());
         let (_, m) = MODES[usize::try_from(i % 7).unwrap()];
-        let r = if i % 2 == 0 { Reading::Exact } else { Reading::Shortest };
+        let r = if i % 2 == 0 {
+            Reading::Exact
+        } else {
+            Reading::Shortest
+        };
         let d = i32::try_from(state % 2500).unwrap() - 1250;
         let _ = round_decimals(x, d, m, r);
         let _ = round_decimals(y, d, m, r);
@@ -413,15 +462,25 @@ fn divide_rounded_brackets_and_mirrors() {
 #[cfg(test)]
 fn floor_rule(a: i64, b: i64) -> i64 {
     let q = a / b;
-    if a % b != 0 && ((a < 0) != (b < 0)) { q - 1 } else { q }
+    if a % b != 0 && ((a < 0) != (b < 0)) {
+        q - 1
+    } else {
+        q
+    }
 }
 
 // D3.20, D3.21: the extremes of the multiple buffer.
 #[test]
 fn multiple_at_the_extremes() {
     let (up, ex) = (Mode::Up, Reading::Exact);
-    assert!(matches!(round_to_multiple(f64::MAX, 1e308, up, ex), Err(Error::Overflow { .. })));
-    assert!(matches!(round_to_multiple(f32::MAX, 3e38_f32, up, ex), Err(Error::Overflow { .. })));
+    assert!(matches!(
+        round_to_multiple(f64::MAX, 1e308, up, ex),
+        Err(Error::Overflow { .. })
+    ));
+    assert!(matches!(
+        round_to_multiple(f32::MAX, 3e38_f32, up, ex),
+        Err(Error::Overflow { .. })
+    ));
     for (_, m) in MODES {
         assert!(round_to_multiple(f64::MAX, 5e-324, m, ex).is_ok());
         assert!(round_to_multiple(5e-324, f64::MAX, m, ex).is_ok());
