@@ -150,3 +150,12 @@ fn local_workflow_files_exist_and_no_ci_source_folder_remains() {
     }
     assert!(!std::path::Path::new("docs/sources/ci").exists());
 }
+
+#[test]
+fn platform_tests_test_the_unpacked_package_in_each_job() {
+    let text = read(".github/workflows/platform-tests.yml");
+    assert_eq!(text.matches("tar -xzf").count(), 3);
+    assert_eq!(text.matches("expected exactly one .crate file").count(), 3);
+    assert!(text.contains("cygpath -u"));
+    assert!(text.contains("CROSS_CONFIG"));
+}
