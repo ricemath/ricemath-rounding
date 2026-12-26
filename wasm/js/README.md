@@ -1,6 +1,7 @@
 # @ricemath/rounding
 
-Languages: [Rust](../../README.md) · [C](../../docs/c-api.md) · [Python](../../python/README.md) · [JavaScript](README.md) · [R](../../r/README.md) · [Fortran](../../fortran/README.md) · [COBOL](../../cobol/README.md) · [Java](../../java/README.md) · [C# and .NET](../../csharp/README.md)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-rounding/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-rounding/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-rounding/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-rounding/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-rounding/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-rounding/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-rounding/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-rounding/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-rounding/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-rounding/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-rounding/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-rounding/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-rounding/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-rounding/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-rounding/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-rounding/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-rounding/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-rounding/blob/main/docs/pages/under-construction.md#vb)
+
 
 Decimal rounding of numbers with a stated rule. It runs in Node and in web pages through WebAssembly.
 It has seven modes, including banker's rounding. It reads the exact binary value of a number, or its shortest decimal text.
@@ -75,3 +76,14 @@ The memory of a call is given back after the call, also after an error.
 ## Licence
 
 MIT OR Apache-2.0.
+
+## Release notes
+
+Version 0.1.0 adds all the rounding functions for Node and web pages, with both float sizes and `bigint` division.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-rounding/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-rounding/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

@@ -1,6 +1,7 @@
 # ricemath-rounding
 
-Languages: [Rust](README.md) · [C](docs/c-api.md) · [Python](python/README.md) · [JavaScript](wasm/js/README.md) · [R](r/README.md) · [Fortran](fortran/README.md) · [COBOL](cobol/README.md) · [Java](java/README.md) · [C# and .NET](csharp/README.md)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-rounding/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-rounding/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-rounding/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-rounding/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-rounding/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-rounding/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-rounding/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-rounding/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-rounding/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-rounding/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-rounding/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-rounding/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-rounding/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-rounding/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-rounding/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-rounding/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-rounding/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-rounding/blob/main/docs/pages/under-construction.md#vb)
+
 
 This library rounds a decimal number in the way you choose, and it tells you the rule. It works on `f32` and `f64` numbers and on whole numbers (`i64`).
 
@@ -23,55 +24,69 @@ Read the full guide with pictures in [docs/pages/functions.md](docs/pages/functi
 Sources: 0 of 6 documented functions have a complete source and method; 6 are in the gap list. See [the bibliography](docs/pages/bibliography.md).
 <!-- bibliography:end -->
 
-## Status
+## Install
 
-Started. Nothing is published. `PLAN.md` lists the functions that follow.
+Run `cargo add ricemath-rounding`.
 
-## Example
+There is no release yet, so the command does not find the crate. Use a clone of the repository until then.
+
+## Quick start
 
 ```rust
 use ricemath_rounding::{Mode, Reading, round_decimals};
-assert_eq!(round_decimals(2.675, 2, Mode::HalfUp, Reading::Exact), Ok(2.67));
-assert_eq!(round_decimals(2.675, 2, Mode::HalfUp, Reading::Shortest), Ok(2.68));
+
+fn main() {
+    let exact = round_decimals(2.675, 2, Mode::HalfUp, Reading::Exact).unwrap();
+    let shortest = round_decimals(2.675, 2, Mode::HalfUp, Reading::Shortest).unwrap();
+    println!("{exact}");
+    println!("{shortest}");
+}
 ```
+
+It prints:
+
+```text
+2.67
+2.68
+```
+
+The binary value of 2.675 is a little below 2.675, so `Reading::Exact` gives 2.67.
+`Reading::Shortest` reads the number as the text 2.675 and gives 2.68.
 
 ## Functions
 
+- `round_decimals`, with the types `Mode` and `Reading`
 - `round_significant`
 - `round_to_multiple`, `divide_rounded`
 - `write_fixed`, `write_scientific`
-- `round_decimals`, types `Mode` and `Reading`
 
-## C library
+See [docs/pages/functions.md](docs/pages/functions.md) for each function, with pictures.
 
-All six functions have C exports. Float functions support `double` and `float`.
-See [the C API guide](docs/c-api.md) for build steps and errors.
+## Other languages
 
-A pure Go port of every function is in `go/` (package `rounding`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
-A native Ada 2022 port of every function is in `ada/` (Alire crate `ricemath_rounding`, standard library only); see [docs/ada.md](docs/ada.md).
-A Perl binding of the C library (`Math::RiceMath::Rounding`, over FFI::Platypus) is in `perl/`; see [docs/perl.md](docs/perl.md).
-- The MATLAB and Octave functions `ricemath.rounding` call the C library through one MEX file; see [docs/matlab.md](docs/matlab.md).
-- [Excel XLL](docs/excel-xll.md)
-- [Excel add-in](docs/excel.md)
-
-## Fortran module
-
-`fortran/` provides all eleven C exports through `iso_c_binding`.
-See [the Fortran guide](fortran/README.md) for fpm build steps, functions and errors.
-
-## COBOL binding
-
-`cobol/` calls the C library from GnuCOBOL with copybooks for the constants and the detail record.
-See [the COBOL guide](cobol/README.md) for build steps, functions and errors.
-
-## WebAssembly package
-
-`wasm/` builds `@ricemath/rounding` for Node and web pages. See `wasm/js/README.md`.
+All functions have C exports. See [the C API guide](docs/c-api.md) for build steps and errors.
+The language line above links to the page of each language.
+The Excel XLL is in [docs/excel-xll.md](docs/excel-xll.md).
 
 ## Limits
 
 No decimal number type, no money type, no locale text and no random rounding.
 
+## Release notes
+
+Version 0.1.0 (2026-12-24) is the first version. It has all the functions above, bindings for many languages and C archives for six platforms.
+See [CHANGELOG.md](CHANGELOG.md) for the full list.
+
 ## Licence
 
-MIT OR Apache-2.0. See `PROVENANCE.md` for the sources.
+MIT OR Apache-2.0.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-rounding/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-rounding/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

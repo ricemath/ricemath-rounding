@@ -1,4 +1,4 @@
-"""Write the language line and the footer of each user page. Run: python3 -I tools/gen_pages.py"""
+"""Write the language line and the footer of each user page."""
 
 import pathlib
 import re
@@ -8,7 +8,8 @@ B = "https://github.com/ricemath/ricemath-rounding/blob/main/"
 MARK = "<!-- user-page -->"
 FOOTER = (
     "---\n"
-    "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.\n\n"
+    "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, "
+    "who makes this library.\n\n"
     f"Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence]({B}LICENSE-MIT) "
     f"or the [Apache Licence 2.0]({B}LICENSE-APACHE), at your option.\n\n"
     f"{MARK}\n"
@@ -29,7 +30,7 @@ LANGS = (
     ("COBOL", "cobol", "cobol/README.md", "cobol"),
     ("MATLAB and Octave", "matlab", "docs/matlab.md", "matlab"),
     ("C# and .NET", "csharp", "csharp/README.md", "csharp"),
-    ("Excel", "excel", "excel/README.md", "excel"),
+    ("Excel", "excel", "docs/excel.md", "excel"),
     ("PHP", "php", "php/README.md", "php"),
     ("Swift", "swift", "swift/README.md", "swift"),
     ("Visual Basic", "vb", "vb/README.md", "vb"),
@@ -50,7 +51,8 @@ def language_line() -> str:
         if (ROOT / folder).is_dir() and (ROOT / page).is_file():
             parts.append(f"[{name}]({B}{page})")
         else:
-            parts.append(f"[{name} (under construction)]({B}docs/pages/under-construction.md#{anchor})")
+            link = f"{B}docs/pages/under-construction.md#{anchor}"
+            parts.append(f"[{name} (under construction)]({link})")
     return "**Languages:** " + " | ".join(parts)
 
 
@@ -76,7 +78,7 @@ def under_construction() -> str:
     return "\n".join(out)
 
 
-def fix(name: str, body: str) -> str:
+def fix(body: str) -> str:
     """Return the page with a new language line and footer."""
     lines = body.rstrip("\n").split("\n")
     while lines and TAIL.match(lines[-1]):
@@ -94,7 +96,7 @@ def main() -> None:
     for name in PAGES:
         path = ROOT / name
         if path.is_file():
-            path.write_text(fix(name, path.read_text(encoding="utf-8")), encoding="utf-8")
+            path.write_text(fix(path.read_text(encoding="utf-8")), encoding="utf-8")
 
 
 main()
