@@ -11,6 +11,10 @@ import threading
 import unittest
 from functools import partial
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 ROOT = Path(__file__).resolve().parents[2]
 INSTALLED = os.environ.get("RICEMATH_ROUNDING_TEST_INSTALLED") == "1"
@@ -97,7 +101,7 @@ class Tests(unittest.TestCase):
 
     def test_rust_input_errors(self) -> None:
         for suffix in ("", "_f32"):
-            calls = []
+            calls: list[tuple[str, Callable[[], object]]] = []
             for fn in (*ROUND, "write_fixed", "write_scientific"):
                 f = getattr(r, fn + suffix)
                 calls.extend(("x", partial(f, x, 1)) for x in (math.nan, math.inf, -math.inf))

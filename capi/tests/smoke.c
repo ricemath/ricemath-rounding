@@ -65,7 +65,7 @@ static void input_detail(int32_t status, const rm_rounding_detail *detail, const
 
 static void check_buffer(const uint8_t *buffer, size_t length, size_t capacity,
                          size_t needed, size_t reported, int32_t status, const char *want) {
-    assert(reported == needed);
+    assert(reported == (capacity < needed ? SIZE_MAX : needed));
     assert(status == (capacity < needed ? 2 : 0));
     assert(buffer[0] == '!');
     for (size_t j = capacity + 1U; j < length; ++j) { assert(buffer[j] == '!'); }
@@ -75,25 +75,25 @@ static void check_buffer(const uint8_t *buffer, size_t length, size_t capacity,
 
 static void fresh_text_64(char *const c[8], double x, int32_t m, int32_t r) {
     rm_rounding_detail detail = {0};
-    int32_t status;
-        int32_t (*call)(double, uint32_t, int32_t, int32_t, uint8_t *, size_t, size_t *, rm_rounding_detail *) =
-            strcmp(c[0], "write_fixed") == 0 ? rm_rounding_write_fixed : rm_rounding_write_scientific;
-        uint32_t d = (uint32_t)strtoul(c[3], NULL, 10);
-        size_t needed = 0;
-        assert(call(x, d, m, r, NULL, 0U, &needed, &detail) == 0);
-        assert(needed == strlen(c[6]));
-        size_t sizes[] = {0U, 1U, needed - 1U, needed};
-        for (size_t i = 0; i < 4U; ++i) {
-            uint8_t buffer[4096];
-            size_t capacity = sizes[i];
-            assert(needed + 2U < sizeof buffer);
-            memset(buffer, '!', sizeof buffer);
-            /* On a short buffer the ABI preserves needed; query it first. */
-            size_t reported = needed;
-            status = call(x, d, m, r, buffer + 1, capacity, &reported, &detail);
-            check_buffer(buffer, sizeof buffer, capacity, needed, reported, status, c[6]);
-        }
+    int32_t (*call)(double, uint32_t, int32_t, int32_t, uint8_t *, size_t, size_t *, rm_rounding_detail *) =
+        strcmp(c[0], "write_fixed") == 0 ? rm_rounding_write_fixed : rm_rounding_write_scientific;
+    uint32_t d = (uint32_t)strtoul(c[3], NULL, 10);
+    size_t needed = 0;
+    assert(call(x, d, m, r, NULL, 0U, &needed, &detail) == 0);
+    assert(needed == strlen(c[6]));
+    const size_t sizes[] = {0U, 1U, needed - 1U, needed};
+    for (size_t i = 0; i < 4U; ++i) {
+        uint8_t buffer[4096];
+        size_t capacity = sizes[i];
+        assert(needed + 2U < sizeof buffer);
+        memset(buffer, '!', sizeof buffer);
+        /* On a short buffer the ABI preserves needed; query it first. */
+        size_t reported = SIZE_MAX;
+        int32_t status = call(x, d, m, r, buffer + 1, capacity, &reported, &detail);
+        check_buffer(buffer, sizeof buffer, capacity, needed, reported, status, c[6]);
+    }
 }
+
 
 static void fresh_64(char *const c[8]) {
     double x = strtod(c[2], NULL);
@@ -130,7 +130,7 @@ static void fresh_64(char *const c[8]) {
 
 static void input_64(void) {
     double out = 19;
-    double bad[] = {NAN, INFINITY, -INFINITY};
+    const double bad[] = {NAN, INFINITY, -INFINITY};
     rm_rounding_detail detail = {0};
     uint8_t buffer[32];
     size_t needed = 0;
@@ -141,12 +141,12 @@ static void input_64(void) {
         input_detail(rm_rounding_write_fixed(bad[i], 1U, 0, 0, buffer, sizeof buffer, &needed, &detail), &detail, "x");
         input_detail(rm_rounding_write_scientific(bad[i], 1U, 0, 0, buffer, sizeof buffer, &needed, &detail), &detail, "x");
     }
-    int32_t decimals[] = {1101, -1101, INT32_MIN, INT32_MAX};
+    const int32_t decimals[] = {1101, -1101, INT32_MIN, INT32_MAX};
     for (size_t i = 0; i < 4U; ++i) {
         input_detail(rm_rounding_round_decimals(1, decimals[i], 0, 0, &out, &detail), &detail, "decimals");
     }
     input_detail(rm_rounding_round_significant(1, 0U, 0, 0, &out, &detail), &detail, "figures");
-    double steps[] = {0, -1, NAN, INFINITY, -INFINITY};
+    const double steps[] = {0, -1, NAN, INFINITY, -INFINITY};
     for (size_t i = 0; i < 5U; ++i) {
         input_detail(rm_rounding_round_to_multiple(1, steps[i], 0, 0, &out, &detail), &detail, "step");
     }
@@ -156,25 +156,25 @@ static void input_64(void) {
 
 static void fresh_text_32(char *const c[8], float x, int32_t m, int32_t r) {
     rm_rounding_detail detail = {0};
-    int32_t status;
-        int32_t (*call)(float, uint32_t, int32_t, int32_t, uint8_t *, size_t, size_t *, rm_rounding_detail *) =
-            strcmp(c[0], "write_fixed") == 0 ? rm_rounding_write_fixed_f32 : rm_rounding_write_scientific_f32;
-        uint32_t d = (uint32_t)strtoul(c[3], NULL, 10);
-        size_t needed = 0;
-        assert(call(x, d, m, r, NULL, 0U, &needed, &detail) == 0);
-        assert(needed == strlen(c[6]));
-        size_t sizes[] = {0U, 1U, needed - 1U, needed};
-        for (size_t i = 0; i < 4U; ++i) {
-            uint8_t buffer[4096];
-            size_t capacity = sizes[i];
-            assert(needed + 2U < sizeof buffer);
-            memset(buffer, '!', sizeof buffer);
-            /* On a short buffer the ABI preserves needed; query it first. */
-            size_t reported = needed;
-            status = call(x, d, m, r, buffer + 1, capacity, &reported, &detail);
-            check_buffer(buffer, sizeof buffer, capacity, needed, reported, status, c[6]);
-        }
+    int32_t (*call)(float, uint32_t, int32_t, int32_t, uint8_t *, size_t, size_t *, rm_rounding_detail *) =
+        strcmp(c[0], "write_fixed") == 0 ? rm_rounding_write_fixed_f32 : rm_rounding_write_scientific_f32;
+    uint32_t d = (uint32_t)strtoul(c[3], NULL, 10);
+    size_t needed = 0;
+    assert(call(x, d, m, r, NULL, 0U, &needed, &detail) == 0);
+    assert(needed == strlen(c[6]));
+    const size_t sizes[] = {0U, 1U, needed - 1U, needed};
+    for (size_t i = 0; i < 4U; ++i) {
+        uint8_t buffer[4096];
+        size_t capacity = sizes[i];
+        assert(needed + 2U < sizeof buffer);
+        memset(buffer, '!', sizeof buffer);
+        /* On a short buffer the ABI preserves needed; query it first. */
+        size_t reported = SIZE_MAX;
+        int32_t status = call(x, d, m, r, buffer + 1, capacity, &reported, &detail);
+        check_buffer(buffer, sizeof buffer, capacity, needed, reported, status, c[6]);
+    }
 }
+
 
 static void fresh_32(char *const c[8]) {
     float x = strtof(c[2], NULL);
@@ -211,7 +211,7 @@ static void fresh_32(char *const c[8]) {
 
 static void input_32(void) {
     float out = 19;
-    float bad[] = {NAN, INFINITY, -INFINITY};
+    const float bad[] = {NAN, INFINITY, -INFINITY};
     rm_rounding_detail detail = {0};
     uint8_t buffer[32];
     size_t needed = 0;
@@ -222,12 +222,12 @@ static void input_32(void) {
         input_detail(rm_rounding_write_fixed_f32(bad[i], 1U, 0, 0, buffer, sizeof buffer, &needed, &detail), &detail, "x");
         input_detail(rm_rounding_write_scientific_f32(bad[i], 1U, 0, 0, buffer, sizeof buffer, &needed, &detail), &detail, "x");
     }
-    int32_t decimals[] = {1101, -1101, INT32_MIN, INT32_MAX};
+    const int32_t decimals[] = {1101, -1101, INT32_MIN, INT32_MAX};
     for (size_t i = 0; i < 4U; ++i) {
         input_detail(rm_rounding_round_decimals_f32(1, decimals[i], 0, 0, &out, &detail), &detail, "decimals");
     }
     input_detail(rm_rounding_round_significant_f32(1, 0U, 0, 0, &out, &detail), &detail, "figures");
-    float steps[] = {0, -1, NAN, INFINITY, -INFINITY};
+    const float steps[] = {0, -1, NAN, INFINITY, -INFINITY};
     for (size_t i = 0; i < 5U; ++i) {
         input_detail(rm_rounding_round_to_multiple_f32(1, steps[i], 0, 0, &out, &detail), &detail, "step");
     }
@@ -247,7 +247,8 @@ static void fresh_integer(char *const c[8]) {
         return;
     }
     assert(status == 0);
-    assert(out == (int64_t)strtoll(c[6], NULL, 10));
+    int64_t want = (int64_t)strtoll(c[6], NULL, 10);
+    assert(out == want);
 }
 
 static unsigned int fresh_row(char *line) {
@@ -281,15 +282,19 @@ static void fresh_points(void) {
     size_t count = 0;
     unsigned int surfaces = 0;
     assert(points != NULL);
-    assert(fgets(line, (int)sizeof line, points) != NULL);
-    assert(fgets(line, (int)sizeof line, points) != NULL);
+    const char *header = fgets(line, (int)sizeof line, points);
+    assert(header != NULL);
+    header = fgets(line, (int)sizeof line, points);
+    assert(header != NULL);
     while (fgets(line, (int)sizeof line, points) != NULL) {
         strip_newline(line, sizeof line);
         surfaces |= fresh_row(line);
         ++count;
     }
-    assert(!ferror(points));
-    assert(fclose(points) == 0);
+    int read_error = ferror(points);
+    int close_error = fclose(points);
+    assert(read_error == 0);
+    assert(close_error == 0);
     assert(count > 0);
     assert(surfaces == 2047U);
     input_64();
