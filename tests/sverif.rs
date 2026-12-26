@@ -548,3 +548,293 @@ fn zero_result_has_the_sign_of_x() {
     write_fixed(-0.001_f64, 2, Mode::HalfEven, Reading::Exact, &mut s).unwrap();
     assert_eq!(s, "-0.00");
 }
+
+/// Independent integer quotient rule from spec/divide_rounded.yaml.
+#[cfg(test)]
+fn integer_rule(a: i64, b: i64, m: Mode) -> i64 {
+    let (q, r) = (a / b, a % b);
+    let sign = if (a < 0) == (b < 0) { 1 } else { -1 };
+    let twice = 2 * r.abs();
+    let increment = match m {
+        Mode::Down => false,
+        Mode::Up => r != 0,
+        Mode::Floor => r != 0 && sign < 0,
+        Mode::Ceiling => r != 0 && sign > 0,
+        Mode::HalfUp => twice >= b.abs(),
+        Mode::HalfDown => twice > b.abs(),
+        Mode::HalfEven => twice > b.abs() || (twice == b.abs() && q % 2 != 0),
+    };
+    q + if increment { sign } else { 0 }
+}
+
+#[cfg(test)]
+fn draw(state: &mut u64) -> u64 {
+    *state ^= *state << 13;
+    *state ^= *state >> 7;
+    *state ^= *state << 17;
+    *state
+}
+
+// D2.1: 300 distinct exact binary rational inputs per mode, with integer expectations.
+#[test]
+fn decimal_integer_oracle_300_points_per_mode() {
+    for (_, m) in MODES {
+        for n in -150..150 {
+            let numerator = n * 37 + 11;
+            let x = f64::from(numerator) / 8.0;
+            let want = f64::from(i32::try_from(integer_rule(i64::from(numerator), 8, m)).unwrap());
+            assert_eq!(round_decimals(x, 0, m, Reading::Exact).unwrap(), want);
+        }
+    }
+}
+
+// D2.5: every negative place from -300 through -1, each mode and reading.
+#[test]
+fn negative_places_cover_the_full_range() {
+    for d in 1..=300 {
+        let unit = format!("1e{d}").parse::<f64>().unwrap();
+        let x = format!("3e{}", d - 1).parse::<f64>().unwrap();
+        for (_, m) in MODES {
+            let want = if matches!(m, Mode::Up | Mode::Ceiling) {
+                unit
+            } else {
+                0.0
+            };
+            for r in [Reading::Exact, Reading::Shortest] {
+                assert_eq!(
+                    round_decimals(x, -d, m, r).unwrap().to_bits(),
+                    want.to_bits()
+                );
+                assert_eq!(
+                    round_decimals(-x, -d, m, r).unwrap(),
+                    if matches!(m, Mode::Up | Mode::Floor) {
+                        -unit
+                    } else {
+                        -0.0
+                    }
+                );
+            }
+        }
+    }
+}
+
+// D2.14, D2.15: 2000 fresh pairs and the complete signed grid, all seven modes.
+#[test]
+fn divide_integer_oracle_and_full_grid() {
+    let mut state = 0xA372_9831_7177_8465;
+    let random = (0..2000).map(|_| {
+        let a = i64::try_from(draw(&mut state) % 2_000_001).unwrap() - 1_000_000;
+        let b = i64::try_from(draw(&mut state) % 2000).unwrap() - 1000;
+        (a, if b == 0 { 1 } else { b })
+    });
+    let grid = (-40..=40).flat_map(|a| (-9..=9).filter(|b| *b != 0).map(move |b| (a, b)));
+    for (a, b) in random.chain(grid) {
+        for (_, m) in MODES {
+            assert_eq!(
+                divide_rounded(a, b, m),
+                Ok(integer_rule(a, b, m)),
+                "{a}/{b} {m:?}"
+            );
+        }
+    }
+}
+
+// D4.2: significant rounding is idempotent in Shortest, and on Exact integers, both types.
+#[test]
+fn significant_idempotence_both_types() {
+    for n in -2500..2500 {
+        for (_, m) in MODES {
+            for (r, divisor) in [(Reading::Shortest, 8), (Reading::Exact, 1)] {
+                let x = f64::from(n) / f64::from(divisor);
+                let a = round_significant(x, 2, m, r).unwrap();
+                assert_eq!(
+                    round_significant(a, 2, m, r).unwrap().to_bits(),
+                    a.to_bits()
+                );
+                let x = f32::from(i16::try_from(n).unwrap())
+                    / f32::from(i16::try_from(divisor).unwrap());
+                let a = round_significant(x, 2, m, r).unwrap();
+                assert_eq!(
+                    round_significant(a, 2, m, r).unwrap().to_bits(),
+                    a.to_bits()
+                );
+            }
+        }
+    }
+}
+
+// D4.3: exactly representable multiple grids are idempotent.
+#[test]
+fn multiple_idempotence_binary_steps() {
+    for n in -2500..2500 {
+        let x = f64::from(n) / 8.0;
+        for step in [0.25, 0.5, 2.0, 1024.0] {
+            for (_, m) in MODES {
+                for r in [Reading::Exact, Reading::Shortest] {
+                    let a = round_to_multiple(x, step, m, r).unwrap();
+                    assert_eq!(
+                        round_to_multiple(a, step, m, r).unwrap().to_bits(),
+                        a.to_bits()
+                    );
+                }
+            }
+        }
+    }
+}
+
+// D4.4: 5000 ordered pairs per mode for significant rounding.
+#[test]
+fn significant_monotonicity() {
+    for (_, m) in MODES {
+        let mut last = f64::NEG_INFINITY;
+        for n in -2500..=2500 {
+            let a = round_significant(f64::from(n) / 8.0, 2, m, Reading::Exact).unwrap();
+            assert!(a >= last);
+            last = a;
+        }
+    }
+}
+
+// D4.4: 5000 ordered pairs per mode for multiple rounding.
+#[test]
+fn multiple_monotonicity() {
+    for (_, m) in MODES {
+        let mut last = f64::NEG_INFINITY;
+        for n in -2500..=2500 {
+            let a = round_to_multiple(f64::from(n) / 8.0, 0.5, m, Reading::Exact).unwrap();
+            assert!(a >= last);
+            last = a;
+        }
+    }
+}
+
+// D4.4: 5000 ordered pairs per mode for both text rounding functions.
+#[test]
+fn text_monotonicity() {
+    for (_, m) in MODES {
+        let (mut fixed, mut scientific) = (f64::NEG_INFINITY, f64::NEG_INFINITY);
+        for n in -2500..=2500 {
+            let x = f64::from(n) / 8.0;
+            let (mut a, mut b) = (String::new(), String::new());
+            write_fixed(x, 1, m, Reading::Exact, &mut a).unwrap();
+            write_scientific(x, 1, m, Reading::Exact, &mut b).unwrap();
+            let a = a.parse::<f64>().unwrap();
+            let b = b.parse::<f64>().unwrap();
+            assert!(a >= fixed && b >= scientific);
+            (fixed, scientific) = (a, b);
+        }
+    }
+}
+
+// D4.5, D4.6, D4.8, D4.16: exact binary grids need no float tolerance.
+#[test]
+fn unit_bounds_half_unit_bounds_and_conservation() {
+    for n in -2500..2500 {
+        let x = f64::from(n) / 8.0;
+        for (_, m) in MODES {
+            let a = round_decimals(x, 0, m, Reading::Exact).unwrap();
+            let b = round_to_multiple(x, 0.5, m, Reading::Exact).unwrap();
+            assert!((a - x).abs() <= 1.0);
+            assert!((b - x).abs() <= 0.5);
+            if matches!(m, Mode::HalfEven | Mode::HalfUp | Mode::HalfDown) {
+                assert!((a - x).abs() <= 0.5);
+                assert!((b - x).abs() <= 0.25);
+            }
+            if m == Mode::Down {
+                assert!((x - b).abs() < 0.5);
+                assert!(if x < 0.0 { x - b <= 0.0 } else { x - b >= 0.0 });
+            }
+        }
+        let lo = round_decimals(x, 0, Mode::Floor, Reading::Exact).unwrap();
+        let hi = round_decimals(x, 0, Mode::Ceiling, Reading::Exact).unwrap();
+        assert_eq!(hi - lo, if n % 8 == 0 { 0.0 } else { 1.0 });
+        let lo = round_to_multiple(x, 0.5, Mode::Floor, Reading::Exact).unwrap();
+        let hi = round_to_multiple(x, 0.5, Mode::Ceiling, Reading::Exact).unwrap();
+        assert_eq!(hi - lo, if n % 4 == 0 { 0.0 } else { 0.5 });
+    }
+}
+
+// D4.12: both text formats have identical integer digits after shifting the decimal point.
+#[test]
+fn fixed_and_scientific_describe_the_same_decimal() {
+    for n in 1000..3000 {
+        let x = f64::from(n) / 8.0;
+        for (_, m) in MODES {
+            for r in [Reading::Exact, Reading::Shortest] {
+                let (mut a, mut b) = (String::new(), String::new());
+                write_fixed(x, 2, m, r, &mut a).unwrap();
+                write_scientific(x, 4, m, r, &mut b).unwrap();
+                let (digits, exponent) = b.split_once('e').unwrap();
+                assert_eq!(exponent, "2");
+                assert_eq!(a.replace('.', ""), digits.replace('.', ""));
+            }
+        }
+    }
+}
+
+// D4.13, D4.21: signed remainder identity and half-mode differences only at exact ties.
+#[test]
+fn divide_remainder_identity_and_ties() {
+    for n in 0..5000_i64 {
+        let a = n * 37 - 92_500;
+        let b = if n % 2 == 0 {
+            n % 97 + 1
+        } else {
+            -(n % 97 + 1)
+        };
+        let q = divide_rounded(a, b, Mode::Down).unwrap();
+        let r = a - b * q;
+        assert_eq!(q, a / b);
+        assert!(r.abs() < b.abs());
+        assert!(r == 0 || r.signum() == a.signum());
+        let floor = divide_rounded(a, b, Mode::Floor).unwrap();
+        let ceil = divide_rounded(a, b, Mode::Ceiling).unwrap();
+        assert_eq!(ceil - floor, i64::from(r != 0));
+        for m in [Mode::HalfEven, Mode::HalfDown] {
+            if r.abs() * 2 != b.abs() {
+                assert_eq!(divide_rounded(a, b, m), divide_rounded(a, b, Mode::HalfUp));
+            }
+        }
+    }
+}
+
+// D4.15: denominator identities in every mode, including the integer endpoints.
+#[test]
+fn divide_denominator_identities() {
+    for a in (i64::MIN..=i64::MIN + 8).chain(-1..=8).chain([i64::MAX]) {
+        for (_, m) in MODES {
+            assert_eq!(divide_rounded(a, 1, m), Ok(a));
+            if a != 0 {
+                assert_eq!(divide_rounded(a, a, m), Ok(1));
+            }
+        }
+    }
+}
+
+// D4.17: test the stated d + k scale law without changing the requirement.
+#[test]
+fn shortest_scale_law_as_stated() {
+    for n in 1..=1000 {
+        let x = f64::from(n) / 8.0;
+        let a = round_decimals(x * 10.0, 1, Mode::HalfEven, Reading::Shortest).unwrap();
+        let b = round_decimals(x, 0, Mode::HalfEven, Reading::Shortest).unwrap() * 10.0;
+        assert_eq!(a, b, "D4.17 x={x}, d=0, k=1");
+    }
+}
+
+// D4.20: decimal steps agree with places in Shortest reading, d=1..6.
+#[test]
+fn decimal_steps_equal_decimal_places() {
+    for n in -1000..1000 {
+        let x = f64::from(n) / 128.0;
+        for d in 1..=6 {
+            let step = format!("1e-{d}").parse::<f64>().unwrap();
+            for (_, m) in MODES {
+                assert_eq!(
+                    round_to_multiple(x, step, m, Reading::Shortest),
+                    round_decimals(x, d, m, Reading::Shortest)
+                );
+            }
+        }
+    }
+}
