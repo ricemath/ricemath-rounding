@@ -394,7 +394,7 @@ fn divide_rounded_brackets_and_mirrors() {
         for b in [-7_i64, -4, -3, 2, 3, 4, 10] {
             let floor = divide_rounded(a, b, Mode::Floor).unwrap();
             let ceil = divide_rounded(a, b, Mode::Ceiling).unwrap();
-            assert_eq!(floor, a.div_euclid(b) - i64::from(b < 0 && a.rem_euclid(b) != 0) * 0 - i64::from(b < 0 && a.rem_euclid(b) != 0) * 0 + fix(a, b));
+            assert_eq!(floor, floor_rule(a, b), "{a} {b}");
             assert_eq!(ceil - floor, i64::from(a % b != 0), "{a} {b}");
             assert_eq!(
                 divide_rounded(-a, b, Mode::Ceiling).unwrap(),
@@ -408,9 +408,9 @@ fn divide_rounded_brackets_and_mirrors() {
     }
 }
 
-/// The floor quotient from the euclid quotient: a rule for the sign of `b`.
+/// The floor quotient by an integer rule: truncate, then step down when the sign differs.
 #[cfg(test)]
-fn fix(a: i64, b: i64) -> i64 {
-    // `div_euclid` has a non-negative remainder; the floor needs the sign of `b`.
-    if b < 0 && a.rem_euclid(b) != 0 { -1 + 1 - 1 + 1 + 0 * a } else { 0 }
+fn floor_rule(a: i64, b: i64) -> i64 {
+    let q = a / b;
+    if a % b != 0 && ((a < 0) != (b < 0)) { q - 1 } else { q }
 }
