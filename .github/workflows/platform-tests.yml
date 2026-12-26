@@ -60,7 +60,17 @@ jobs:
       - name: Test host workspace
         run: |
           read -r -a extra <<< "$EXTRA_ARGS"
-          cargo test --release --locked -j 2 --workspace --exclude "$WASM_PACKAGE" "${extra[@]}"
+          cargo test --release --locked -j 2 --workspace --exclude "$CRATE_NAME" --exclude "$WASM_PACKAGE" --lib --test contract --test fixtures "${extra[@]}"
+      - name: Test the unpacked package of the core crate
+        run: |
+          cargo package --no-verify --allow-dirty --locked
+          crates=(target/package/"$CRATE_NAME"-*.crate)
+          if [ "${#crates[@]}" -ne 1 ] || [ ! -f "${crates[0]}" ]; then echo "expected exactly one .crate file"; exit 1; fi
+          pkg_dir="$RUNNER_TEMP/unpacked"
+          if [ "$RUNNER_OS" = Windows ]; then pkg_dir="$(cygpath -u "$pkg_dir")"; fi
+          mkdir -p "$pkg_dir"
+          tar -xzf "${crates[0]}" -C "$pkg_dir"
+          (cd "$pkg_dir"/"$CRATE_NAME"-* && CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target/package-test" cargo test --release)
       - name: Build C library
         run: cargo build --release --locked -j 2 -p "$C_LIBRARY_PACKAGE"
       - name: C smoke on Linux and macOS
@@ -106,7 +116,7 @@ jobs:
         shell: bash
         run: |
           docker run --rm -v "$GITHUB_WORKSPACE:/work" -w /work \
-            -e CRATE_NAME -e C_LIBRARY_PACKAGE -e WASM_PACKAGE -e EXTRA_ARGS \
+            -e PWD_WORK=/work -e CRATE_NAME -e C_LIBRARY_PACKAGE -e WASM_PACKAGE -e EXTRA_ARGS \
             -e CARGO_BUILD_JOBS=2 -e CARGO_TERM_COLOR=never \
             rust:1.100.1-alpine sh -eu -c '
               apk add --no-cache build-base
@@ -114,7 +124,14 @@ jobs:
               # Split optional flags into arguments without evaluating shell code or globs.
               set -f
               set -- $EXTRA_ARGS
-              cargo test --release --locked -j 2 --workspace --exclude "$WASM_PACKAGE" "$@"
+              cargo test --release --locked -j 2 --workspace --exclude "$CRATE_NAME" --exclude "$WASM_PACKAGE" --lib --test contract --test fixtures "$@"
+              cargo package --no-verify --allow-dirty --locked
+              package_root="${CARGO_TARGET_DIR:-target}/package"
+              set -- "$package_root"/"$CRATE_NAME"-*.crate
+              if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then echo "expected exactly one .crate file"; exit 1; fi
+              mkdir -p /tmp/unpacked
+              tar -xzf "$1" -C /tmp/unpacked
+              (cd /tmp/unpacked/"$CRATE_NAME"-* && CARGO_TARGET_DIR="$PWD_WORK/target/package-test" cargo test --release)
               cargo build --release --locked -j 2 -p "$C_LIBRARY_PACKAGE"
               library="target/release/lib$(printf "%s" "$C_LIBRARY_PACKAGE" | tr - _).a"
               cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c "$library" -ldl -lpthread -lm -o target/capi-smoke
@@ -143,4 +160,11 @@ jobs:
           TARGET: ${{ matrix.target }}
         run: |
           read -r -a extra <<< "$EXTRA_ARGS"
-          cross test --release --locked -j 2 -p "$CRATE_NAME" --target "$TARGET" "${extra[@]}"
+          cargo package --no-verify --allow-dirty --locked
+          crates=(target/package/"$CRATE_NAME"-*.crate)
+          if [ "${#crates[@]}" -ne 1 ] || [ ! -f "${crates[0]}" ]; then echo "expected exactly one .crate file"; exit 1; fi
+          pkg_dir="$RUNNER_TEMP/unpacked"
+          mkdir -p "$pkg_dir"
+          tar -xzf "${crates[0]}" -C "$pkg_dir"
+          export CROSS_CONFIG="$GITHUB_WORKSPACE/.github/cross.toml"
+          (cd "$pkg_dir"/"$CRATE_NAME"-* && CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target/package-test" cross test --release --target "$TARGET" "${extra[@]}")
