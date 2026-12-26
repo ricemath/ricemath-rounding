@@ -87,3 +87,71 @@ fn emulator_step_runs_before_cross_test_step() {
     assert!(emulated.contains("matrix.target == 's390x-unknown-linux-gnu'"));
     assert!(emulated.contains("matrix.target == 'powerpc64le-unknown-linux-gnu'"));
 }
+
+// The emulator-version step text is taken from the workflow, so the test runs the lines that CI runs.
+// Justification: a copy of the step could pass while the workflow stays broken.
+#[cfg(test)]
+fn emulator_step_block() -> String {
+    let text = workflow();
+    let lines: Vec<&str> = text.lines().collect();
+    let start = lines
+        .iter()
+        .position(|line| line.contains("name: Check emulator version"))
+        .unwrap_or(0);
+    let end = lines
+        .iter()
+        .skip(start)
+        .position(|line| line.contains("- name: Test root package"))
+        .map_or(lines.len(), |offset| start + offset);
+    let body_start = lines[start..end]
+        .iter()
+        .position(|line| line.trim_end().ends_with("run: |"))
+        .map_or(start, |offset| start + offset + 1);
+    lines[body_start..end].join("\n")
+}
+
+// Runs the step with a docker stand-in on PATH. The stand-in writes `stderr_text` to standard
+// error and nothing to standard output, as the real binfmt image does.
+// Justification: the bug was a step that read only standard output, so the stand-in must use stderr.
+#[cfg(test)]
+fn run_emulator_step(case: &str, stderr_text: &str) -> i32 {
+    use std::os::unix::fs::PermissionsExt;
+    let dir: PathBuf =
+        std::env::temp_dir().join(format!("platform-emulator-{}-{}", std::process::id(), case));
+    let bin = dir.join("bin");
+    fs::create_dir_all(&bin).unwrap_or_default();
+    let docker = bin.join("docker");
+    let script = format!("#!/bin/sh\nprintf '%s\\n' '{stderr_text}' >&2\n");
+    fs::write(&docker, script).unwrap_or_default();
+    fs::set_permissions(&docker, fs::Permissions::from_mode(0o755)).unwrap_or_default();
+    let path = format!(
+        "{}:{}",
+        bin.display(),
+        std::env::var("PATH").unwrap_or_default()
+    );
+    let status = Command::new("bash")
+        .arg("-e")
+        .arg("-c")
+        .arg(emulator_step_block())
+        .current_dir(&dir)
+        .env("PATH", path)
+        .status()
+        .unwrap_or_else(|_| std::process::exit(2));
+    let _ = fs::remove_dir_all(&dir);
+    status.code().unwrap_or(-1)
+}
+
+#[test]
+fn emulator_version_is_read_from_standard_error() {
+    assert_eq!(run_emulator_step("stderr", "binfmt version 9.0.1"), 0);
+}
+
+#[test]
+fn emulator_step_fails_when_no_version_is_printed() {
+    assert_eq!(run_emulator_step("silent", ""), 1);
+}
+
+#[test]
+fn emulator_step_fails_below_major_version_eight() {
+    assert_eq!(run_emulator_step("old", "binfmt version 7.0.0"), 1);
+}
