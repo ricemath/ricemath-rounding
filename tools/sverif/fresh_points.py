@@ -29,7 +29,8 @@ def load_oracle():
     path = ROOT / "tools" / "oracle" / "gen_fixtures.py"
     spec = importlib.util.spec_from_file_location("gen_fixtures", path)
     if spec is None or spec.loader is None:
-        raise ImportError(f"cannot load {path}")
+        message = f"cannot load {path}"
+        raise ImportError(message)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
