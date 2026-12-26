@@ -392,41 +392,63 @@ fn many_figures_leave_x_unchanged() {
     }
 }
 
-// D3.26: no panic for random bit patterns and random parameters.
-#[test]
-fn no_panic_for_random_bit_patterns() {
-    let mut state: u64 = 0x9E37_79B9_7F4A_7C15;
-    let mut s = String::new();
-    for i in 0..2_000_u32 {
-        state ^= state << 13;
-        state ^= state >> 7;
-        state ^= state << 17;
-        let x = f64::from_bits(state);
-        let y = f32::from_bits(u32::try_from(state >> 32).unwrap());
-        let (_, m) = MODES[usize::try_from(i % 7).unwrap()];
-        let r = if i % 2 == 0 {
+// D3.26: each shard covers 5000 fresh random patterns of each type, all five functions.
+#[cfg(test)]
+fn no_panic_shard(shard: u64) {
+    let mut state = 0x9E37_79B9_7F4A_7C15 ^ shard;
+    for i in 0..5000 {
+        let bits = draw(&mut state);
+        let x = f64::from_bits(bits);
+        let y = f32::from_bits(u32::try_from(bits >> 32).unwrap());
+        let step_bits = draw(&mut state);
+        let step64 = f64::from_bits(step_bits);
+        let step32 = f32::from_bits(u32::try_from(step_bits >> 32).unwrap());
+        let (_, m) = MODES[usize::try_from(bits % 7).unwrap()];
+        let r = if bits & 1 == 0 {
             Reading::Exact
         } else {
             Reading::Shortest
         };
-        let d = i32::try_from(state % 2500).unwrap() - 1250;
+        let d = if i % 10 == 0 {
+            i32::MAX
+        } else {
+            i32::try_from(bits % 17).unwrap() - 8
+        };
+        let figures = u32::try_from(bits % 20).unwrap();
+        let places = if i % 10 == 0 { u32::MAX } else { figures };
         let _ = round_decimals(x, d, m, r);
         let _ = round_decimals(y, d, m, r);
-        let _ = round_significant(x, u32::try_from(state % 1300).unwrap(), m, r);
-        let _ = round_to_multiple(x, f64::from_bits(state.rotate_left(17)), m, r);
-        let _ = round_to_multiple(
-            y,
-            f32::from_bits(u32::try_from(state.rotate_left(9) & 0xFFFF_FFFF).unwrap()),
+        let _ = round_significant(x, figures, m, r);
+        let _ = round_significant(y, figures, m, r);
+        let _ = round_to_multiple(x, step64, m, r);
+        let _ = round_to_multiple(y, step32, m, r);
+        let _ = write_fixed(x, places, m, r, &mut FailAfter(0));
+        let _ = write_fixed(y, places, m, r, &mut FailAfter(0));
+        let _ = write_scientific(x, places, m, r, &mut FailAfter(0));
+        let _ = write_scientific(y, places, m, r, &mut FailAfter(0));
+        let _ = divide_rounded(
+            i64::from_ne_bytes(bits.to_ne_bytes()),
+            i64::from_ne_bytes(step_bits.to_ne_bytes()),
             m,
-            r,
         );
-        if i % 20 == 0 {
-            s.clear();
-            let _ = write_fixed(x, u32::try_from(state % 1200).unwrap(), m, r, &mut s);
-            let _ = write_scientific(y, u32::try_from(state % 1200).unwrap(), m, r, &mut s);
-        }
     }
 }
+
+macro_rules! panic_shards {
+    ($($name:ident: $seed:literal),+ $(,)?) => {$(
+        // D3.26: 20 shards give 100000 patterns per type; no call may panic.
+        #[test]
+        fn $name() { no_panic_shard($seed); }
+    )+};
+}
+
+panic_shards!(
+    no_panic_00: 0, no_panic_01: 1, no_panic_02: 2, no_panic_03: 3,
+    no_panic_04: 4, no_panic_05: 5, no_panic_06: 6, no_panic_07: 7,
+    no_panic_08: 8, no_panic_09: 9, no_panic_10: 10, no_panic_11: 11,
+    no_panic_12: 12, no_panic_13: 13, no_panic_14: 14, no_panic_15: 15,
+    no_panic_16: 16, no_panic_17: 17, no_panic_18: 18, no_panic_19: 19,
+);
 
 // D3.27: an error leaves `out` unchanged.
 #[test]
@@ -563,6 +585,7 @@ fn integer_rule(a: i64, b: i64, m: Mode) -> i64 {
         Mode::HalfUp => twice >= b.abs(),
         Mode::HalfDown => twice > b.abs(),
         Mode::HalfEven => twice > b.abs() || (twice == b.abs() && q % 2 != 0),
+        _ => panic!("unknown mode"),
     };
     q + if increment { sign } else { 0 }
 }
@@ -837,4 +860,153 @@ fn decimal_steps_equal_decimal_places() {
             }
         }
     }
+}
+
+// D3.14: sign reflection for all five float functions, every mode and reading.
+#[test]
+fn float_functions_mirror_negative_inputs() {
+    let mut state = 0x82A1_3378_BB49_9921;
+    for _ in 0..1000 {
+        let x = f64::from(u16::try_from(draw(&mut state) % 60_000 + 1).unwrap()) / 128.0;
+        for (_, m) in MODES {
+            let mirror = match m {
+                Mode::Ceiling => Mode::Floor,
+                Mode::Floor => Mode::Ceiling,
+                _ => m,
+            };
+            for r in [Reading::Exact, Reading::Shortest] {
+                assert_eq!(
+                    round_decimals(-x, 1, m, r).unwrap().to_bits(),
+                    (-round_decimals(x, 1, mirror, r).unwrap()).to_bits()
+                );
+                assert_eq!(
+                    round_significant(-x, 2, m, r).unwrap().to_bits(),
+                    (-round_significant(x, 2, mirror, r).unwrap()).to_bits()
+                );
+                assert_eq!(
+                    round_to_multiple(-x, 0.25, m, r).unwrap().to_bits(),
+                    (-round_to_multiple(x, 0.25, mirror, r).unwrap()).to_bits()
+                );
+                let (mut a, mut b) = (String::new(), String::new());
+                write_fixed(-x, 1, m, r, &mut a).unwrap();
+                write_fixed(x, 1, mirror, r, &mut b).unwrap();
+                assert_eq!(a, format!("-{b}"));
+                a.clear();
+                b.clear();
+                write_scientific(-x, 1, m, r, &mut a).unwrap();
+                write_scientific(x, 1, mirror, r, &mut b).unwrap();
+                assert_eq!(a, format!("-{b}"));
+            }
+        }
+    }
+}
+
+// D3.18: decimal results 4e38, 5e38, 6e38 exceed f32, yet fit f64.
+#[test]
+fn f32_overflow_has_f64_counterparts() {
+    for (x, step) in [
+        (f32::MAX, 1e38_f32),
+        (3e38_f32, 2.5e38_f32),
+        (3e38_f32, 2e38_f32),
+    ] {
+        assert!(matches!(
+            round_to_multiple(x, step, Mode::Up, Reading::Shortest),
+            Err(Error::Overflow { .. })
+        ));
+        let x64 = x.to_string().parse::<f64>().unwrap();
+        let step64 = step.to_string().parse::<f64>().unwrap();
+        let numerator = if step64 == 1e38 { 4 } else { 2 };
+        assert_eq!(
+            round_to_multiple(x64, step64, Mode::Up, Reading::Shortest),
+            Ok(f64::from(numerator) * step64)
+        );
+    }
+}
+
+// D3.22: 40 ties per function, including places 0, 1, 2 and -1, all modes and types.
+#[test]
+fn forty_exact_ties_per_function() {
+    for n in 10..50 {
+        for (_, m) in MODES {
+            for d in [-1, 0, 1, 2] {
+                // Odd quarters and eighths give exact binary half-tenths and half-hundredths.
+                let (numerator, divisor, unit) = match d {
+                    -1 => (n * 10 + 5, 1, 10),
+                    0 => (n * 2 + 1, 2, 1),
+                    1 => (n * 4 + 1, 4, 1),
+                    _ => (n * 8 + 1, 8, 1),
+                };
+                let scale = 10_i64.pow(u32::try_from(d.max(0)).unwrap());
+                for sign in [-1, 1] {
+                    let a = i64::from(sign * numerator) * scale;
+                    let b = i64::from(divisor * unit);
+                    let q = integer_rule(a, b, m);
+                    let want = (q * i64::from(unit)).to_string().parse::<f64>().unwrap()
+                        / scale.to_string().parse::<f64>().unwrap();
+                    let x = f64::from(sign * numerator) / f64::from(divisor);
+                    let step = f64::from(unit) / scale.to_string().parse::<f64>().unwrap();
+                    assert_eq!(round_decimals(x, d, m, Reading::Exact), Ok(want));
+                    assert_eq!(round_to_multiple(x, step, m, Reading::Shortest), Ok(want));
+                    assert_eq!(divide_rounded(a, b, m), Ok(q));
+                }
+            }
+            // 10.5..49.5 have two integer digits, so 2 figures is a unit tie.
+            let x = f64::from(2 * n + 1) / 2.0;
+            let want = f64::from(i32::try_from(integer_rule(i64::from(2 * n + 1), 2, m)).unwrap());
+            assert_eq!(round_significant(x, 2, m, Reading::Exact), Ok(want));
+            let x32 = f32::from(i16::try_from(2 * n + 1).unwrap()) / 2.0;
+            let want32 = want.to_string().parse::<f32>().unwrap();
+            assert_eq!(round_significant(x32, 2, m, Reading::Exact), Ok(want32));
+            assert_eq!(round_decimals(x32, 0, m, Reading::Exact), Ok(want32));
+            assert_eq!(round_to_multiple(x32, 1.0, m, Reading::Exact), Ok(want32));
+        }
+    }
+}
+
+// D3.24: compare both rounds with exact integer rules, and witness at least five changes.
+#[test]
+fn significant_directed_second_rounding_warning() {
+    let mut changed = 0;
+    for n in 9..80 {
+        let x = f64::from(n) / 8.0;
+        for m in [Mode::Down, Mode::Up] {
+            let q = integer_rule(i64::from(n) * 10, 8, m);
+            let want = q.to_string().parse::<f64>().unwrap() / 10.0;
+            let once = round_significant(x, 2, m, Reading::Exact).unwrap();
+            assert_eq!(once.to_bits(), want.to_bits());
+            let bits = once.to_bits();
+            let significand = i64::try_from((bits & ((1_u64 << 52) - 1)) | (1_u64 << 52)).unwrap();
+            let exponent = i32::try_from((bits >> 52) & 0x7ff).unwrap() - 1023 - 52;
+            let q2 = integer_rule(
+                significand * 10,
+                1_i64 << u32::try_from(-exponent).unwrap(),
+                m,
+            );
+            let want2 = q2.to_string().parse::<f64>().unwrap() / 10.0;
+            let twice = round_significant(once, 2, m, Reading::Exact).unwrap();
+            assert_eq!(twice.to_bits(), want2.to_bits());
+            changed += usize::from(once != twice);
+        }
+    }
+    assert!(changed >= 5, "only {changed} second-rounding witnesses");
+}
+
+// D2.20: integer arithmetic gives all digits of an exact binary value near 1e22.
+#[test]
+fn formatting_rounds_once_without_an_intermediate_float() {
+    let x = 1e22_f64;
+    let bits = x.to_bits();
+    let significand = u128::from((bits & ((1_u64 << 52) - 1)) | (1_u64 << 52));
+    let shift = u32::try_from(((bits >> 52) & 0x7ff) - 1023 - 52).unwrap();
+    let integer = significand << shift;
+    let rounded =
+        (integer / 10_000_000 + u128::from(integer % 10_000_000 >= 5_000_000)) * 10_000_000;
+    let mut text = String::new();
+    write_fixed(x, 0, Mode::HalfEven, Reading::Exact, &mut text).unwrap();
+    assert_eq!(text, integer.to_string());
+    let float = round_decimals(x, -7, Mode::HalfEven, Reading::Exact).unwrap();
+    let mut through_float = String::new();
+    write_fixed(float, 0, Mode::HalfEven, Reading::Exact, &mut through_float).unwrap();
+    assert_eq!(through_float, rounded.to_string());
+    assert_ne!(text, through_float);
 }
