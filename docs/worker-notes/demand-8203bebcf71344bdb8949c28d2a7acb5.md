@@ -2,3 +2,4 @@
 - Edited workflow (Alpine set +f, emulator steps), added tests/platform_test_script.rs (4 tests pass), Cargo exclude, CHANGELOG. Next: commit, run gate.
 - 2026-12-26T16:35:12Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: .github/workflows/platform-tests.yml, CHANGELOG.md, Cargo.toml, docs/worker-notes/demand-8203bebcf71344bdb8949c28d2a7acb5.md, tests/platform_test_script.rs.
 - 2026-12-26T16:36:13Z launcher: no commit for 61 s; 212 s elapsed. Files changed so far: .github/workflows/platform-tests.yml, CHANGELOG.md, Cargo.toml, docs/worker-notes/demand-8203bebcf71344bdb8949c28d2a7acb5.md, tests/platform_test_script.rs.
+- 2026-12-26T16:37:14Z launcher: no commit for 60 s; 274 s elapsed. Files changed so far: .github/workflows/platform-tests.yml, CHANGELOG.md, Cargo.toml, docs/worker-notes/demand-8203bebcf71344bdb8949c28d2a7acb5.md, tests/platform_test_script.rs.
