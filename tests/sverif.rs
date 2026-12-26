@@ -415,3 +415,61 @@ fn floor_rule(a: i64, b: i64) -> i64 {
     let q = a / b;
     if a % b != 0 && ((a < 0) != (b < 0)) { q - 1 } else { q }
 }
+
+// D3.20, D3.21: the extremes of the multiple buffer.
+#[test]
+fn multiple_at_the_extremes() {
+    let (up, ex) = (Mode::Up, Reading::Exact);
+    assert!(matches!(round_to_multiple(f64::MAX, 1e308, up, ex), Err(Error::Overflow { .. })));
+    assert!(matches!(round_to_multiple(f32::MAX, 3e38_f32, up, ex), Err(Error::Overflow { .. })));
+    for (_, m) in MODES {
+        assert!(round_to_multiple(f64::MAX, 5e-324, m, ex).is_ok());
+        assert!(round_to_multiple(5e-324, f64::MAX, m, ex).is_ok());
+        assert!(round_to_multiple(f32::MAX, 1e-45_f32, m, ex).is_ok());
+        assert!(round_to_multiple(1e-45_f32, f32::MAX, m, ex).is_ok());
+    }
+}
+
+// D4.19: a step of one equals zero decimal places.
+#[test]
+fn step_one_equals_zero_places() {
+    let mut state: u64 = 0xD1B5_4A32_D192_ED03;
+    for i in 0..1500_u32 {
+        state ^= state << 13;
+        state ^= state >> 7;
+        state ^= state << 17;
+        let x = f64::from(i32::try_from(state >> 40).unwrap() - 8_388_608) / 97.0;
+        for (_, m) in MODES {
+            for r in [Reading::Exact, Reading::Shortest] {
+                let a = round_to_multiple(x, 1.0, m, r).unwrap();
+                let b = round_decimals(x, 0, m, r).unwrap();
+                assert_eq!(a.to_string(), b.to_string(), "{x} {m:?} {r:?} {i}");
+            }
+        }
+    }
+}
+
+// D4.18: past the digits of x the result is x.
+#[test]
+fn many_decimals_leave_x_unchanged() {
+    for x in [0.1_f64, 1e-7, 123.456, 5e-324, -2.675] {
+        let got = round_decimals(x, 1100, Mode::Up, Reading::Exact).unwrap();
+        assert_eq!(got.to_bits(), x.to_bits());
+    }
+    for x in [0.1_f32, 1e-7, 1.4e-45] {
+        let got = round_decimals(x, 200, Mode::Up, Reading::Exact).unwrap();
+        assert_eq!(got.to_bits(), x.to_bits());
+    }
+}
+
+// D2.6: a result of zero has the sign of x.
+#[test]
+fn zero_result_has_the_sign_of_x() {
+    let got = round_decimals(-0.0004_f64, 2, Mode::HalfEven, Reading::Exact).unwrap();
+    assert_eq!(got.to_bits(), (-0.0_f64).to_bits());
+    let got = round_decimals(-0.0004_f64, 2, Mode::Up, Reading::Exact).unwrap();
+    assert_eq!(got.to_bits(), (-0.01_f64).to_bits());
+    let mut s = String::new();
+    write_fixed(-0.001_f64, 2, Mode::HalfEven, Reading::Exact, &mut s).unwrap();
+    assert_eq!(s, "-0.00");
+}
