@@ -12,6 +12,10 @@ repository = "https://github.com/ricemath/ricemath-rounding"
 include = [
     "/src/**",
     "/tests/**",
+    "!/tests/c_archives.rs",
+    "!/tests/release_files.rs",
+    "!/tests/shared_workflows.rs",
+    "!/tests/bibliography/**",
     "/examples/**",
     "/README.md",
     "/LICENSE-MIT",

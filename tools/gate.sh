@@ -264,6 +264,45 @@ else
   echo "SKIPPED: rust target wasm32-unknown-unknown is not installed on this host"
 fi
 
+step "crate package: unpack it and run its tests with no python3, node or git"
+rm -rf target/package
+cargo package --no-verify --allow-dirty --offline -p ricemath-rounding $J >/dev/null 2>&1 || cargo package --no-verify --allow-dirty --offline
+python3 -I - <<'PYEOF'
+import glob, os, re, shutil, subprocess, sys, tarfile, tempfile
+crates = glob.glob("target/package/ricemath-rounding-*.crate")
+if len(crates) != 1:
+    sys.exit("expected exactly one .crate file, found %d" % len(crates))
+work = tempfile.mkdtemp(prefix="pkgtest-", dir=os.environ.get("TMPDIR", "/tmp"))
+try:
+    with tarfile.open(crates[0]) as tar:
+        tar.extractall(work, filter="data")
+    pkg = glob.glob(os.path.join(work, "ricemath-rounding-*"))[0]
+    bin_dir = os.path.join(work, "bin")
+    os.mkdir(bin_dir)
+    for name in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
+        found = shutil.which(name)
+        if found:
+            os.symlink(found, os.path.join(bin_dir, name))
+    for name in ("python3", "node", "git"):
+        path = os.path.join(bin_dir, name)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write("#!/bin/sh\necho '%s is not available in the package test' >&2\nexit 127\n" % name)
+        os.chmod(path, 0o755)
+    env = dict(os.environ, PATH=bin_dir, CARGO_TARGET_DIR=os.path.abspath("target/package-test"))
+    env.setdefault("HOME", os.path.expanduser("~"))
+    run = subprocess.run(["cargo", "test", "--offline"], cwd=pkg, env=env,
+                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+    total = sum(int(n) for n in re.findall(r"test result: ok\. (\d+) passed", run.stdout))
+    if run.returncode != 0:
+        print(run.stdout)
+        sys.exit("package tests failed")
+    print("package tests passed:", total)
+    if total == 0:
+        sys.exit("package test ran 0 tests")
+finally:
+    shutil.rmtree(work, ignore_errors=True)
+PYEOF
+
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
