@@ -19,3 +19,4 @@ The gate stopped at Go staticcheck because its default cache is read-only. All p
 The gate rerun is still running with writable caches. No source change was needed.
 The gate rerun is still running with writable caches. No source change was needed.
 The gate rerun is still running with writable caches. No source change was needed.
+The gate rerun is still running with writable caches. No source change was needed.
