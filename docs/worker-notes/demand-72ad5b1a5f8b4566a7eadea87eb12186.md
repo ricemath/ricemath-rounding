@@ -7,3 +7,4 @@ Plan: edit python/README.md install section (pip install first, drop 'not publis
 - 2026-12-27T22:27:58Z launcher: no commit for 60 s; 333 s elapsed. Files changed so far: docs/worker-notes/demand-72ad5b1a5f8b4566a7eadea87eb12186.md, python/README.md, tests/python_install_page.rs.
 - 2026-12-27T22:28:59Z launcher: no commit for 60 s; 393 s elapsed. Files changed so far: docs/worker-notes/demand-72ad5b1a5f8b4566a7eadea87eb12186.md, python/README.md, tests/python_install_page.rs.
 - 2026-12-27T22:30:00Z launcher: no commit for 60 s; 455 s elapsed. Files changed so far: docs/worker-notes/demand-72ad5b1a5f8b4566a7eadea87eb12186.md, python/README.md, tests/python_install_page.rs.
+- 2026-12-27T22:31:01Z launcher: no commit for 60 s; 515 s elapsed. Files changed so far: docs/worker-notes/demand-72ad5b1a5f8b4566a7eadea87eb12186.md, python/README.md, tests/python_install_page.rs.
