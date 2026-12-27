@@ -25,5 +25,5 @@ test('npm pack, offline install and load()', { skip }, async () => {
   writeFileSync(join(app, 'package.json'), '{"name":"t","private":true,"type":"module"}');
   execFileSync('npm', ['install', '--offline', '--no-audit', '--no-fund', join(dir, tarball)], { cwd: app, env, stdio: 'pipe' });
   const mod = await import(join(app, 'node_modules/@ricemath/rounding/index.js'));
-  assert.equal(typeof mod.load, 'function');
+  assert.equal(typeof mod.init, 'function');
 });
