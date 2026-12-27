@@ -119,6 +119,12 @@ class WheelContract(unittest.TestCase):
             with zipfile.ZipFile(wheels[0]) as wheel:
                 libraries = [p for p in wheel.namelist() if Path(p).suffix in SUFFIXES]
                 self.assertEqual(libraries, [f"{PACKAGE}/_lib/{name}"])
+                for licence in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+                    with self.subTest(licence=licence):
+                        self.assertEqual(
+                            wheel.read(f"{PACKAGE}-{ROOT.joinpath('Cargo.toml').read_text().split('version = \"', 1)[1].split('\"', 1)[0]}.dist-info/{licence}"),
+                            (ROOT / licence).read_bytes(),
+                        )
                 wheel.extractall(unpacked)
             script = (
                 "import ctypes, pathlib, sys; "
