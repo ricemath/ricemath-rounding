@@ -125,7 +125,7 @@ class WheelContract(unittest.TestCase):
                     with self.subTest(licence=licence):
                         member = next(
                             item for item in wheel.namelist()
-                            if item.endswith(f".dist-info/{licence}")
+                            if item.endswith(f"/{licence}") and ".dist-info/" in item
                         )
                         self.assertEqual(
                             wheel.read(member),
