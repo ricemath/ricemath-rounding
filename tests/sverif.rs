@@ -1277,3 +1277,93 @@ mode_cases!(multiple_monotonicity, "D4.4",
     multiple_monotonicity_ceil: Mode::Ceiling,
     multiple_monotonicity_floor: Mode::Floor,
 );
+
+// D7.4, D7.5, F6: error-category witnesses for every float type, outside the fixtures.
+#[cfg(test)]
+fn overflow<T>(r: &Result<T, Error>) -> bool {
+    matches!(r, Err(Error::Overflow { .. }))
+}
+
+#[test]
+fn overflow_is_reachable_for_each_rounding_function_and_float_type() {
+    let (m, r) = (Mode::Up, Reading::Exact);
+    assert!(overflow(&round_decimals(f64::MAX, -308, m, r)));
+    assert!(overflow(&round_decimals(f32::MAX, -38, m, r)));
+    assert!(overflow(&round_significant(f64::MAX, 1, m, r)));
+    assert!(overflow(&round_significant(f32::MAX, 1, m, r)));
+    assert!(overflow(&round_to_multiple(
+        f64::MAX,
+        f64::MAX / 3.0 * 2.0,
+        m,
+        r
+    )));
+    assert!(overflow(&round_to_multiple(
+        f32::MAX,
+        f32::MAX / 3.0 * 2.0,
+        m,
+        r
+    )));
+    assert!(overflow(&divide_rounded(i64::MIN, -1, m)));
+}
+
+#[test]
+fn invalid_input_and_write_errors_hold_for_f32_and_f64_writers() {
+    let (m, r) = (Mode::Down, Reading::Shortest);
+    let mut s = String::new();
+    assert!(write_fixed(1.5_f32, 1101, m, r, &mut s).is_err());
+    assert!(write_scientific(1.5_f32, 1101, m, r, &mut s).is_err());
+    assert!(matches!(
+        round_to_multiple(1.5_f32, 0.0, m, r),
+        Err(Error::InvalidInput { name: "step", .. })
+    ));
+    assert!(matches!(
+        round_significant(1.5_f32, 0, m, r),
+        Err(Error::InvalidInput {
+            name: "figures",
+            ..
+        })
+    ));
+    for reading in [Reading::Exact, Reading::Shortest] {
+        assert_eq!(
+            write_fixed(123.5_f32, 2, m, reading, &mut FailAfter(0)),
+            Err(Error::Write)
+        );
+        assert_eq!(
+            write_scientific(123.5_f32, 2, m, reading, &mut FailAfter(0)),
+            Err(Error::Write)
+        );
+        assert_eq!(
+            write_fixed(123.5_f64, 2, m, reading, &mut FailAfter(0)),
+            Err(Error::Write)
+        );
+        assert_eq!(
+            write_scientific(123.5_f64, 2, m, reading, &mut FailAfter(0)),
+            Err(Error::Write)
+        );
+    }
+}
+
+/// Each function, type and reading has fresh rows with a generated oracle value.
+#[test]
+fn fresh_points_cover_every_function_type_and_reading() {
+    let funcs = [
+        "round_decimals",
+        "round_significant",
+        "round_to_multiple",
+        "write_fixed",
+        "write_scientific",
+    ];
+    for f in funcs {
+        for t in ["f64", "f32"] {
+            for rd in ["exact", "shortest"] {
+                let n = POINTS
+                    .lines()
+                    .filter(|l| !l.starts_with('#'))
+                    .map(|l| l.split('\t').collect::<Vec<_>>())
+                    .filter(|c| c.len() > 6 && c[0] == f && c[1] == t && c[5] == rd && c[6] != "-")
+                    .count();
+                assert!(n > 0, "{f} {t} {rd}");
+            }
+        }
+    }
+}
