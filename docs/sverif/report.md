@@ -1,7 +1,7 @@
-# SVERIF-2 report: check of release 0.1 against docs/sverif/dod.md
+# SVERIF recheck 1: release 0.1 against docs/sverif/dod.md
 
-Base: 4a2245cb9a2d9125a920094d3d18ffa19801c503. Date: 2026-12-26. Crate: ricemath-rounding 0.1.0.
-Grade: B. No wrong result was found in any function, so no test is ignored.
+Base: 803cb08236ca0d7542bf90d9adc7ed3d61ca2335. Date: 2026-12-26. Crate: ricemath-rounding 0.1.0.
+Grade: B. No wrong implementation result was found. One test is ignored for the false D4.17 statement (F5).
 
 ## What was run
 
@@ -33,11 +33,11 @@ Grade: B. No wrong result was found in any function, so no test is ignored.
 | D1.15 | yes | `cut -f1 tests/fixtures/values.tsv | sort | uniq -c` -> the 6 function names; names match spec `functions` |
 | D1.16 | yes | `cut -f1 tests/fixtures/values.tsv | sort | uniq -c` -> the 6 function names; names match spec `functions` |
 | D1.17 | yes | Cargo.toml:2-3 name ricemath-rounding, version 0.1.0 |
-| D2.1 | yes | `fresh_round_decimals_f64_and_f32`: 630 f64 and 672 f32 fresh rows, bit compare. Sample is 90 rows per mode, not 300 (finding F2) |
-| D2.2 | yes | `fresh_round_decimals_f64_and_f32`: 630 f64 and 672 f32 fresh rows, bit compare. Sample is 90 rows per mode, not 300 (finding F2) |
+| D2.1 | yes | `decimal_integer_oracle_300_points_per_mode`: 300 distinct fresh f64 rational inputs per mode, checked with an independent integer rule; fresh TSV replay also passes |
+| D2.2 | yes | `fresh_round_decimals_f64_and_f32`: 672 f32 rows pass bit for bit. Only 96 rows per mode; the F2 sample gap remains |
 | D2.3 | yes | generator quantizes `Decimal(repr(x))` with the mode map of gen_fixtures; `fresh_round_decimals_f64_and_f32` passes |
 | D2.4 | yes | generator quantizes `Decimal(repr(x))` with the mode map of gen_fixtures; `fresh_round_decimals_f64_and_f32` passes |
-| D2.5 | yes | fresh rows with decimals -6..-1 pass; the range -300..-1 is only in fixtures and in the overflow rows (finding F2) |
+| D2.5 | yes | `negative_places_cover_the_full_range`: every place from -300 through -1, every mode and reading |
 | D2.6 | yes | `zero_result_has_the_sign_of_x` |
 | D2.7 | yes | `fresh_round_significant_f64_and_f32` (630 f64, 588 f32 rows) |
 | D2.8 | yes | `carry_over_a_power_of_ten`; fresh rows at 9.5e<k> and 99.95 in every mode |
@@ -46,13 +46,13 @@ Grade: B. No wrong result was found in any function, so no test is ignored.
 | D2.11 | yes | `fresh_round_to_multiple_f64_and_f32` (462 f64, 378 f32 rows, both readings; steps 0.25, 0.05, 0.1, 3, 1e-5, 7e10) |
 | D2.12 | yes | `fresh_round_to_multiple_f64_and_f32` (462 f64, 378 f32 rows, both readings; steps 0.25, 0.05, 0.1, 3, 1e-5, 7e10) |
 | D2.13 | yes | tests/multiple.rs `exact_and_shortest_readings_differ_where_they_should` (existing) |
-| D2.14 | yes | `fresh_divide_rounded` (56 pairs x 7 modes with ties) and `divide_rounded_brackets_and_mirrors`; the 2000-pair grid was not run (finding F2) |
-| D2.15 | yes | `fresh_divide_rounded` (56 pairs x 7 modes with ties) and `divide_rounded_brackets_and_mirrors`; the 2000-pair grid was not run (finding F2) |
+| D2.14 | yes | `divide_integer_oracle_and_full_grid`: 2000 fresh pairs and the full -40..40 by -9..9 nonzero-denominator grid, all modes, independent integer rule |
+| D2.15 | yes | `divide_integer_oracle_and_full_grid` and `divide_remainder_identity_and_ties` |
 | D2.16 | yes | `fresh_write_fixed_text`, `fresh_write_scientific_text` (string compare, both readings, f64 and f32) |
 | D2.17 | yes | `zero_result_has_the_sign_of_x`, `zero_keeps_its_sign_in_every_function` |
 | D2.18 | yes | `fresh_write_fixed_text`, `fresh_write_scientific_text` (string compare, both readings, f64 and f32) |
 | D2.19 | yes | `zero_result_has_the_sign_of_x`, `zero_keeps_its_sign_in_every_function` |
-| D2.20 | SKIPPED | no point near 1e22 was drawn for a float-versus-text comparison; listed in F1 |
+| D2.20 | yes | `formatting_rounds_once_without_an_intermediate_float`: integer oracle at 17/16 and above 1e22; direct text differs from text rounded through a float |
 | D2.21 | yes | `fresh_points_are_not_fixture_rows`; the generator drops 161 rows that equal a fixture row |
 | D3.1 | yes | `non_finite_x_is_invalid_input_for_every_function` |
 | D3.2 | yes | `non_finite_x_is_invalid_input_for_every_function` |
@@ -64,44 +64,44 @@ Grade: B. No wrong result was found in any function, so no test is ignored.
 | D3.8 | yes | `argument_ranges_name_the_argument` (names decimals, figures, step, b) |
 | D3.9 | yes | `writer_errors_are_reported_at_each_position` (N = 0, 1, 5) |
 | D3.10 | yes | tests/format.rs `input_rules_and_no_panic` (existing: f64::MAX, 5e-324, decimals 0..1100) |
-| D3.11 | no | dod.md now names the 4 variants in src/error.rs (InvalidInput, Length, Overflow, Write). Length is still not reached by the 6 public functions in the calls made here. The variant count is corrected (finding F3). |
+| D3.11 | no | src/error.rs has 4 variants. `rg -n "Error::Length" src/` gives no constructor; none of the 6 public functions takes a slice. No public call reaches Length (F3) |
 | D3.12 | yes | `error_text_names_the_argument_and_the_rule` |
 | D3.13 | yes | `zero_keeps_its_sign_in_every_function` (5 functions, 2 zeros, 7 modes) |
-| D3.14 | SKIPPED | only divide_rounded was checked (`divide_rounded_brackets_and_mirrors`); the 5 float functions were not; listed in F1 |
+| D3.14 | yes | `float_functions_mirror_negative_inputs_*`: 1000 generated inputs for all five functions, both readings and all modes |
 | D3.15 | yes | fresh rows at 5e-324, 3.5e-323 and 2.5e-320 (f64), 1.4e-45 and 4.2e-44 (f32) pass |
 | D3.16 | yes | `largest_finite_value_is_unchanged` |
-| D3.17 | yes | dod.md now uses f32::MAX at -38 places in Up mode. `overflow_when_the_result_is_not_finite` passes for this case and f64::MAX at -308 places in Up mode (finding F3). |
-| D3.18 | SKIPPED | no pair was drawn; listed in F1 |
+| D3.17 | yes | `overflow_when_the_result_is_not_finite`: f32::MAX at -38 places and f64::MAX at -308 places in Up mode; the corrected examples pass |
+| D3.18 | yes | `f32_overflow_has_f64_counterparts`: the same decimal inputs overflow in f32 and remain finite in f64 |
 | D3.19 | yes | `overflow_when_the_result_is_not_finite` (f32 and f64) |
 | D3.20 | yes | `multiple_at_the_extremes` (Overflow cases; extreme pairs return Ok; values of D3.21 not compared with the oracle) |
 | D3.21 | yes | `multiple_at_the_extremes` (Overflow cases; extreme pairs return Ok; values of D3.21 not compared with the oracle) |
-| D3.22 | yes | fresh rows with k/16 and x.5 values and divide pairs (-25,10), (35,-10), (5,2) pass in every mode; 40 points per function were not drawn (finding F2) |
+| D3.22 | yes | `forty_exact_ties_per_function`: 40 ties per function, all modes; places -1, 0, 1, 2 and f32 unit ties |
 | D3.23 | yes | `exact_and_shortest_differ_for_2_675` |
-| D3.24 | SKIPPED | no point drawn for the second-rounding warning; listed in F1 |
+| D3.24 | yes | `significant_directed_second_rounding_warning`: independent integer rules check both rounds and require at least five changed results |
 | D3.25 | yes | `carry_over_a_power_of_ten` and fresh carry rows (0.99995, 99.95) in all modes |
-| D3.26 | yes | `no_panic_for_random_bit_patterns`: 2000 draws per run, not 100000 (finding F2) |
+| D3.26 | yes | `no_panic_00` through `no_panic_99`: 100 shards of 1000 bit patterns per type, all five float functions |
 | D3.27 | yes | `error_leaves_out_unchanged`; doc at src/format.rs:136 |
 | D4.1 | yes | `idempotent_and_monotonic_on_a_grid` (round_decimals, Shortest, 4000 grid values x 7 modes) |
-| D4.2 | SKIPPED | no test was written in the time of this row; listed in F1 |
-| D4.3 | SKIPPED | no test was written in the time of this row; listed in F1 |
-| D4.4 | yes | `idempotent_and_monotonic_on_a_grid` for round_decimals only; the 3 other float functions were not checked; listed in F1 |
-| D4.5 | SKIPPED | no test was written in the time of this row; listed in F1 |
-| D4.6 | SKIPPED | no test was written in the time of this row; listed in F1 |
+| D4.2 | yes | `significant_idempotence_both_types`: 5000 values, both types, Shortest and Exact integers |
+| D4.3 | yes | `multiple_idempotence_binary_steps`: 5000 values on exact binary grids, both readings |
+| D4.4 | yes | `significant_monotonicity`, `multiple_monotonicity_*`, `text_monotonicity_*`: 5000 ordered pairs per mode; decimal grid test also passes |
+| D4.5 | yes | `unit_bounds_half_unit_bounds_and_conservation_*`: 5000 exact binary-grid values per mode |
+| D4.6 | yes | `unit_bounds_half_unit_bounds_and_conservation_*`: independent half-unit bounds on exact binary grids |
 | D4.7 | yes | `divide_rounded_brackets_and_mirrors` (bracketing, Ceiling(-a,b) = -Floor(a,b)) |
-| D4.8 | SKIPPED | no test was written in the time of this row; listed in F1 |
+| D4.8 | yes | `unit_bounds_half_unit_bounds_and_conservation_*`: Floor and Ceiling agree on-grid and differ by one unit off-grid |
 | D4.9 | yes | tests/format.rs `fixed_text_reads_back_as_round_decimals` (existing: 4000 values, digit counts) |
 | D4.10 | yes | tests/format.rs `fixed_text_reads_back_as_round_decimals` (existing: 4000 values, digit counts) |
 | D4.11 | yes | tests/format.rs `fixed_text_reads_back_as_round_decimals` (existing: 4000 values, digit counts) |
-| D4.12 | SKIPPED | no test was written in the time of this row; listed in F1 |
-| D4.13 | SKIPPED | no test was written in the time of this row; listed in F1 |
+| D4.12 | yes | `fixed_and_scientific_describe_the_same_decimal`: 2000 inputs, both readings, all modes; canonical integer digits and powers are equal |
+| D4.13 | yes | `divide_remainder_identity_and_ties`: 5000 generated pairs, exact integer remainder identity |
 | D4.14 | yes | `divide_rounded_brackets_and_mirrors` (bracketing, Ceiling(-a,b) = -Floor(a,b)) |
-| D4.15 | SKIPPED | no test was written in the time of this row; listed in F1 |
-| D4.16 | SKIPPED | no test was written in the time of this row; listed in F1 |
-| D4.17 | SKIPPED | no test was written in the time of this row; listed in F1 |
+| D4.15 | yes | `divide_denominator_identities`: 20 values including i64 extremes, all modes |
+| D4.16 | yes | `unit_bounds_half_unit_bounds_and_conservation_*`: 5000 values per mode, exact binary-grid residuals |
+| D4.17 | no | `cargo test --offline --test sverif -- --ignored` fails `shortest_scale_law_as_stated`: x=0.125, d=0, k=1 gives 1.2 versus 0.0. Ignore retained (F5) |
 | D4.18 | yes | `many_decimals_leave_x_unchanged` |
 | D4.19 | yes | `step_one_equals_zero_places` (1500 values x 7 modes x 2 readings) |
-| D4.20 | SKIPPED | no test was written in the time of this row; listed in F1 |
-| D4.21 | SKIPPED | no test was written in the time of this row; listed in F1 |
+| D4.20 | yes | `decimal_steps_equal_decimal_places_*`: 2000 values, places 1..6, all modes, Shortest |
+| D4.21 | yes | `divide_remainder_identity_and_ties`: 5000 pairs, half-mode differences occur only on ties |
 | D5.1 | yes | capi/include/ricemath_rounding.h declares the 11 `rm_rounding_*` functions |
 | D5.2 | SKIPPED | the binding command (C program, Node script, Go or Python run) was not run in this row; only reads were done; listed in F1 |
 | D5.3 | SKIPPED | the binding command (C program, Node script, Go or Python run) was not run in this row; only reads were done; listed in F1 |
@@ -131,14 +131,14 @@ Grade: B. No wrong result was found in any function, so no test is ignored.
 | D5.27 | yes | C, Go pure, Go cgo and Python list the same 11 names; wasm names were not compared (see F1) |
 | D5.28 | yes | top level has capi/, wasm/, go/, python/ on the base; pyo3 and SIMD rows are open and not counted |
 | D5.29 | SKIPPED | the binding command (C program, Node script, Go or Python run) was not run in this row; only reads were done; listed in F1 |
-| D6.1 | SKIPPED | doc read of this item was not done in this row; listed in F1 |
-| D6.2 | SKIPPED | doc read of this item was not done in this row; listed in F1 |
+| D6.1 | yes | Doc read: src/decimals.rs, src/figures.rs, src/multiple.rs and src/format.rs state units, valid ranges and errors; scientific text links to fixed text errors |
+| D6.2 | yes | Each public function doc lists the same named sources as its spec; the unread status is explicit. Citation quality remains F4, not a checked external source |
 | D6.3 | no | `grep -c 'locator: "missing"' spec/*.yaml` -> 2 in each of the 6 files (12 in all), all with `read: none` (finding F4) |
-| D6.4 | no | `grep -n "f32\|f64" src/*.rs` shows no doc sentence that states the f32 rule of decision D45 for any function (finding F4) |
+| D6.4 | yes | Number type sections in src/decimals.rs, src/figures.rs, src/multiple.rs and src/format.rs: five functions use T and round once; divide_rounded uses i64 and no float |
 | D6.5 | yes | `cargo test --offline --doc` -> 6 passed |
-| D6.6 | SKIPPED | doc read of this item was not done in this row; listed in F1 |
+| D6.6 | yes | src/mode.rs documents both enums and each variant; src/error.rs documents Error; src/float.rs documents Float; src/decimals.rs documents MAX_DECIMALS |
 | D6.7 | yes | Cargo.toml:50 `missing_docs = "deny"` |
-| D6.8 | SKIPPED | doc read of this item was not done in this row; listed in F1 |
+| D6.8 | yes | src/multiple.rs states the 6144-bit safeguard; src/format.rs states MAX_DECIMALS and Overflow, with scientific text linking to fixed text errors |
 | D6.9 | yes | src/format.rs:136 states that `out` is unchanged in the error cases |
 | D6.10 | yes | README.md:74 |
 | D6.11 | SKIPPED | doc read of this item was not done in this row; listed in F1 |
@@ -151,7 +151,7 @@ Grade: B. No wrong result was found in any function, so no test is ignored.
 | D7.5 | SKIPPED | the check was not run in this row; listed in F1 |
 | D7.6 | SKIPPED | the check was not run in this row; listed in F1 |
 | D7.7 | yes | `grep -rn "epsilon\|abs_diff\|approx" tests/*.rs capi/tests` -> no hit |
-| D7.8 | yes | no `#[ignore]` in tests/ or capi/tests; the sverif tests have none |
+| D7.8 | yes | tests/sverif.rs has one ignore with an explicit F5 reason and counterexample; the ignored test was run and still fails |
 | D7.9 | yes | tests/decimals.rs, figures.rs, multiple.rs, format.rs exist |
 | D7.10 | SKIPPED | the check was not run in this row; listed in F1 |
 | D7.11 | SKIPPED | the check was not run in this row; listed in F1 |
