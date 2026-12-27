@@ -9,3 +9,4 @@ All five fresh-point replays pass: C 5810 rows, Python two focused tests, Go pur
 The first gate stopped at C lint. I split replay helpers to meet the complexity limit and compare float bits through integer copies. Clang-tidy now passes. Python lint and mypy pass; Go lint requested switch dispatch, which is fixed.
 Go lint passes with no issues. I fixed the Python error-case type annotation and C cppcheck findings. Capacity tests now use SIZE_MAX as the needed sentinel, so they prove that short writes preserve it instead of masking this contract detail.
 C lint, Python lint, mypy, and Go lint fixes are complete. The gate is running again with a writable lint cache outside the repository. No production code or fixture value has changed.
+The gate passed C lint and sanitizer replay, Python replay, wheel checks, ruff, and mypy. It is running the remaining language checks. The passing C sentinel assertion at capi/tests/smoke.c:68 records the criterion 2 mismatch.
