@@ -7,7 +7,7 @@
   "main": "index.js",
   "types": "index.d.ts",
   "exports": { ".": { "types": "./index.d.ts", "default": "./index.js" }, "./ricemath_rounding.wasm": "./ricemath_rounding.wasm" },
-  "files": ["index.js", "index.d.ts", "ricemath_rounding.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE"],
+  "files": ["index.js", "index.d.ts", "ricemath_rounding.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"],
   "repository": "https://github.com/ricemath/ricemath-rounding",
   "private": true
 }

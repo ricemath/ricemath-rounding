@@ -2,5 +2,13 @@ ricemath-rounding
 Copyright (c) 2026 Kevin J. Rice
 Licensed under MIT OR Apache-2.0 (see LICENSE-MIT and LICENSE-APACHE).
 
-No third-party code is in this repository. PROVENANCE.md names the sources of the methods and the
-packages that make the test values.
+The Rust standard library is MIT OR Apache-2.0; see the licence text below.
+
+Compiled packages may contain third-party code. PROVENANCE.md names the sources of the methods and
+the packages that make the test values.
+
+==== Licence texts of the code that compiled packages contain ====
+
+Rust standard library (https://github.com/rust-lang/rust), MIT OR Apache-2.0
+Copyright (c) The Rust Project Contributors
+The permission notice is the MIT text of LICENSE-MIT.

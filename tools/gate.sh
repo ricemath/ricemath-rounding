@@ -15,6 +15,8 @@ python3 -I tools/check_fixtures.py
 step "bibliography: register, methods and generated files"
 python3 -I tools/bibliography.py --check
 python3 -I tests/bibliography/test_bibliography.py
+step "compiled crate licence texts"
+python3 -I tools/third_party_notices.py --check
 step "workflow files are valid YAML"
 python3 -I tools/check_workflow_yaml.py --self-test
 python3 -I tools/check_workflow_yaml.py .github/workflows
