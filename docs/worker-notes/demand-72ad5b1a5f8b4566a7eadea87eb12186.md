@@ -3,3 +3,4 @@ Plan: edit python/README.md install section (pip install first, drop 'not publis
 - 2026-12-27T22:24:26Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: docs/worker-notes/demand-72ad5b1a5f8b4566a7eadea87eb12186.md, python/README.md, tests/python_install_page.rs.
 - 2026-12-27T22:25:27Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: docs/worker-notes/demand-72ad5b1a5f8b4566a7eadea87eb12186.md, python/README.md, tests/python_install_page.rs.
 - 2026-12-27T22:26:28Z launcher: no commit for 60 s; 242 s elapsed. Files changed so far: docs/worker-notes/demand-72ad5b1a5f8b4566a7eadea87eb12186.md, python/README.md, tests/python_install_page.rs.
+22:26 gate failed: crate package step has no python/ folder (Cargo.toml include excludes non-crate tests; Cargo.toml out of scope). Making page tests skip when file absent; report it.
