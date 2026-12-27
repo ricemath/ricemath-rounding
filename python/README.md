@@ -11,9 +11,42 @@ Decimal rounding of floats with a stated rule. It is a Python package over the C
 
 ## Install
 
-Build the C library: `cargo build --release --manifest-path capi/Cargo.toml`. Then build the wheel
-from `python/` with exactly one platform library file inside `pyrmathrounding/_lib/`.
-Run `python -m build --wheel` from `python/`. The build uses that file as it is. The loader checks `_lib/` first. It then checks `RICEMATH_ROUNDING_LIB`, the package folder
+Install the release from PyPI:
+
+```text
+pip install pyrmathrounding
+```
+
+The release on PyPI can have fewer functions than this page.
+
+### Build from the source
+
+Run these steps in this order, from the root of a fresh clone of this repository.
+
+1. Build the C library:
+
+   ```text
+   cargo build --release --manifest-path capi/Cargo.toml
+   ```
+
+2. Copy the library into the package. The library is not in git. Use the file for your platform:
+   `libricemath_rounding_capi.so` on Linux, `libricemath_rounding_capi.dylib` on macOS, or
+   `ricemath_rounding_capi.dll` on Windows. This example uses Linux:
+
+   ```text
+   mkdir -p python/pyrmathrounding/_lib
+   cp target/release/libricemath_rounding_capi.so python/pyrmathrounding/_lib/
+   ```
+
+3. Build the wheel from `python/`. The build needs the `build` package:
+
+   ```text
+   cd python
+   python -m pip install build
+   python -m build --wheel
+   ```
+
+The build uses the one library file in `pyrmathrounding/_lib/` as it is. The loader checks `_lib/` first. It then checks `RICEMATH_ROUNDING_LIB`, the package folder
 and `target/release`. For a source test run, the package finds
 `target/release`, or the path in `RICEMATH_ROUNDING_LIB`.
 
