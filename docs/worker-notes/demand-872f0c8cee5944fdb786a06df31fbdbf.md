@@ -16,3 +16,4 @@ The gate passed R (142 checks), Fortran, COBOL, wasm replay, and unpacked crate 
 - 2026-12-27T00:02:34Z launcher: no commit for 60 s; 698 s elapsed. Files changed so far: docs/worker-notes/demand-872f0c8cee5944fdb786a06df31fbdbf.md, tests/sverif.rs.
 The full Rust suite passed with default features. The gate also ran the no-default-features suite, including all new SVERIF tests. I am waiting for the remaining gate steps and final exit code.
 The gate stopped at Go staticcheck because its default cache is read-only. All prior stages passed, including both Rust configurations and Perl/Excel. I will rerun the unchanged gate with cache environment paths under target/.
+The gate rerun is still running with writable caches. No source change was needed.
