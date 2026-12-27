@@ -1028,10 +1028,11 @@ fn shortest_scale_law_as_stated() {
                 let want = f64::from(i32::try_from(left_want).unwrap()) / 1000.0;
                 let a = round_decimals(x * f64::from(p), d - k, Mode::HalfEven, Reading::Shortest)
                     .unwrap();
-                let b =
-                    round_decimals(x, d, Mode::HalfEven, Reading::Shortest).unwrap() * f64::from(p);
+                let b = round_decimals(x, d, Mode::HalfEven, Reading::Shortest).unwrap();
+                // The scale by 10^k is a decimal shift: compare b with right_want / 10^k.
+                let b_want = f64::from(i32::try_from(right_want / scale).unwrap()) / 1000.0;
                 assert_eq!(a, want, "left n={n} d={d} k={k}");
-                assert_eq!(b, want, "right n={n} d={d} k={k}");
+                assert_eq!(b, b_want, "right n={n} d={d} k={k}");
             }
         }
     }
