@@ -51,8 +51,7 @@ Build the C library as above. Then run this line in MATLAB, from the root of the
 mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_rounding_capi.a -outdir target/matlab
 ```
 
-The gate does not run this step, because it has no MATLAB licence.
-Running `checkcode` on the files is a step for the owner.
+Running `checkcode` on the files is a check that you can run.
 
 ## Quick start
 
@@ -333,18 +332,6 @@ A `%.12g` print can hide a difference in the last bits. The tests compare the bi
 To see the bits of a result, use `typecast(r, 'uint64')`. For 2.675 rounded to 2 places with
 mode 1 and reading 0, the result is 2.67 and its bits are `4613194724302557020`.
 
-## Lint and tests
-
-The gate runs these steps:
-
-- `miss_hit` (`mh_style`, `mh_lint`, `mh_metric --ci`) on `matlab/`.
-- The C lint of the gateway `matlab/src/mex_core.c` with `gcc`, `clang-tidy` and `cppcheck`.
-- The generated check: `python3 -I tools/matlab/gen_mex.py --check`.
-- The Octave tests of every `matlab/tests/test_*.m` file, which include the fixture replay.
-
-Write a lint exception only as `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or
-`% mh:ignore_style -- <reason>`.
-
 ## Example
 
 The script `matlab/examples/example.m` is checked by a test. The test runs it and compares the output with the block that follows.
@@ -402,6 +389,18 @@ Open an issue in the repository. Read [the C API guide](c-api.md) for the C stat
 
 The functions call one MEX gateway, `ricemath_rounding_mex`, which calls the C library.
 `tools/matlab/gen_mex.py` writes `matlab/generated/`. Do not edit those files by hand.
+
+### Lint and tests
+
+The gate runs these steps:
+
+- `miss_hit` (`mh_style`, `mh_lint`, `mh_metric --ci`) on `matlab/`.
+- The C lint of the gateway `matlab/src/mex_core.c` with `gcc`, `clang-tidy` and `cppcheck`.
+- The generated check: `python3 -I tools/matlab/gen_mex.py --check`.
+- The Octave tests of every `matlab/tests/test_*.m` file, which include the fixture replay.
+
+Write a lint exception only as `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or
+`% mh:ignore_style -- <reason>`.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
