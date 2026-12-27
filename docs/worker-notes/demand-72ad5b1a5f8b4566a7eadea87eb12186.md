@@ -1,2 +1,3 @@
 Plan: edit python/README.md install section (pip install first, drop 'not published' sentences, keep source build as second part), add a test that reads the page, run tools/gate.sh.
 22:23 page edited, test tests/python_install_page.rs added; running cargo test then gate
+- 2026-12-27T22:24:26Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: docs/worker-notes/demand-72ad5b1a5f8b4566a7eadea87eb12186.md, python/README.md, tests/python_install_page.rs.
