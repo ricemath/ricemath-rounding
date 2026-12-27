@@ -28,6 +28,9 @@ use crate::{Error, Float, Mode, Reading};
 /// or `figures` is zero. Returns [`Error::Overflow`] when the result is not finite.
 /// This function takes no caller buffer.
 ///
+/// # Number type
+/// It works in the caller's number type `T`, with no formula that uses f64 coefficients, and it rounds once.
+///
 /// # References
 /// Method: `docs/methods/figures.md#round_significant`.
 /// Sources: Significant figures (not read); decimal: Decimal fixed-point and floating-point arithmetic (documentation) (not read).
