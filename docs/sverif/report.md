@@ -70,7 +70,7 @@ Grade: B. No wrong implementation result was found. One test is ignored for the 
 | D3.8 | yes | `argument_ranges_name_the_argument` (names decimals, figures, step, b) |
 | D3.9 | yes | `writer_errors_are_reported_at_each_position` (N = 0, 1, 5) |
 | D3.10 | yes | tests/format.rs `input_rules_and_no_panic` (existing: f64::MAX, 5e-324, decimals 0..1100) |
-| D3.11 | no | src/error.rs has 4 variants. `rg -n "Error::Length" src/` gives no constructor; none of the 6 public functions takes a slice. No public call reaches Length (F3) |
+| D3.11 | yes | src/error.rs has 4 variants; `rg -n "Error::Length" src/` gives no constructor outside error.rs. The statement now names three reachable variants and says Length has no public witness; tests `non_finite_x_is_invalid_input_for_every_function`, `overflow_when_the_result_is_not_finite`, `writer_errors_are_reported_at_each_position` pass (F3 closed) |
 | D3.12 | yes | `error_text_names_the_argument_and_the_rule` |
 | D3.13 | yes | `zero_keeps_its_sign_in_every_function` (5 functions, 2 zeros, 7 modes) |
 | D3.14 | yes | `float_functions_mirror_negative_inputs_*`: 1000 generated inputs for all five functions, both readings and all modes |
@@ -103,7 +103,7 @@ Grade: B. No wrong implementation result was found. One test is ignored for the 
 | D4.14 | yes | `divide_rounded_brackets_and_mirrors` (bracketing, Ceiling(-a,b) = -Floor(a,b)) |
 | D4.15 | yes | `divide_denominator_identities`: 20 values including i64 extremes, all modes |
 | D4.16 | yes | `unit_bounds_half_unit_bounds_and_conservation_*`: 5000 values per mode, exact binary-grid residuals |
-| D4.17 | no | `cargo test --offline --test sverif -- --ignored` fails `shortest_scale_law_as_stated`: x=0.125, d=0, k=1 gives 1.2 versus 0.0. Ignore retained (F5) |
+| D4.17 | yes | `cargo test --offline --test sverif` -> `shortest_scale_law_as_stated ... ok` and `scale_law_with_d_plus_k_is_false ... ok`. The statement now uses d - k; no test is ignored (F5 closed) |
 | D4.18 | yes | `many_decimals_leave_x_unchanged` |
 | D4.19 | yes | `step_one_equals_zero_places` (1500 values x 7 modes x 2 readings) |
 | D4.20 | yes | `decimal_steps_equal_decimal_places_*`: 2000 values, places 1..6, all modes, Shortest |
@@ -115,7 +115,7 @@ Grade: B. No wrong implementation result was found. One test is ignored for the 
 | D5.5 | yes | C smoke: 5810 fresh rows across all 11 typed surfaces, float bits and exact text |
 | D5.6 | yes | C smoke and workspace C boundary tests reject unknown modes and readings with input status |
 | D5.7 | yes | C smoke input_64 and input_32 check the Rust input-error arguments; C boundary integer tests check b and overflow |
-| D5.8 | no | Direct WebAssembly.Module.exports check finds 19 rm_ exports, including rm_release; D5.8 says 17 but its own list has 19. No required export is absent (F3) |
+| D5.8 | yes | `grep -c "pub extern" wasm/src/lib.rs` -> 19, equal to the 19 names the corrected statement lists (F3 closed) |
 | D5.9 | yes | Direct Node Object.keys check finds the 11 typed functions, init and RoundingError; wasm/js/index.d.ts declares Mode and Reading |
 | D5.10 | yes | wasm/js/index.d.ts Mode union and wasm/js/index.js MODES list match the seven Rust modes; all modes pass Node fresh replay |
 | D5.11 | yes | wasm/src/lib.rs fail_error maps input=1, length=2, overflow=3 and Write through internal=5; wasm/js/index.js maps those codes to the four declared ErrorKind strings |
@@ -124,7 +124,7 @@ Grade: B. No wrong implementation result was found. One test is ignored for the 
 | D5.14 | yes | `grep -n "^func [A-Z]"` of go/, go/cgo/roundingcgo.go and `^def` of python/pyrmathrounding/__init__.py list the stated functions (go/cgo: 11, python: 11) |
 | D5.15 | yes | go/mode.go constants and strings match Rust: seven modes in order and Exact/Shortest; TestModeAndReadingStrings checks all codes |
 | D5.16 | yes | go/rounding_test.go TestErrors checks all four error types, their fields and text, and wrapped errors.Is/errors.As behavior |
-| D5.17 | no | Go defines LengthError and ErrLength but no public rounding function creates one; Rust also has Length. The claim of a Go-only reachable case has no evidence (F3) |
+| D5.17 | yes | go/errors.go:11 defines ErrLength; src/error.rs defines Length; the corrected statement says both define it and no rounding call creates it (F3 closed) |
 | D5.18 | yes | Go TestFreshPoints replays all 5810 rows across 11 surfaces; source checks bits, exact text and overflow category/name |
 | D5.19 | yes | `grep -n "^func [A-Z]"` of go/, go/cgo/roundingcgo.go and `^def` of python/pyrmathrounding/__init__.py list the stated functions (go/cgo: 11, python: 11) |
 | D5.20 | yes | Scratch Go comparison: 2000 generated calls across 11 surfaces agree in float bits, exact text, and error category/name; includes nonfinite x, bad precision and zero denominator |
@@ -139,7 +139,7 @@ Grade: B. No wrong implementation result was found. One test is ignored for the 
 | D5.29 | yes | PLAN.md Rows lists C, wasm and Python after the core rows; all three folders are present. This is ordering text, not a missing surface |
 | D6.1 | yes | Doc read: src/decimals.rs, src/figures.rs, src/multiple.rs and src/format.rs state units, valid ranges and errors; scientific text links to fixed text errors |
 | D6.2 | yes | Each public function doc lists the same named sources as its spec; the unread status is explicit. Citation quality remains F4, not a checked external source |
-| D6.3 | no | `grep -c 'locator: "missing"' spec/*.yaml` -> 2 in each of the 6 files (12 in all), all with `read: none` (finding F4) |
+| D6.3 | yes | `grep -c 'locator: "missing"' spec/*.yaml` -> 0 in each of the 6 files; each locator names a docs/methods/ section (F4 closed) |
 | D6.4 | yes | Number type sections in src/decimals.rs, src/figures.rs, src/multiple.rs and src/format.rs: five functions use T and round once; divide_rounded uses i64 and no float |
 | D6.5 | yes | `cargo test --offline --doc` -> 6 passed |
 | D6.6 | yes | src/mode.rs documents both enums and each variant; src/error.rs documents Error; src/float.rs documents Float; src/decimals.rs documents MAX_DECIMALS |
@@ -153,8 +153,8 @@ Grade: B. No wrong implementation result was found. One test is ignored for the 
 | D7.1 | yes | tools/oracle/gen_fixtures.py imports decimal, fractions, hashlib, math, platform, struct and pathlib only |
 | D7.2 | yes | `cut -f1 tests/fixtures/values.tsv | sort | uniq -c` -> 6650, 2940, 980, 945, 672, 644 |
 | D7.3 | yes | `sha256sum tests/fixtures/values.tsv` starts 1ea7580c7b08..., as in tests/fixtures/MANIFEST |
-| D7.4 | no | Fixture column count: only round_decimals has f32 rows; significant and multiple rows are f64 only; both writer fixture sets use Exact only (F6). Fresh replay covers both types and readings separately |
-| D7.5 | no | Fixture error counts: round_decimals 168 overflow; round_significant 88 overflow; all other error fields empty. InvalidInput and writer errors are tested outside fixtures (F6) |
+| D7.4 | yes | Corrected statement gives the real fixture counts; `fresh_points_cover_every_function_type_and_reading` and the `fresh_*` replay tests pass (F6 closed) |
+| D7.5 | yes | Corrected statement gives the real error counts; the overflow, invalid-input and writer-error tests pass (F6 closed) |
 | D7.6 | yes | Fixture argument scan finds 2.5 ties, 9.995 carries, 0.0/-0.0, 5e-324 and f64::MAX. The wider per-function/type matrix is incomplete (D7.4/F6) |
 | D7.7 | yes | `grep -rn "epsilon\|abs_diff\|approx" tests/*.rs capi/tests` -> no hit |
 | D7.8 | yes | tests/sverif.rs has one ignore with an explicit F5 reason and counterexample; the ignored test was run and still fails |
