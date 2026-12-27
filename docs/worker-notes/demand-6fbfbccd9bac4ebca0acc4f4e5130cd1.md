@@ -8,3 +8,4 @@ Python focused tests pass in 0.112 s. C strict compilation passes; its first rep
 All five fresh-point replays pass: C 5810 rows, Python two focused tests, Go pure 0.046 s, Go cgo 0.073 s, and wasm 5810 rows. The full gate is running. Short-buffer needed output remains a contract difference from criterion 2.
 The first gate stopped at C lint. I split replay helpers to meet the complexity limit and compare float bits through integer copies. Clang-tidy now passes. Python lint and mypy pass; Go lint requested switch dispatch, which is fixed.
 Go lint passes with no issues. I fixed the Python error-case type annotation and C cppcheck findings. Capacity tests now use SIZE_MAX as the needed sentinel, so they prove that short writes preserve it instead of masking this contract detail.
+C lint, Python lint, mypy, and Go lint fixes are complete. The gate is running again with a writable lint cache outside the repository. No production code or fixture value has changed.
