@@ -20,3 +20,4 @@ Plan: edit python/README.md install section (pip install first, drop 'not publis
 22:40 cleaned package-test cache with cargo clean; gate rerun in background (first run timed out at 580s, not a failure)
 - 2026-12-27T22:41:40Z launcher: no commit for 60 s; 1155 s elapsed. Files changed so far: docs/worker-notes/demand-72ad5b1a5f8b4566a7eadea87eb12186.md, python/README.md, tests/python_install_page.rs.
 - 2026-12-27T22:42:41Z launcher: no commit for 60 s; 1215 s elapsed. Files changed so far: docs/worker-notes/demand-72ad5b1a5f8b4566a7eadea87eb12186.md, python/README.md, tests/python_install_page.rs.
+- 2026-12-27T22:43:42Z launcher: no commit for 60 s; 1276 s elapsed. Files changed so far: docs/worker-notes/demand-72ad5b1a5f8b4566a7eadea87eb12186.md, python/README.md, tests/python_install_page.rs.
