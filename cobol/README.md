@@ -35,7 +35,6 @@ The installed program needs the C shared library at the path you give. Other sys
 ## Complete example
 
 Save this code as `example.cob`. Compile it as shown above, without the test files.
-The gate compiles this exact block and checks its output.
 
 ```cobol
        IDENTIFICATION DIVISION.
@@ -213,6 +212,11 @@ It has copybooks for the constants and the detail record, and a shim for the fiv
 It includes both float sizes, text size queries and exact 64-bit integer division.
 
 [Source folder](https://github.com/ricemath/ricemath-rounding/tree/main/cobol).
+
+## Technical notes
+
+The gate compiles the example block exactly as shown and checks its output.
+
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

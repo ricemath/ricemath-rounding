@@ -59,18 +59,17 @@ await test("the document names every id of functions.json", (): void => {
   }
 });
 
-await test("the document has the sections, marks owner steps and has no TODO", (): void => {
+await test("the document has the sections, marks the steps done by hand and has no TODO", (): void => {
   for (const heading of [
-    "## Status",
     "## Functions",
     "## Errors",
     "## How it works",
     "## Build and sideload",
-    "## Lint and tests",
+    "### Lint and tests",
     "## Example",
   ]) {
     assert.ok(DOC.includes(`\n${heading}\n`), `the document has ${heading}`);
   }
-  assert.match(DOC, /owner step/i);
+  assert.match(DOC, /by hand on your computer/i);
   assert.ok(!DOC.includes("TODO"));
 });

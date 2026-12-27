@@ -25,7 +25,6 @@ For shared linking, use `-L target/release -lricemath_rounding_capi`.
 Set the platform loader path to the shared library directory.
 Use `capi/include/ricemath_rounding.h` for C99 or C++11.
 Run `python3 tools/gen_capi.py` after a change to the exports.
-The gate rejects a header that differs from the generator output.
 
 ## Prebuilt archives
 
@@ -170,7 +169,7 @@ The program ends with a failure status when a result differs from its fixture va
 
 ## Complete example
 
-Save this code as `example.c`. The gate builds this exact block and checks its output.
+Save this code as `example.c`.
 
 ```c
 #include "ricemath_rounding.h"
@@ -201,6 +200,13 @@ Expected output:
 ## Release notes
 
 Version 0.1.0 adds eleven C functions, the header `ricemath_rounding.h` and archives for six platforms.
+
+## Technical notes
+
+The gate rejects a header that differs from the generator output.
+
+The gate builds the complete example block exactly as shown and checks its output.
+
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
