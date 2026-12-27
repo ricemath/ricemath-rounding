@@ -32,7 +32,7 @@ text = Path("kotlin/README.md").read_text(encoding="utf-8")
 Path("target/kotlin/example/Example.kt").write_text(text.split("```kotlin\n", 1)[1].split("```", 1)[0], encoding="utf-8")
 Path("target/kotlin/example/expected").write_text(text.split("```text\n", 1)[1].split("```", 1)[0], encoding="utf-8")
 PYK
-kotlinc -Werror -jvm-target 22 -cp "$OUT/java" -d "$OUT/example" "$OUT/example/Example.kt"
+kotlinc -Werror -jvm-target 22 -cp "$OUT/java:$OUT/classes" -d "$OUT/example" "$OUT/example/Example.kt"
 java --enable-native-access=ALL-UNNAMED -Dricemath.rounding.lib="$LIB" \
   -cp "$OUT/example:$CP" ExampleKt > "$OUT/example/actual"
 cmp "$OUT/example/expected" "$OUT/example/actual"
