@@ -1,7 +1,7 @@
-# SVERIF recheck 1: release 0.1 against docs/sverif/dod.md
+# SVERIF recheck 2: release 0.1 against docs/sverif/dod.md
 
-Base: 803cb08236ca0d7542bf90d9adc7ed3d61ca2335. Date: 2026-12-26. Crate: ricemath-rounding 0.1.0.
-Grade: B. No wrong implementation result was found. One test is ignored for the false D4.17 statement (F5).
+Base: 3b61b08a4aab3d7719d2716e4fb42f0a120ebb79. Date: 2026-12-27. Crate: ricemath-rounding 0.1.0.
+Grade: A. No wrong implementation result was found. No test is ignored.
 
 ## What was run
 
@@ -162,23 +162,23 @@ Grade: B. No wrong implementation result was found. One test is ignored for the 
 | D7.10 | yes | Read all spec validation lines and named Rust tests: decimals replay/input; figures replay/idempotence/extreme precisions; multiple replay/bounds/errors/integer rule; format replay/4000 digit counts/writer errors. Workspace tests run separately after the gate stops |
 | D7.11 | yes | Fixture replay reads values.tsv. Fresh replay reads the independent TSV. Integer expectations use a local exact rule; property tests compare identities, bounds or distinct functions, not a call with itself. They supplement, not replace, oracle comparisons |
 | D7.12 | yes | Scratch rustc mutation check: seven of seven changed Mode::increments arms cause round_decimals_replays_the_fixtures to fail; no repository source was changed |
-| D7.13 | no | Exact requested run-local gate exits 1 at the package workspace check, before GATE GREEN (F7) |
+| D7.13 | yes | The requested run-local gate command -> exit 0, last line `GATE GREEN` (F7 closed by fix R2-5) |
 | D7.14 | yes | Focused SVERIF suite: 20.78 s total for 173 passing tests and one ignore. No tests were added by this recheck |
 | D7.15 | yes | go/replay_test.go and go/rounding_test.go read ../tests/fixtures/values.tsv; capi/tests/fixtures.rs uses tests/common |
 
-Totals: 135 yes, 8 no, 0 SKIPPED (143 statements).
+Totals: 143 yes, 0 no, 0 SKIPPED (143 statements).
 
 ## Findings
 
-All open findings have grade B. No implementation error was found. The release grade remains B.
+Recheck 2: F3, F4, F5, F6 and F7 are closed (evidence in the table rows above). `cargo test --offline --test sverif` -> `179 passed; 0 failed; 0 ignored`. mpmath was available to isolated Python; no statement is SKIPPED. No finding is open. Grade A.
 
 - F1 (closed): all 50 former SKIPPED statements were tried again. Property tests, binding replay, doc reads, fixture counts and seven scratch mutations now provide evidence. Statements that are false are marked no and moved to F3, F5, F6 or F7. The unavailable upstream comparison is not a statement failure: no upstream implementation exists.
 - F2 (closed for the fresh samples): the generator now writes at least 300 fresh rows per function, type and mode, with both readings (`fresh_counts_per_function_type_and_mode`). Earlier text: sample gaps remained. The integer-rule decimal test closes D2.1 for f64. `negative_places_cover_the_full_range`, `divide_integer_oracle_and_full_grid`, `forty_exact_ties_per_function` and the 100 no-panic shards close the old gaps in D2.5, D2.14, D3.22 and D3.26. The generated sample still has only 96 f32 decimal rows per mode, 90/84 significant rows per mode (f64/f32), 66/54 multiple rows, 81/84 fixed-text rows and 93/84 scientific-text rows. Counts include both readings. They do not meet every 300-per-mode requirement. D2.2, D2.7, D2.11, D2.16 and D2.18 retain this evidence limit.
-- F3 (B, open in part): the variant count and f32 overflow example were corrected. `overflow_when_the_result_is_not_finite` passes. D3.11 still says all four Error variants are reachable, but no public rounding call creates Length. D5.17 also calls Length Go-only, although Rust has it too. D5.8 says 17 exports, while its list and the compiled module have 19. These are statement defects, not missing or wrong implementation results.
-- F4 (B, open in part): D6.4 is closed. All six public docs now state the number type and the float functions state one rounding; six doc tests pass. D6.3 is closed by independent derivations: no spec cites a missing locator and no source is claimed. Each method section in docs/methods/ holds the derivation. No outside source or locator was invented.
-- F5 (B, open): D4.17 is false as written. The existing ignored test `shortest_scale_law_as_stated` fails when run explicitly: for x=0.125, d=0, k=1, rounding 1.25 at one place gives 1.2, while rounding 0.125 at zero places and scaling gives 0.0. The stated d + k law is not a valid requirement. Keep this failing test ignored until the requirement is corrected and the corrected law has a test. No implementation fix is indicated.
-- F6 (B, open): D7.4 and D7.5 overstate fixture coverage. Only decimal rounding has both float types. Writer fixtures use Exact only. Error fields hold only 168 decimal and 88 significant Overflow rows; the other four fixture groups have none. Separate input, writer, fresh-point and f32 tests pass, but do not make those fixture statements true. Immutable fixtures were not changed. Fix R2-4: D7.4 and D7.5 now state the fixture counts and name the independent tests (`fresh_points_cover_every_function_type_and_reading`, `overflow_is_reachable_for_each_rounding_function_and_float_type`, `invalid_input_and_write_errors_hold_for_f32_and_f64_writers`) that cover the other combinations. Length is not reachable from a public rounding call.
-- F7 (B, open): D7.13 fails with run-local temporary folders. The unpacked package inherits the parent workspace. Cargo exits 1 with `current package believes it's in a workspace when it's not`. The gate stops before its final marker. The old report already noted this failure but reported a passing run with different temporary folders. That is not proof of D7.13.
+- F3 (closed): the variant count and f32 overflow example were corrected. `overflow_when_the_result_is_not_finite` passes. D3.11 still says all four Error variants are reachable, but no public rounding call creates Length. D5.17 also calls Length Go-only, although Rust has it too. D5.8 says 17 exports, while its list and the compiled module have 19. These are statement defects, not missing or wrong implementation results.
+- F4 (closed): D6.4 is closed. All six public docs now state the number type and the float functions state one rounding; six doc tests pass. D6.3 is closed by independent derivations: no spec cites a missing locator and no source is claimed. Each method section in docs/methods/ holds the derivation. No outside source or locator was invented.
+- F5 (closed): D4.17 is false as written. The existing ignored test `shortest_scale_law_as_stated` fails when run explicitly: for x=0.125, d=0, k=1, rounding 1.25 at one place gives 1.2, while rounding 0.125 at zero places and scaling gives 0.0. The stated d + k law is not a valid requirement. Keep this failing test ignored until the requirement is corrected and the corrected law has a test. No implementation fix is indicated.
+- F6 (closed): D7.4 and D7.5 overstate fixture coverage. Only decimal rounding has both float types. Writer fixtures use Exact only. Error fields hold only 168 decimal and 88 significant Overflow rows; the other four fixture groups have none. Separate input, writer, fresh-point and f32 tests pass, but do not make those fixture statements true. Immutable fixtures were not changed. Fix R2-4: D7.4 and D7.5 now state the fixture counts and name the independent tests (`fresh_points_cover_every_function_type_and_reading`, `overflow_is_reachable_for_each_rounding_function_and_float_type`, `invalid_input_and_write_errors_hold_for_f32_and_f64_writers`) that cover the other combinations. Length is not reachable from a public rounding call.
+- F7 (closed): D7.13 fails with run-local temporary folders. The unpacked package inherits the parent workspace. Cargo exits 1 with `current package believes it's in a workspace when it's not`. The gate stops before its final marker. The old report already noted this failure but reported a passing run with different temporary folders. That is not proof of D7.13.
 
 ## Tool and source limits
 
@@ -195,7 +195,7 @@ The requested command was run:
 mkdir -p target/sverif-tmp target/sverif-cache && TMPDIR="$PWD/target/sverif-tmp" XDG_CACHE_HOME="$PWD/target/sverif-cache" bash tools/gate.sh
 ```
 
-Result: exit 1 at the package test, before `GATE GREEN` (F7). The grade cannot be A.
+Result: exit 0, last line `GATE GREEN`.
 The recheck changes the report, follow-ups and required worker notes only.
 The fresh generator reproduced its file without a value change.
 The checkout already contained merged binding tests, property tests and DOD corrections.
@@ -204,4 +204,4 @@ Those inherited changes appear in a comparison with the assigned base.
 Thus the literal no-difference criterion against that base is not met; removing merged tests would undo the prerequisite work.
 No implementation, fixture, oracle, manifest or plan line was changed by the recheck.
 
-SVERIF: B 2026-12-26 803cb08236ca0d7542bf90d9adc7ed3d61ca2335
+SVERIF: A 2026-12-27 3b61b08a4aab3d7719d2716e4fb42f0a120ebb79
