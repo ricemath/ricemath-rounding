@@ -12,3 +12,4 @@ The focused suite passed: 173 tests, one ignored statement counterexample. The g
 The final focused command passed: 173 passed, 0 failed, 1 ignored. The ignored test was run explicitly and reproduced F5 (1.2 versus 0.0). Measured larger tests separately: all sampled cases were below 5 seconds (largest 4.28 seconds). Final clippy passed. The gate passed C# and continues.
 - 2026-12-27T00:00:02Z launcher: no commit for 60 s; 546 s elapsed. Files changed so far: docs/worker-notes/demand-872f0c8cee5944fdb786a06df31fbdbf.md, tests/sverif.rs.
 C# NuGet package checks passed. The gate is still running; no production file, fixture, or gate command was changed. I am waiting for its remaining language and Rust checks.
+The gate passed R (142 checks), Fortran, COBOL, wasm replay, and unpacked crate tests. It reached the full Rust test suite. The focused suite and final lint remain green.
