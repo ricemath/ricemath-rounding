@@ -2,6 +2,7 @@
 
 import ast
 import inspect
+import math
 import os
 import re
 import struct
@@ -10,6 +11,10 @@ import threading
 import unittest
 from functools import partial
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 ROOT = Path(__file__).resolve().parents[2]
 INSTALLED = os.environ.get("RICEMATH_ROUNDING_TEST_INSTALLED") == "1"
@@ -66,6 +71,54 @@ class Tests(unittest.TestCase):
     def test_replay(self) -> None:
         for row in ROWS:
             replay(row)
+
+    def test_fresh_points(self) -> None:
+        rows = (ROOT / "tests/sverif/generated/fresh_points.tsv").read_text().splitlines()[2:]
+        self.assertTrue(rows)
+        counts: dict[tuple[str, str], int] = {}
+        for line in rows:
+            fn, ty, x, param, mode, reading, oracle, _ = line.split("\t")
+            counts[fn, ty] = counts.get((fn, ty), 0) + 1
+            name = fn + ("_f32" if ty == "f32" else "")
+            arg = float(param) if fn == "round_to_multiple" else int(param)
+            call = (partial(r.divide_rounded, int(x), int(param), mode)
+                    if fn == "divide_rounded" else
+                    partial(getattr(r, name), float(x), arg, mode, reading))
+            if oracle == "overflow":
+                with self.assertRaises(r.RoundingError) as cm:
+                    call()
+                self.assertEqual((cm.exception.kind, cm.exception.name), ("overflow", fn))
+            else:
+                got = call()
+                if fn.startswith("write_"):
+                    self.assertEqual(got, oracle, line)
+                elif ty == "i64":
+                    self.assertEqual(got, int(oracle), line)
+                else:
+                    fmt = "f" if ty == "f32" else "d"
+                    self.assertEqual(struct.pack(fmt, got), struct.pack(fmt, float(oracle)), line)
+        self.assertEqual(len(counts), 11)
+
+    def test_rust_input_errors(self) -> None:
+        for suffix in ("", "_f32"):
+            calls: list[tuple[str, Callable[[], object]]] = []
+            for fn in (*ROUND, "write_fixed", "write_scientific"):
+                f = getattr(r, fn + suffix)
+                calls.extend(("x", partial(f, x, 1)) for x in (math.nan, math.inf, -math.inf))
+            calls.extend(("decimals", partial(getattr(r, "round_decimals" + suffix), 1.5, d))
+                         for d in (1101, -1101, -(2**31), 2**31 - 1))
+            calls.append(("figures", partial(getattr(r, "round_significant" + suffix), 1.5, 0)))
+            calls.extend(("step", partial(getattr(r, "round_to_multiple" + suffix), 1.5, step))
+                         for step in (0.0, -1.0, math.nan, math.inf, -math.inf))
+            calls.extend(("decimals", partial(getattr(r, fn + suffix), 1.5, 1101))
+                         for fn in ("write_fixed", "write_scientific"))
+            for name, call in calls:
+                with self.assertRaises(r.RoundingError) as cm:
+                    call()
+                self.assertEqual((cm.exception.kind, cm.exception.name), ("input", name))
+        with self.assertRaises(r.RoundingError) as cm:
+            r.divide_rounded(7, 0)
+        self.assertEqual((cm.exception.kind, cm.exception.name), ("input", "b"))
 
     def test_threads(self) -> None:
         failures: list[BaseException] = []
