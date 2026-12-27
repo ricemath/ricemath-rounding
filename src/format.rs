@@ -145,8 +145,7 @@ fn digits<W: Write>(
 ///
 /// # References
 /// Method: `docs/methods/format.md#write_fixed`.
-/// Sources: Rounding (not read); decimal: Decimal fixed-point and floating-point arithmetic (documentation) (not read).
-/// Status: in the gap list: the source is not read, so the method is not yet backed.
+/// Sources: none: the code is the reference.
 ///
 /// # Examples
 /// ```
@@ -213,8 +212,7 @@ pub fn write_fixed<T: Float, W: Write>(
 ///
 /// # References
 /// Method: `docs/methods/format.md#write_scientific`.
-/// Sources: Scientific notation (not read); decimal: Decimal fixed-point and floating-point arithmetic (documentation) (not read).
-/// Status: in the gap list: the source is not read, so the method is not yet backed.
+/// Sources: none: the code is the reference.
 ///
 /// # Examples
 /// ```

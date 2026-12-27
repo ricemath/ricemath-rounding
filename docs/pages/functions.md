@@ -84,7 +84,7 @@ assert_eq!(round_decimals(1250.0, -2, Mode::HalfEven, Reading::Exact), Ok(1200.0
 
 ### round_decimals
 
-**Sources:** Rounding (not read); decimal: Decimal fixed-point and floating-point arithmetic (documentation) (not read).
+**Sources:** none: the code is the reference.
 
 **In plain words:** Rounds a number to a chosen count of decimal places. Use it for a price, a measurement or any value that must have a fixed number of digits after the point. A negative count rounds to tens, hundreds and so on.
 
@@ -102,7 +102,7 @@ assert_eq!(round_decimals(1250.0, -2, Mode::HalfEven, Reading::Exact), Ok(1200.0
 
 ### round_significant
 
-**Sources:** Significant figures (not read); decimal: Decimal fixed-point and floating-point arithmetic (documentation) (not read).
+**Sources:** none: the code is the reference.
 
 **In plain words:** Rounds a number to a chosen count of significant figures. Use it when a result must keep only the digits that mean something, such as 3 figures of a lab value.
 
@@ -120,7 +120,7 @@ assert_eq!(round_decimals(1250.0, -2, Mode::HalfEven, Reading::Exact), Ok(1200.0
 
 ### round_to_multiple
 
-**Sources:** Long division (not read); decimal: Decimal fixed-point and floating-point arithmetic (documentation) (not read).
+**Sources:** none: the code is the reference.
 
 **In plain words:** Rounds a number to the nearest multiple of a step. Use it to snap a value to 0.25, 0.05 or any other step greater than zero.
 
@@ -140,7 +140,7 @@ assert_eq!(round_decimals(1250.0, -2, Mode::HalfEven, Reading::Exact), Ok(1200.0
 
 ### divide_rounded
 
-**Sources:** Euclidean division (not read); decimal: Decimal fixed-point and floating-point arithmetic (documentation) (not read).
+**Sources:** none: the code is the reference.
 
 **In plain words:** Divides one whole number by another and rounds the quotient to a whole number with a mode. Use it when you must split a count without a float, for example an average of integer counts.
 
@@ -160,7 +160,7 @@ assert_eq!(round_decimals(1250.0, -2, Mode::HalfEven, Reading::Exact), Ok(1200.0
 
 ### write_fixed
 
-**Sources:** Rounding (not read); decimal: Decimal fixed-point and floating-point arithmetic (documentation) (not read).
+**Sources:** none: the code is the reference.
 
 **In plain words:** Writes a number as fixed decimal text with a chosen count of places, such as `1.50`. Use it to show a number to a person or to a file.
 
@@ -178,7 +178,7 @@ assert_eq!(round_decimals(1250.0, -2, Mode::HalfEven, Reading::Exact), Ok(1200.0
 
 ### write_scientific
 
-**Sources:** Scientific notation (not read); decimal: Decimal fixed-point and floating-point arithmetic (documentation) (not read).
+**Sources:** none: the code is the reference.
 
 **In plain words:** Writes a number in scientific notation with a chosen count of places after the first digit, such as `1.23e3`. Use it for very large or very small values.
 

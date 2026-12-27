@@ -33,8 +33,7 @@ use crate::{Error, Float, Mode, Reading};
 ///
 /// # References
 /// Method: `docs/methods/figures.md#round_significant`.
-/// Sources: Significant figures (not read); decimal: Decimal fixed-point and floating-point arithmetic (documentation) (not read).
-/// Status: in the gap list: the source is not read, so the method is not yet backed.
+/// Sources: none: the code is the reference.
 ///
 /// # Examples
 /// ```

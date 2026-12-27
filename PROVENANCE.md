@@ -8,6 +8,8 @@ The Python `decimal` module (documentation) for the names and rules of the modes
 
 `read: none` means that no text of the source was read for the seed.
 
+The six public functions no longer claim these sources. Each has an independent derivation in `docs/methods/`. No outside text was read for it. The names of the modes follow common usage. No source is added to this register.
+
 ## Not permitted
 
 Perl `Math::Round` and `Math::BigFloat` (Perl licence): do not read or copy them. The decTest files: their licence is not checked, so do not use them.
