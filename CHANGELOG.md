@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The C shared library now names itself by its file name, not by the build folder. A program that links with it on macOS or Linux starts on another machine. The release archives check this name.
+
 - The JavaScript examples on the npm page now run as written after `npm install @ricemath/rounding`: they import from `@ricemath/rounding` and read the wasm file from the installed package. `wasm/tests/npm_page.mjs` in the gate checks each example.
 
 - Add the language line, the footer and release notes to each user page, a page for the languages under construction, `tools/check_pages.py` and its gate step. `tests/user_pages.rs` checks that a page without the footer fails.

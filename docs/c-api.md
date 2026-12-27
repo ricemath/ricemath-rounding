@@ -22,7 +22,7 @@ cc -std=c99 -I capi/include example.c target/release/libricemath_rounding_capi.a
 These link flags apply to Linux. Other targets can need other system libraries.
 The build also makes a shared library and an rlib.
 For shared linking, use `-L target/release -lricemath_rounding_capi`.
-Set the platform loader path to the shared library directory.
+The shared library names itself, not its build folder: on Linux its SONAME is `libricemath_rounding_capi.so`, and on macOS its install name is `@rpath/libricemath_rounding_capi.dylib`. Link with an rpath, or put the library in a standard folder, so that the program finds it after installation.
 Use `capi/include/ricemath_rounding.h` for C99 or C++11.
 Run `python3 tools/gen_capi.py` after a change to the exports.
 
