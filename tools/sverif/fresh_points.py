@@ -189,6 +189,7 @@ def main():
                     places = 324 if ty == "f64" else 50
                 emit_group(add, ty, x, places, rng)
     emit_ints(add, rng)
+    emit_extra(add)
     fixture = fixture_keys()
     kept = [r for r in rows if key_of(r) not in fixture]
     head = (
@@ -229,6 +230,41 @@ def emit_group(add, ty, x, places, rng):
                 scientific_value(ty, x, digits, rule, 0))
             add("write_scientific", ty, fx, str(digits), name, "shortest",
                 scientific_value(ty, x, digits, rule, 1))
+
+
+def shortest_is_tie(x):
+    """Tell if two shortest f32 texts are equally near `x` (the choice is not defined)."""
+    d = Decimal(x)
+    n = len(Decimal(shortest("f32", x)).as_tuple().digits)
+    with G.decimal.localcontext(prec=n, rounding=G.decimal.ROUND_HALF_UP):
+        up = +d
+    with G.decimal.localcontext(prec=n, rounding=G.decimal.ROUND_HALF_EVEN):
+        even = +d
+    return up != even and single(float(up)) == x == single(float(even))
+
+
+def emit_extra(add):
+    """Add fresh rows so each float function has 300 or more rows per type and mode.
+
+    A separate generator is used, so the rows above keep their values.
+    """
+    rng = random.Random(20261227)
+    for ty in ("f64", "f32"):
+        cast = (lambda v: v) if ty == "f64" else single
+        for i in range(150):
+            kind = i % 3
+            if kind == 0:
+                x = round(rng.uniform(-1, 1) * 10 ** rng.randint(-3, 6), rng.randint(0, 6))
+            elif kind == 1:
+                x = rng.randint(1, 20000) / 16 * rng.choice((1, -1))
+            else:
+                x = rng.uniform(-1000, 1000)
+            x = cast(x)
+            if x == 0:
+                x = cast(0.5)
+            if ty == "f32" and shortest_is_tie(x):
+                continue
+            emit_group(add, ty, x, rng.randint(-3, 8), rng)
 
 
 def emit_ints(add, rng):

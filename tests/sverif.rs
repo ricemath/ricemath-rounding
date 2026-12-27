@@ -177,6 +177,37 @@ fn fresh_points_are_not_fixture_rows() {
     }
 }
 
+// F2: each float function has 300 or more fresh points per type and mode, with both readings.
+#[test]
+fn fresh_counts_per_function_type_and_mode() {
+    let functions = [
+        "round_decimals",
+        "round_significant",
+        "round_to_multiple",
+        "write_fixed",
+        "write_scientific",
+    ];
+    for function in functions {
+        let rows = points(function);
+        for ty in ["f64", "f32"] {
+            for (name, _) in MODES {
+                let mut counts = [0usize; 2];
+                for c in rows.iter().filter(|c| c[1] == ty && c[4] == name) {
+                    counts[usize::from(c[5] == "shortest")] += 1;
+                }
+                assert!(
+                    counts[0] > 0 && counts[1] > 0,
+                    "{function} {ty} {name}: {counts:?}"
+                );
+                assert!(
+                    counts[0] + counts[1] >= 300,
+                    "{function} {ty} {name}: {counts:?}"
+                );
+            }
+        }
+    }
+}
+
 // D3.1, D3.2: not a number and infinity are InvalidInput for each function and type.
 #[cfg(test)]
 fn bad_x(e: Result<(), Error>) -> bool {
