@@ -92,6 +92,8 @@ class WheelContract(unittest.TestCase):
             shutil.copytree(ROOT / "python", source, ignore=shutil.ignore_patterns(
                 "_lib", "__pycache__", "build", "dist", "*.egg-info", "*.so", "*.dylib", "*.dll",
             ))
+            for licence in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+                shutil.copy2(ROOT / licence, source / licence)
             staged = source / PACKAGE / "_lib"
             staged.mkdir()
             shutil.copy2(library, staged / name)
@@ -121,8 +123,12 @@ class WheelContract(unittest.TestCase):
                 self.assertEqual(libraries, [f"{PACKAGE}/_lib/{name}"])
                 for licence in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
                     with self.subTest(licence=licence):
+                        member = next(
+                            item for item in wheel.namelist()
+                            if item.endswith(f".dist-info/{licence}")
+                        )
                         self.assertEqual(
-                            wheel.read(f"{PACKAGE}-{ROOT.joinpath('Cargo.toml').read_text().split('version = \"', 1)[1].split('\"', 1)[0]}.dist-info/{licence}"),
+                            wheel.read(member),
                             (ROOT / licence).read_bytes(),
                         )
                 wheel.extractall(unpacked)
