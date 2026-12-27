@@ -5,12 +5,17 @@ Grade: B. No wrong implementation result was found. One test is ignored for the 
 
 ## What was run
 
-- `python3 -I tools/sverif/fresh_points.py` writes tests/sverif/generated/fresh_points.tsv: 5810 rows (f64, f32, i64) from the `decimal` and `fractions` oracle of tools/oracle/gen_fixtures.py, each normal f64 value checked again with mpmath. 161 rows that equal a fixture row are dropped.
-- `cargo test --offline --test sverif` -> 26 passed, 0 failed, 0 ignored (about 5 s in all).
-- `cargo test --offline --test sverif -- --ignored` -> `test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 26 filtered out`. No test is ignored because no finding has grade C, D or F.
-- `grep -rnE 'todo!|unimplemented!|panic!' src/` -> no output.
-- `cargo llvm-cov --offline --summary-only` -> lines 97.55 %, functions 96.34 %, regions 89.06 % (coverage is not correctness evidence).
-- `cargo doc` tests: `cargo test --offline --doc` -> 6 passed.
+- `python3 -I -c 'import mpmath; print(mpmath.__version__)'` -> `1.3.0`.
+- `python3 -I tools/sverif/fresh_points.py` -> `5810 rows (161 dropped as fixture rows)`. No generated value changed. Normal f64 results are checked again with mpmath.
+- `cargo test --offline --test sverif` -> `173 passed; 0 failed; 1 ignored`, 20.78 s for the whole suite.
+- `cargo test --offline --test sverif -- --ignored` -> `shortest_scale_law_as_stated ... FAILED`, 1.2 versus 0.0, 0.00 s. The ignore names F5 and stays in place.
+- `cargo test --offline --doc` -> `6 passed; 0 failed`.
+- C smoke -> `C: replayed 5810 fresh points; all 11 surfaces, writer capacities and input errors passed`.
+- `python3 -I python/tests/test_replay.py` -> `Ran 6 tests`, `OK`. Direct checks also passed for 1000 inputs through each of the three f32 round functions, six range/type errors, mode codes and defaults.
+- Node replay -> `replayed 12831 fixture rows, 259 errors`; `replayed 5810 fresh points across 11 surfaces; Rust input errors passed`.
+- A direct Node export check found 19 `rm_` exports. Both i64 endpoints, number arguments and i64::MIN / -1 overflow passed.
+- Seven scratch copies each changed one mode rule in src/mode.rs. Each was compiled with `rustc --edition=2024`. The existing `round_decimals_replays_the_fixtures` test caught all seven changes (0.80 to 0.94 s per compile and test). The repository sources did not change.
+- The exact run-local gate exited 1 at the extracted package test. See F7. No coverage or upstream run is claimed for this recheck.
 
 ## Statements
 
@@ -103,34 +108,34 @@ Grade: B. No wrong implementation result was found. One test is ignored for the 
 | D4.20 | yes | `decimal_steps_equal_decimal_places_*`: 2000 values, places 1..6, all modes, Shortest |
 | D4.21 | yes | `divide_remainder_identity_and_ties`: 5000 pairs, half-mode differences occur only on ties |
 | D5.1 | yes | capi/include/ricemath_rounding.h declares the 11 `rm_rounding_*` functions |
-| D5.2 | SKIPPED | the binding command (C program, Node script, Go or Python run) was not run in this row; only reads were done; listed in F1 |
-| D5.3 | SKIPPED | the binding command (C program, Node script, Go or Python run) was not run in this row; only reads were done; listed in F1 |
-| D5.4 | SKIPPED | the binding command (C program, Node script, Go or Python run) was not run in this row; only reads were done; listed in F1 |
-| D5.5 | SKIPPED | the binding command (C program, Node script, Go or Python run) was not run in this row; only reads were done; listed in F1 |
-| D5.6 | SKIPPED | the binding command (C program, Node script, Go or Python run) was not run in this row; only reads were done; listed in F1 |
-| D5.7 | SKIPPED | the binding command (C program, Node script, Go or Python run) was not run in this row; only reads were done; listed in F1 |
-| D5.8 | SKIPPED | the binding command (C program, Node script, Go or Python run) was not run in this row; only reads were done; listed in F1 |
-| D5.9 | SKIPPED | the binding command (C program, Node script, Go or Python run) was not run in this row; only reads were done; listed in F1 |
-| D5.10 | SKIPPED | the binding command (C program, Node script, Go or Python run) was not run in this row; only reads were done; listed in F1 |
-| D5.11 | SKIPPED | the binding command (C program, Node script, Go or Python run) was not run in this row; only reads were done; listed in F1 |
-| D5.12 | SKIPPED | the binding command (C program, Node script, Go or Python run) was not run in this row; only reads were done; listed in F1 |
-| D5.13 | SKIPPED | the binding command (C program, Node script, Go or Python run) was not run in this row; only reads were done; listed in F1 |
+| D5.2 | yes | `python3 -I tools/gen_capi.py --check` passes in the gate; the C smoke program compiles against the header and calls all 11 exports |
+| D5.3 | yes | capi/src/lib.rs error mapping: InvalidInput=1, Overflow=3, Write=5; small buffer=2. C smoke checks statuses and capacities; internal Write mapping is a source read |
+| D5.4 | yes | C smoke fresh text replay checks capacities 0, 1, needed-1 and needed with guards and needed-size checks |
+| D5.5 | yes | C smoke: 5810 fresh rows across all 11 typed surfaces, float bits and exact text |
+| D5.6 | yes | C smoke and workspace C boundary tests reject unknown modes and readings with input status |
+| D5.7 | yes | C smoke input_64 and input_32 check the Rust input-error arguments; C boundary integer tests check b and overflow |
+| D5.8 | no | Direct WebAssembly.Module.exports check finds 19 rm_ exports, including rm_release; D5.8 says 17 but its own list has 19. No required export is absent (F3) |
+| D5.9 | yes | Direct Node Object.keys check finds the 11 typed functions, init and RoundingError; wasm/js/index.d.ts declares Mode and Reading |
+| D5.10 | yes | wasm/js/index.d.ts Mode union and wasm/js/index.js MODES list match the seven Rust modes; all modes pass Node fresh replay |
+| D5.11 | yes | wasm/src/lib.rs fail_error maps input=1, length=2, overflow=3 and Write through internal=5; wasm/js/index.js maps those codes to the four declared ErrorKind strings |
+| D5.12 | yes | Direct Node assertions pass for both i64 endpoints divided by 1, number arguments 7/2, and i64::MIN / -1 with overflow kind and function name |
+| D5.13 | yes | Node replay: 5810 fresh points across 11 surfaces; float bit/sign and exact-text comparisons, plus named Rust input errors |
 | D5.14 | yes | `grep -n "^func [A-Z]"` of go/, go/cgo/roundingcgo.go and `^def` of python/pyrmathrounding/__init__.py list the stated functions (go/cgo: 11, python: 11) |
-| D5.15 | SKIPPED | the binding command (C program, Node script, Go or Python run) was not run in this row; only reads were done; listed in F1 |
-| D5.16 | SKIPPED | the binding command (C program, Node script, Go or Python run) was not run in this row; only reads were done; listed in F1 |
-| D5.17 | SKIPPED | the binding command (C program, Node script, Go or Python run) was not run in this row; only reads were done; listed in F1 |
-| D5.18 | SKIPPED | the binding command (C program, Node script, Go or Python run) was not run in this row; only reads were done; listed in F1 |
+| D5.15 | yes | go/mode.go constants and strings match Rust: seven modes in order and Exact/Shortest; TestModeAndReadingStrings checks all codes |
+| D5.16 | yes | go/rounding_test.go TestErrors checks all four error types, their fields and text, and wrapped errors.Is/errors.As behavior |
+| D5.17 | no | Go defines LengthError and ErrLength but no public rounding function creates one; Rust also has Length. The claim of a Go-only reachable case has no evidence (F3) |
+| D5.18 | yes | Go TestFreshPoints replays all 5810 rows across 11 surfaces; source checks bits, exact text and overflow category/name |
 | D5.19 | yes | `grep -n "^func [A-Z]"` of go/, go/cgo/roundingcgo.go and `^def` of python/pyrmathrounding/__init__.py list the stated functions (go/cgo: 11, python: 11) |
-| D5.20 | SKIPPED | the binding command (C program, Node script, Go or Python run) was not run in this row; only reads were done; listed in F1 |
+| D5.20 | yes | Scratch Go comparison: 2000 generated calls across 11 surfaces agree in float bits, exact text, and error category/name; includes nonfinite x, bad precision and zero denominator |
 | D5.21 | yes | `grep -n "^func [A-Z]"` of go/, go/cgo/roundingcgo.go and `^def` of python/pyrmathrounding/__init__.py list the stated functions (go/cgo: 11, python: 11) |
-| D5.22 | SKIPPED | the binding command (C program, Node script, Go or Python run) was not run in this row; only reads were done; listed in F1 |
-| D5.23 | SKIPPED | the binding command (C program, Node script, Go or Python run) was not run in this row; only reads were done; listed in F1 |
-| D5.24 | SKIPPED | the binding command (C program, Node script, Go or Python run) was not run in this row; only reads were done; listed in F1 |
-| D5.25 | SKIPPED | the binding command (C program, Node script, Go or Python run) was not run in this row; only reads were done; listed in F1 |
-| D5.26 | SKIPPED | the binding command (C program, Node script, Go or Python run) was not run in this row; only reads were done; listed in F1 |
-| D5.27 | yes | C, Go pure, Go cgo and Python list the same 11 names; wasm names were not compared (see F1) |
+| D5.22 | yes | Direct Python assertions pass: _MODES codes 0..6, _READINGS exact=0/shortest=1, and default half_even/exact behavior |
+| D5.23 | yes | Python test_rust_input_errors and fresh overflow replay pass; python/pyrmathrounding/_errors.py declares the stated inheritance. C uses a text buffer, not a caller writer |
+| D5.24 | yes | Direct Python check rejects six calls: decimals above i32/u32, a above i64, text as x/figures, and nonintegral a; each raises RoundingError |
+| D5.25 | yes | Python test_fresh_points: 5810 rows, struct.pack bit comparisons, exact text, integer and named overflow checks |
+| D5.26 | yes | Direct Python check: 1000 inputs through each of round_decimals_f32, round_significant_f32 and round_to_multiple_f32; struct.pack/unpack gives the same result |
+| D5.27 | yes | C smoke, both Go TestFreshPoints tests, Python test_fresh_points and Node replay each cover the same 11 typed surfaces |
 | D5.28 | yes | top level has capi/, wasm/, go/, python/ on the base; pyo3 and SIMD rows are open and not counted |
-| D5.29 | SKIPPED | the binding command (C program, Node script, Go or Python run) was not run in this row; only reads were done; listed in F1 |
+| D5.29 | yes | PLAN.md Rows lists C, wasm and Python after the core rows; all three folders are present. This is ordering text, not a missing surface |
 | D6.1 | yes | Doc read: src/decimals.rs, src/figures.rs, src/multiple.rs and src/format.rs state units, valid ranges and errors; scientific text links to fixed text errors |
 | D6.2 | yes | Each public function doc lists the same named sources as its spec; the unread status is explicit. Citation quality remains F4, not a checked external source |
 | D6.3 | no | `grep -c 'locator: "missing"' spec/*.yaml` -> 2 in each of the 6 files (12 in all), all with `read: none` (finding F4) |
@@ -141,23 +146,23 @@ Grade: B. No wrong implementation result was found. One test is ignored for the 
 | D6.8 | yes | src/multiple.rs states the 6144-bit safeguard; src/format.rs states MAX_DECIMALS and Overflow, with scientific text linking to fixed text errors |
 | D6.9 | yes | src/format.rs:136 states that `out` is unchanged in the error cases |
 | D6.10 | yes | README.md:74 |
-| D6.11 | SKIPPED | doc read of this item was not done in this row; listed in F1 |
+| D6.11 | yes | Function tables in docs/c-api.md and docs/go.md, and function lists in wasm/js/README.md and python/README.md name all six functions and their f32 forms (Go pure is generic) |
 | D6.12 | yes | go/example_test.go exists with ExampleRoundDecimals and ExampleWriteFixed; the Go run was not repeated here |
 | D6.13 | yes | `grep -rn "/home/\|/data2" docs README.md` -> no hit |
 | D7.1 | yes | tools/oracle/gen_fixtures.py imports decimal, fractions, hashlib, math, platform, struct and pathlib only |
 | D7.2 | yes | `cut -f1 tests/fixtures/values.tsv | sort | uniq -c` -> 6650, 2940, 980, 945, 672, 644 |
 | D7.3 | yes | `sha256sum tests/fixtures/values.tsv` starts 1ea7580c7b08..., as in tests/fixtures/MANIFEST |
-| D7.4 | SKIPPED | the check was not run in this row; listed in F1 |
-| D7.5 | SKIPPED | the check was not run in this row; listed in F1 |
-| D7.6 | SKIPPED | the check was not run in this row; listed in F1 |
+| D7.4 | no | Fixture column count: only round_decimals has f32 rows; significant and multiple rows are f64 only; both writer fixture sets use Exact only (F6). Fresh replay covers both types and readings separately |
+| D7.5 | no | Fixture error counts: round_decimals 168 overflow; round_significant 88 overflow; all other error fields empty. InvalidInput and writer errors are tested outside fixtures (F6) |
+| D7.6 | yes | Fixture argument scan finds 2.5 ties, 9.995 carries, 0.0/-0.0, 5e-324 and f64::MAX. The wider per-function/type matrix is incomplete (D7.4/F6) |
 | D7.7 | yes | `grep -rn "epsilon\|abs_diff\|approx" tests/*.rs capi/tests` -> no hit |
 | D7.8 | yes | tests/sverif.rs has one ignore with an explicit F5 reason and counterexample; the ignored test was run and still fails |
 | D7.9 | yes | tests/decimals.rs, figures.rs, multiple.rs, format.rs exist |
-| D7.10 | SKIPPED | the check was not run in this row; listed in F1 |
-| D7.11 | SKIPPED | the check was not run in this row; listed in F1 |
-| D7.12 | SKIPPED | the check was not run in this row; listed in F1 |
-| D7.13 | yes | tools/gate.sh run of this row, see the last gate line below |
-| D7.14 | yes | `cargo test --offline --test sverif` total 4.3 s |
+| D7.10 | yes | Read all spec validation lines and named Rust tests: decimals replay/input; figures replay/idempotence/extreme precisions; multiple replay/bounds/errors/integer rule; format replay/4000 digit counts/writer errors. Workspace tests run separately after the gate stops |
+| D7.11 | yes | Fixture replay reads values.tsv. Fresh replay reads the independent TSV. Integer expectations use a local exact rule; property tests compare identities, bounds or distinct functions, not a call with itself. They supplement, not replace, oracle comparisons |
+| D7.12 | yes | Scratch rustc mutation check: seven of seven changed Mode::increments arms cause round_decimals_replays_the_fixtures to fail; no repository source was changed |
+| D7.13 | no | Exact requested run-local gate exits 1 at the package workspace check, before GATE GREEN (F7) |
+| D7.14 | yes | Focused SVERIF suite: 20.78 s total for 173 passing tests and one ignore. No tests were added by this recheck |
 | D7.15 | yes | go/replay_test.go and go/rounding_test.go read ../tests/fixtures/values.tsv; capi/tests/fixtures.rs uses tests/common |
 
 Totals: 90 yes, 3 no, 50 SKIPPED (143 statements).
