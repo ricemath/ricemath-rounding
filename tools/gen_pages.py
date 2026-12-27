@@ -40,6 +40,7 @@ PAGES = (
     "docs/c-api.md", "docs/ada.md", "docs/perl.md", "docs/matlab.md", "docs/excel.md",
     "docs/excel-xll.md", "go/README.md", "python/README.md", "wasm/js/README.md",
     "r/README.md", "java/README.md", "csharp/README.md", "fortran/README.md", "cobol/README.md",
+    "kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md",
 )
 TAIL = re.compile(r"^(---|<!-- user-page -->|\[?https://justanyone\.com.*|Copyright \(c\).*|)$")
 
@@ -57,24 +58,14 @@ def language_line() -> str:
 
 
 def under_construction() -> str:
-    """Return the text of the page for the languages with no folder."""
+    """Return the text of the page for the languages with no page."""
     out = ["# Under construction", ""]
-    what = {
-        "kotlin": "It will call the C library from Kotlin.",
-        "php": "It will call the C library from PHP.",
-        "swift": "It will call the C library from Swift.",
-        "vb": "It will let Visual Basic code call the rounding functions.",
-    }
-    use = {
-        "kotlin": "Use the [Java page](java/README.md) now: Kotlin can call Java.",
-        "php": "Use the [C page](docs/c-api.md) now.",
-        "swift": "Use the [C page](docs/c-api.md) now.",
-        "vb": "Use the [C# page](csharp/README.md) now: Visual Basic can call .NET.",
-    }
     for name, folder, page, anchor in LANGS:
         if not (ROOT / folder).is_dir() or not (ROOT / page).is_file():
             out += [f'<a id="{anchor}"></a>', "", f"## {name}", "",
-                    f"Under construction. {what[anchor]} {use[anchor].replace('](', '](' + B)}", ""]
+                    f"Under construction. See the page of {name}.", ""]
+    if len(out) == 2:
+        out += ["Each language has its own page.", ""]
     return "\n".join(out)
 
 
