@@ -5,6 +5,7 @@
 use std::path::PathBuf;
 use std::process::Command;
 
+#[cfg(test)]
 fn built_library() -> PathBuf {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
         .join("..")
@@ -18,6 +19,7 @@ fn built_library() -> PathBuf {
     panic!("build the cdylib first: cargo build --release -p ricemath-rounding-capi");
 }
 
+#[cfg(test)]
 fn run(program: &str, args: &[&str]) -> String {
     let out = Command::new(program).args(args).output().expect("run tool");
     assert!(
@@ -29,6 +31,7 @@ fn run(program: &str, args: &[&str]) -> String {
 }
 
 /// Lists the value of each `(TAG)` line of `readelf -d` that has the given tag.
+#[cfg(test)]
 fn dynamic_values(lib: &str, tag: &str) -> Vec<String> {
     let text = run("readelf", &["-d", lib]);
     text.lines()
