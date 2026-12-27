@@ -22,7 +22,14 @@ FOLDERS = {
     "matlab": ("matlab/README.md", "docs/matlab.md"),
     "excel": ("excel/README.md", "docs/excel.md"),
     "excel-xll": ("excel-xll/README.md", "docs/excel-xll.md"),
+    "kotlin": ("kotlin/README.md",),
+    "php": ("php/README.md",),
+    "swift": ("swift/README.md",),
+    "vb": ("vb/README.md",),
 }
+LANGUAGE_PAGES = ("kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md")
+PREPARING = "<!-- package: in preparation -->"
+FUNCTION_TEXT = re.compile(r"round_?decimals", re.IGNORECASE)
 PARTS = ("**Languages:**", "justanyone.com", "LICENSE-MIT", "LICENSE-APACHE")
 BANNED = re.compile(r"factory-progress|\bdev-0\d\d\b|PLAN\.md|/home/")
 
@@ -33,7 +40,19 @@ def faults(label: str, text: str) -> list[str]:
     out += [f"{label}: not for a user page: {m}" for m in sorted(set(BANNED.findall(text)))]
     if not label.startswith("docs/pages/") and "\n## Release notes" not in text:
         out.append(f"{label}: missing: ## Release notes")
+    if label in LANGUAGE_PAGES and PREPARING not in text and not FUNCTION_TEXT.search(text):
+        out.append(f"{label}: missing: the function texts")
     return out
+
+
+def self_test() -> None:
+    """Check the rule for a page that is in preparation."""
+    base = "\n".join(("# x", MARK, *PARTS, "## Release notes", ""))
+    page = "kotlin/README.md"
+    assert not faults(page, base + PREPARING), "a page in preparation must pass"
+    assert any("function texts" in f for f in faults(page, base)), "a full page needs functions"
+    assert not [f for f in faults(page, base + "round_decimals") if "function" in f]
+    print("check_pages self-test: ok")
 
 
 def main() -> None:
@@ -57,4 +76,7 @@ def main() -> None:
     print(f"user pages: ok, {len(pages)} pages")
 
 
-main()
+if "--self-test" in sys.argv[1:]:
+    self_test()
+else:
+    main()

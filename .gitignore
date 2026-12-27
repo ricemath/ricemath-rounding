@@ -18,3 +18,8 @@ __pycache__/
 
 /ada/**/target/
 /ada/**/obj/
+
+/swift/.build/
+/kotlin/build/
+/vb/**/bin/
+/vb/**/obj/
