@@ -1249,13 +1249,13 @@ fn overflow_is_reachable_for_each_rounding_function_and_float_type() {
     assert!(overflow(&round_decimals(f32::MAX, -38, m, r)));
     assert!(overflow(&round_significant(f64::MAX, 1, m, r)));
     assert!(overflow(&round_significant(f32::MAX, 1, m, r)));
-    assert!(overflow(round_to_multiple(
+    assert!(overflow(&round_to_multiple(
         f64::MAX,
         f64::MAX / 3.0 * 2.0,
         m,
         r
     )));
-    assert!(overflow(round_to_multiple(
+    assert!(overflow(&round_to_multiple(
         f32::MAX,
         f32::MAX / 3.0 * 2.0,
         m,
