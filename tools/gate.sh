@@ -280,6 +280,15 @@ try:
     with tarfile.open(crates[0]) as tar:
         tar.extractall(work, filter="data")
     pkg = glob.glob(os.path.join(work, "ricemath-rounding-*"))[0]
+    # The unpacked crate may sit under target/, inside the repository workspace. An empty
+    # [workspace] table in the extracted manifest makes it its own root. The repository
+    # Cargo.toml is not changed.
+    manifest = os.path.join(pkg, "Cargo.toml")
+    with open(manifest, "r", encoding="utf-8") as f:
+        text = f.read()
+    if re.search(r"^\[workspace\]", text, re.M) is None:
+        with open(manifest, "a", encoding="utf-8") as f:
+            f.write("\n[workspace]\n")
     bin_dir = os.path.join(work, "bin")
     os.mkdir(bin_dir)
     for name in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
