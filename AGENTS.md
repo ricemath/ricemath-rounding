@@ -49,3 +49,5 @@ Read `PLAN.md` first.
 12. The C# assembly `csharp/` (`RiceMath.Rounding`, `net10.0`) binds the C library with `LibraryImport` and no third-party package; C# rows edit only `csharp/` (the document row also `README.md`), add at most 30 new files, keep the C# steps of `tools/gate.sh` green, and keep build output under `target/`.
 
 13. The Alire crate `ada/` (`ricemath_rounding`, Ada 2022) ports the public API with the Ada standard library only; an error is a value, not an exception; Ada rows edit only `ada/` (the document row also `docs/ada.md` and `README.md`), may add up to 8 new files (a package is one spec and one body), do not edit the Ada steps of `tools/gate.sh`, keep build output under `target/ada` (the gate sets `ADA_BUILD_DIR`), and write a lint exception only as `pragma Annotate (GNATcheck, Exempt_On, "<rule>", "<reason>");` with its `Exempt_Off`, or `pragma Warnings (Off, "<text>", Reason => "<reason>");`.
+
+14. The folders `kotlin/`, `php/`, `swift/` and `vb/` each hold their package, its tests, its page and its own `gate.sh`; a task of one language changes only its folder and its generator in `tools/`.
