@@ -6,7 +6,9 @@ use std::path::PathBuf;
 use std::process::Command;
 
 fn built_library() -> PathBuf {
-    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("target");
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+        .join("..")
+        .join("target");
     for profile in ["release", "debug"] {
         let path = root.join(profile).join("libricemath_rounding_capi.so");
         if path.is_file() {
@@ -18,7 +20,11 @@ fn built_library() -> PathBuf {
 
 fn run(program: &str, args: &[&str]) -> String {
     let out = Command::new(program).args(args).output().expect("run tool");
-    assert!(out.status.success(), "{program} failed: {}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{program} failed: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
     String::from_utf8_lossy(&out.stdout).into_owned()
 }
 
@@ -56,12 +62,23 @@ fn program_needs_only_short_name() {
     let lib_str = lib.to_str().expect("utf-8 path");
     run(
         "cc",
-        &["-std=c99", "-pedantic", source.to_str().expect("utf-8 path"), lib_str, "-lm", "-o", program.to_str().expect("utf-8 path")],
+        &[
+            "-std=c99",
+            "-pedantic",
+            source.to_str().expect("utf-8 path"),
+            lib_str,
+            "-lm",
+            "-o",
+            program.to_str().expect("utf-8 path"),
+        ],
     );
     let needed = dynamic_values(program.to_str().expect("utf-8 path"), "(NEEDED)");
     assert!(
         needed.iter().any(|n| n == "libricemath_rounding_capi.so"),
         "NEEDED is {needed:?}"
     );
-    assert!(needed.iter().all(|n| !n.contains('/')), "NEEDED has a path: {needed:?}");
+    assert!(
+        needed.iter().all(|n| !n.contains('/')),
+        "NEEDED has a path: {needed:?}"
+    );
 }
