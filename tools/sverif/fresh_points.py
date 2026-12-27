@@ -240,7 +240,7 @@ def shortest_is_tie(x):
         up = +d
     with G.decimal.localcontext(prec=n, rounding=G.decimal.ROUND_HALF_EVEN):
         even = +d
-    return up != even and single(float(up)) == x and single(float(even)) == x
+    return up != even and single(float(up)) == x == single(float(even))
 
 
 def emit_extra(add):
