@@ -25,3 +25,6 @@ The gate rerun is still running with writable caches. No source change was neede
 The gate rerun is still running with writable caches. No source change was needed.
 The gate rerun is still running with writable caches. No source change was needed.
 The gate rerun is still running with writable caches. No source change was needed.
+The gate rerun ended with exit code 0.
+The full gate passed with exit 0 and last line GATE GREEN. Its environment used XDG_CACHE_HOME under target/task-cache and GOLANGCI_LINT_CACHE under target/task-cache/golangci-lint. The gate file stayed unchanged.
+Final result: all requested tests and sample counts are written. The focused suite passed 173 tests with one ignored F5 counterexample. The D4 comment audit found all 13 requested IDs. Diff whitespace checks passed. Work is complete.
