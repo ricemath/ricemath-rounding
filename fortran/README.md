@@ -37,7 +37,6 @@ Other systems can need other linker flags. See the [C guide](../docs/c-api.md).
 ## Complete example
 
 Save this code as `example.f90` in the checkout root.
-The gate compiles this exact block and checks its output.
 
 ```fortran
 program example
@@ -189,6 +188,11 @@ Version 0.1.0 adds all eleven C exports through `iso_c_binding`.
 It includes both float sizes, text size queries and exact 64-bit integer division.
 
 [Source folder](https://github.com/ricemath/ricemath-rounding/tree/main/fortran).
+
+## Technical notes
+
+The gate compiles the example block exactly as shown and checks its output.
+
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

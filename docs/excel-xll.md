@@ -13,11 +13,11 @@ The XLL is not signed. It is not published. You build it yourself.
 
 ## Install
 
-These steps are for the owner of the computer.
+Do these steps by hand on your computer.
 
 1. Build the XLL (see [Build](#build)). The file is `target/xll/ricemath_rounding.xll`.
 2. Copy the file to a trusted folder.
-3. The XLL is never signed (owner decision D55). If you got the file from a download, right-click the file, choose **Properties**, tick **Unblock**, and choose **OK**.
+3. The XLL is never signed. If you got the file from a download, right-click the file, choose **Properties**, tick **Unblock**, and choose **OK**.
 4. In Excel, choose **File > Options > Add-ins**. At **Manage**, choose **Excel Add-ins** and choose **Go**. Choose **Browse** and select the file.
 5. Windows SmartScreen or Excel can show a warning about an unsigned add-in. Read the warning, and continue only if you trust the file.
 

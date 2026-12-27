@@ -10,15 +10,12 @@ Each function uses the same rounding rules as the Rust library.
 You choose how a tie such as 2.5 is rounded, and you choose how the number is read.
 For the list of tasks and rules, read [the function overview](pages/functions.md).
 
-## Status
+## Install
 
 Nothing is published. There is no AppSource entry and no npm package.
 You build the add-in from this repository.
-The XLL add-in (a native Excel add-in) follows in a separate chain: see [Excel XLL](excel-xll.md).
-
-## Install
-
-The install steps are owner steps. The gate does not run them.
+The XLL add-in (a native Excel add-in) is a separate add-in: see [Excel XLL](excel-xll.md).
+Do these steps by hand on your computer.
 Read [Build and sideload](#build-and-sideload).
 
 ## Quick start
@@ -249,31 +246,13 @@ The tests replay the rows of `tests/fixtures/values.tsv`.
 
 ## Build and sideload
 
-These are owner steps. The gate does not run them.
+Do these steps by hand on your computer.
 The URLs in the manifest are placeholders: change them before you use the add-in.
 
 1. Build the add-in: `node excel/tools/addin.mjs build target/excel/dist`.
 2. Serve `target/excel/dist` over HTTPS on `localhost:3000`.
 3. In Excel, choose Insert > Add-ins > Upload My Add-in, and choose `excel/manifest.xml`.
-4. The online `office-addin-manifest validate` check is an owner check.
-
-## Lint and tests
-
-The gate runs these Excel steps: the `functions.json` check, `tsc --strict`, eslint and prettier,
-the manifest check, the Node tests over the wasm module, and the add-in build.
-The host tools are in a prefix. Install them once:
-
-```text
-npm install --prefix ~/.local/share/ricemath-js-tools typescript eslint typescript-eslint prettier @types/node
-```
-
-A lint exception has one form, with a reason:
-
-```text
-// eslint-disable-next-line <rule> -- <reason>
-```
-
-The test `excel/tests/docs.test.ts` runs the example and compares its output with this document.
+4. The online `office-addin-manifest validate` check is a check that you can run.
 
 ## Release notes
 
@@ -282,10 +261,6 @@ This is the first version of the document. The add-in has six functions.
 ## Help
 
 Open an issue in the repository. Give the formula, the shown result and the hover message.
-
-## Technical notes
-
-The add-in has no runtime dependency. The code is erasable TypeScript.
 
 ## Example
 
@@ -351,6 +326,28 @@ for (const c of CELLS) console.log(`${c.formula.padEnd(width)}  ${cell(c)}`);
 ```
 
 Run it with `node --experimental-strip-types excel/examples/example.ts <wasm file>`.
+
+## Technical notes
+
+The add-in has no runtime dependency. The code is erasable TypeScript.
+
+### Lint and tests
+
+The gate runs these Excel steps: the `functions.json` check, `tsc --strict`, eslint and prettier,
+the manifest check, the Node tests over the wasm module, and the add-in build.
+The host tools are in a prefix. Install them once:
+
+```text
+npm install --prefix ~/.local/share/ricemath-js-tools typescript eslint typescript-eslint prettier @types/node
+```
+
+A lint exception has one form, with a reason:
+
+```text
+// eslint-disable-next-line <rule> -- <reason>
+```
+
+The test `excel/tests/docs.test.ts` runs the example and compares its output with this document.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
