@@ -1238,17 +1238,17 @@ mode_cases!(multiple_monotonicity, "D4.4",
 
 // D7.4, D7.5, F6: error-category witnesses for every float type, outside the fixtures.
 #[cfg(test)]
-fn overflow<T>(r: Result<T, Error>) -> bool {
+fn overflow<T>(r: &Result<T, Error>) -> bool {
     matches!(r, Err(Error::Overflow { .. }))
 }
 
 #[test]
 fn overflow_is_reachable_for_each_rounding_function_and_float_type() {
     let (m, r) = (Mode::Up, Reading::Exact);
-    assert!(overflow(round_decimals(f64::MAX, -308, m, r)));
-    assert!(overflow(round_decimals(f32::MAX, -38, m, r)));
-    assert!(overflow(round_significant(f64::MAX, 1, m, r)));
-    assert!(overflow(round_significant(f32::MAX, 1, m, r)));
+    assert!(overflow(&round_decimals(f64::MAX, -308, m, r)));
+    assert!(overflow(&round_decimals(f32::MAX, -38, m, r)));
+    assert!(overflow(&round_significant(f64::MAX, 1, m, r)));
+    assert!(overflow(&round_significant(f32::MAX, 1, m, r)));
     assert!(overflow(round_to_multiple(
         f64::MAX,
         f64::MAX / 3.0 * 2.0,
@@ -1261,7 +1261,7 @@ fn overflow_is_reachable_for_each_rounding_function_and_float_type() {
         m,
         r
     )));
-    assert!(overflow(divide_rounded(i64::MIN, -1, m)));
+    assert!(overflow(&divide_rounded(i64::MIN, -1, m)));
 }
 
 #[test]
