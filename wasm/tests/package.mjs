@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -15,6 +15,10 @@ test('npm pack, offline install and load()', { skip }, async () => {
   execFileSync('npm', ['pack', '--pack-destination', dir], { cwd: js, stdio: 'pipe' });
   const tarball = readdirSync(dir).find((f) => f.endsWith('.tgz'));
   assert.ok(tarball, 'npm pack made a tarball');
+  for (const licence of ['LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE']) {
+    const packaged = execFileSync('tar', ['-xOf', join(dir, tarball), `package/${licence}`]);
+    assert.deepEqual(packaged, readFileSync(resolve(js, '..', '..', licence)), licence);
+  }
   const app = join(dir, 'app');
   mkdirSync(app);
   writeFileSync(join(app, 'package.json'), '{"name":"t","private":true,"type":"module"}');
