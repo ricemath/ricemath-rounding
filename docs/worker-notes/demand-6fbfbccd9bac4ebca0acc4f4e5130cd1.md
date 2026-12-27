@@ -22,3 +22,4 @@ The gate rerun uses writable temporary caches. I am waiting for all language che
 The gate rerun uses writable temporary caches. I am waiting for all language checks to finish; no test or production change is pending.
 The gate rerun uses writable temporary caches. I am waiting for all language checks to finish; no test or production change is pending.
 The gate rerun uses writable temporary caches. I am waiting for all language checks to finish; no test or production change is pending.
+Final: XDG_CACHE_HOME=/tmp/rounding-binding-cache GOLANGCI_LINT_CACHE=/tmp/rounding-binding-golangci tools/gate.sh exited 0; its last line was GATE GREEN. All requested replay and error tests are written and pass. Criterion 2 differs from the existing C contract: a null-buffer query sets needed, but short writes leave it unchanged (capi/tests/smoke.c:68). Buffer bounds pass at all four capacities. Production code and TSV data are unchanged.
