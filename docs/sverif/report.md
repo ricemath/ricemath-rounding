@@ -7,8 +7,7 @@ Grade: A. No wrong implementation result was found. No test is ignored.
 
 - `python3 -I -c 'import mpmath; print(mpmath.__version__)'` -> `1.3.0`.
 - `python3 -I tools/sverif/fresh_points.py` -> `5810 rows (161 dropped as fixture rows)`. No generated value changed. Normal f64 results are checked again with mpmath.
-- `cargo test --offline --test sverif` -> `173 passed; 0 failed; 1 ignored`, 20.78 s for the whole suite.
-- `cargo test --offline --test sverif -- --ignored` -> `shortest_scale_law_as_stated ... FAILED`, 1.2 versus 0.0, 0.00 s. The ignore names F5 and stays in place.
+- `cargo test --offline --test sverif` -> `179 passed; 0 failed; 0 ignored`.
 - `cargo test --offline --doc` -> `6 passed; 0 failed`.
 - C smoke -> `C: replayed 5810 fresh points; all 11 surfaces, writer capacities and input errors passed`.
 - `python3 -I python/tests/test_replay.py` -> `Ran 6 tests`, `OK`. Direct checks also passed for 1000 inputs through each of the three f32 round functions, six range/type errors, mode codes and defaults.
