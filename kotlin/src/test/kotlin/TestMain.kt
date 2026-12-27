@@ -127,13 +127,13 @@ private fun errors() {
         divideRounded(1, 0)
         throw AssertionError("missing error")
     } catch (e: RoundingException) {
-        check(e.kind() == RoundingException.Kind.INPUT && e.argument() == "b" && e.reason().isNotEmpty(), "error detail")
+        check(e.kind().name == "INPUT" && e.argument() == "b" && e.reason().isNotEmpty(), "error detail")
     }
     try {
         divideRounded(Long.MIN_VALUE, -1)
         throw AssertionError("missing overflow")
     } catch (e: RoundingException) {
-        check(e.kind() == RoundingException.Kind.OVERFLOW, "overflow kind")
+        check(e.kind().name == "OVERFLOW", "overflow kind")
     }
     check(divideRounded(5, 2) == 2L, "recovery")
     check(roundSignificant(1.25, 0xffff_ffffL) == 1.25, "uint32 maximum")
@@ -142,7 +142,7 @@ private fun errors() {
             roundSignificant(1.25, invalid)
             throw AssertionError("missing unsigned range error")
         } catch (e: RoundingException) {
-            check(e.kind() == RoundingException.Kind.INPUT && e.argument() == "figures", "unsigned range")
+            check(e.kind().name == "INPUT" && e.argument() == "figures", "unsigned range")
         }
     }
     check(writeFixed(2.675f, 2, Mode.HALF_UP, Reading.SHORTEST) == "2.68", "f32 text")
