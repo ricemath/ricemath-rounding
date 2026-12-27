@@ -1,41 +1,66 @@
-KEY_TAIL: SVERIF-FIX-1-DOC-F32-RULE
-TITLE: Rounding SVERIF fix 1: state the f32 rule in each public function doc
+KEY_TAIL: SVERIF-FIX-R2-1-ORACLE-SAMPLE-COUNTS
+TITLE: Rounding SVERIF recheck fix 1: complete fresh oracle sample counts
 SIZE: m
 DEPENDS_ON: none
-TEXT: Finding F4 of docs/sverif/report.md (statement D6.4): no doc comment of round_decimals, round_significant, round_to_multiple, divide_rounded, write_fixed or write_scientific states which number type it computes in (owner decision D45: formulas with published f64 coefficients compute in f64 and round once; general algorithms use the caller's number type). Add one sentence to each doc comment. Add a locator to a citation in spec/*.yaml only when a source that PROVENANCE.md permits was read; do not invent a locator (D6.3). It may change src/decimals.rs, src/figures.rs, src/multiple.rs, src/format.rs and spec/*.yaml. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+TEXT: Finding F2 of docs/sverif/report.md remains open. Complete the fresh oracle sample sizes for D2.2, D2.7, D2.11, D2.16 and D2.18. Keep every existing sample and exclude fixture argument rows. Add count assertions by function, type and mode. Compute every expected value with the oracle, never with the crate. Ignored tests to turn on: none; F5 belongs to the statement correction row.
+Files it may change: tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv, tests/sverif.rs.
+Limits: tests only. Do not change tools/oracle/, tests/fixtures/ or tests/common/. Each new test takes less than 5 seconds. Add no dependency.
+Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given src/decimals.rs, src/figures.rs, src/multiple.rs and src/format.rs, when the doc comment of each of the 6 public functions is read, then it has a sentence that states the number type of its work (test: `cargo test --offline --doc` passes).
-2. Given the spec files, when `grep -c 'locator: "missing"' spec/*.yaml` runs, then each count is not higher than at the base and no locator is invented.
-3. Given the head, when `tools/gate.sh` runs, then it exits 0 and its last line is GATE GREEN.
+1. Given fresh generated rows, when their counts are checked in tests/sverif.rs, then every named float function has at least 300 fresh points per mode and type, with both readings present.
+2. Given the generated rows, when the fresh replay tests and fresh_points_are_not_fixture_rows in tests/sverif.rs run, then all expected values match and no argument row is copied from fixtures.
+3. Given the head, when tools/gate.sh runs, then it exits 0 and its last line is GATE GREEN.
 
-KEY_TAIL: SVERIF-FIX-2-PROPERTY-TESTS
-TITLE: Rounding SVERIF fix 2: property and sample-size tests of the SKIPPED statements
+KEY_TAIL: SVERIF-FIX-R2-2-STATEMENT-CORRECTIONS
+TITLE: Rounding SVERIF recheck fix 2: correct false verification statements
 SIZE: m
 DEPENDS_ON: none
-TEXT: Findings F1 and F2 of docs/sverif/report.md. Add Rust tests to tests/sverif.rs for the D4 statements listed SKIPPED (D4.2, D4.3, D4.5, D4.6, D4.8, D4.12, D4.13, D4.15, D4.16, D4.17, D4.20, D4.21, and D4.4 for the 3 other float functions), for D3.14, D3.18, D3.24, D2.20, and raise the sample sizes of D2.1, D2.5, D2.14, D3.22 and D3.26 to the dod.md counts. Expected values come from an integer rule in the test or from tests/sverif/generated/fresh_points.tsv; if a test fails, mark it `#[ignore = "SVERIF F<n>: <one line>"]` and name the finding. Limits: tests only. Each new test runs in under 5 seconds. Pass when: `cargo test --offline --test sverif` passes and `tools/gate.sh` exits 0 with last line `GATE GREEN`.
+TEXT: Findings F3 and F5 of docs/sverif/report.md. Correct D3.11 so it lists the four Error variants but requires public-call witnesses only for reachable cases. State that Rust and Go both define Length and no current rounding call creates it; correct D5.17. Correct D5.8 to the 19 compiled rm_ exports. Correct the D4.17 scale law and state the decimal and representability conditions under which it holds. Check the corrected law with an independent decimal oracle. Ignored test to turn on: shortest_scale_law_as_stated in tests/sverif.rs, after its statement and assertions agree. Keep the original counterexample as evidence that d + k was false. Do not change implementation behavior to satisfy a false statement.
+Files it may change: docs/sverif/dod.md, tests/sverif.rs, tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv, docs/go.md.
+Limits: docs and tests only. Do not change implementation, fixtures, oracle modules or dependencies. Each new test takes less than 5 seconds.
+Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given tests/sverif.rs, when `cargo test --offline --test sverif` runs, then every test that is not ignored passes.
-2. Given the SKIPPED D4 statements, when the test names are read, then each statement id is named in a comment above its test.
-3. Given D3.26, when the test runs, then at least 100000 random bit patterns are used for each type and no call panics.
-4. Given the head, when `tools/gate.sh` runs, then it exits 0 and its last line is GATE GREEN.
+1. Given docs/sverif/dod.md, when D3.11 and D5.17 are read, then reachable errors have named call witnesses and Length is listed without an invented public witness.
+2. Given the compiled wasm module, when its rm_ exports are counted with Node, then the count is 19 and matches D5.8.
+3. Given the corrected D4.17 and tests/sverif.rs, when the enabled scale-law test runs, then its decimal oracle checks the stated domain and the old x=0.125 counterexample remains explained.
+4. Given the head, when cargo test --offline --test sverif and tools/gate.sh run, then no test is ignored for F5 and the gate exits 0 with GATE GREEN.
 
-KEY_TAIL: SVERIF-FIX-3-DOD-CORRECTIONS
-TITLE: Rounding SVERIF fix 3: correct the two wrong statements of dod.md
+KEY_TAIL: SVERIF-FIX-R2-3-CITATION-GAPS
+TITLE: Rounding SVERIF recheck fix 3: close permitted citation gaps
 SIZE: m
 DEPENDS_ON: none
-TEXT: Finding F3 of docs/sverif/report.md. In docs/sverif/dod.md, D3.11 must say that Error has 4 variants (InvalidInput, Length, Overflow, Write), and D3.17 must use f32::MAX at -38 places in Up mode as its Overflow example (the old example gives f32::MAX, as the oracle shows). It may change docs/sverif/dod.md and docs/sverif/report.md only. Limits: documents only. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+TEXT: Finding F4 of docs/sverif/report.md, D6.3. Resolve the twelve missing spec locators through permitted sources or a complete independent derivation. Check each source licence before use and register it in PROVENANCE.md. Do not read a paid standard, its draft, or an unpermitted work. Do not invent a locator or a read status. Keep a gap visible if no permitted proof exists. Ignored tests to turn on: none. Preserve the six Number type sections that closed D6.4. Run the bibliography generator for its generated outputs.
+Files it may change: PROVENANCE.md, spec/round_decimals.yaml, spec/round_significant.yaml, spec/round_to_multiple.yaml, spec/divide_rounded.yaml, spec/write_fixed.yaml, spec/write_scientific.yaml, docs/bibliography/, docs/methods/, docs/pages/, docs/missing-citations.txt, src/decimals.rs, src/figures.rs, src/multiple.rs, src/format.rs, README.md.
+Limits: source register, method and generated documentation only. No implementation change. Read only sources permitted by the repository owner.
+Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given docs/sverif/dod.md, when D3.11 is read, then it names the 4 variants of src/error.rs.
-2. Given docs/sverif/dod.md, when D3.17 is read, then its example is f32::MAX at -38 places in Up mode, and `overflow_when_the_result_is_not_finite` in tests/sverif.rs passes.
-3. Given the head, when `tools/gate.sh` runs, then it exits 0 and its last line is GATE GREEN.
+1. Given each of the six methods, when its spec and bibliography entry are read, then every claimed source has a real locator and read status, or the method has a complete independent derivation with no false source claim.
+2. Given the bibliography register, when python3 -I tools/bibliography.py --write and then --check run, then the generated files agree and the six Number type sections remain present.
+3. Given the head, when cargo test --offline --doc and tools/gate.sh run, then all six examples pass and the gate exits 0 with GATE GREEN.
 
-KEY_TAIL: SVERIF-FIX-4-BINDING-CHECKS
-TITLE: Rounding SVERIF fix 4: run the D5 binding checks that were SKIPPED
+KEY_TAIL: SVERIF-FIX-R2-4-FIXTURE-COVERAGE-CLAIMS
+TITLE: Rounding SVERIF recheck fix 4: state and prove the real coverage matrix
 SIZE: m
 DEPENDS_ON: none
-TEXT: Finding F1 of docs/sverif/report.md (statements D5.2 to D5.13, D5.15 to D5.18, D5.20, D5.22 to D5.26, D5.29). Replay tests/sverif/generated/fresh_points.tsv in the C, Go pure, Go cgo, Python and wasm tests of the surfaces on the base, and check the error kinds and the buffer cases (capacity 0, 1, needed-1, needed). It may change capi/tests/, go/*_test.go, go/cgo/*_test.go, python/tests/ and wasm/tests/. Read the tsv by path; do not copy it. Limits: tests only. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+TEXT: Finding F6 of docs/sverif/report.md, D7.4 and D7.5. The immutable fixture file has f32 rows only for round_decimals, Exact-only writer rows and Overflow error rows only for decimal and significant rounding. Correct the statements to distinguish fixture coverage from fresh-point and dedicated edge-test coverage. Require independent tests for every missing function/type/reading and every reachable error category. Keep each missing combination visible until its test passes. Ignored tests to turn on: none. Do not change fixture values, fixture readers or oracle modules.
+Files it may change: docs/sverif/dod.md, tests/sverif.rs, tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv.
+Limits: docs and tests only. Do not change tests/fixtures/, tests/common/ or tools/oracle/. Generate all new expected values. Each new test takes less than 5 seconds.
+Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given the fresh points tsv, when each binding test runs, then the f64 and f32 results equal the oracle bit for bit and the write_* text equals the oracle text.
-2. Given a write_* call in C with capacity 0, 1, needed-1 and needed, when it runs, then it sets `needed` and writes nothing past `capacity`.
-3. Given the Rust error cases of D3.1 to D3.8, when the same calls go through each binding, then each gives the same kind and argument name.
-4. Given the head, when `tools/gate.sh` runs, then it exits 0 and its last line is GATE GREEN.
+1. Given docs/sverif/dod.md, when D7.4 and D7.5 are read, then their fixture claims match a count of the existing columns and name the independent tests that cover the remaining combinations.
+2. Given tests/sverif.rs and the generated rows, when fresh replay and error tests run, then all float function/type/reading combinations and all reachable public error categories have passing witnesses.
+3. Given the fixture manifest, when python3 -I tools/check_fixtures.py runs, then it reports fixtures: OK and no fixture, common reader or oracle module has changed.
+4. Given the head, when tools/gate.sh runs, then it exits 0 and its last line is GATE GREEN.
+
+KEY_TAIL: SVERIF-FIX-R2-5-RUN-LOCAL-PACKAGE-GATE
+TITLE: Rounding SVERIF recheck fix 5: isolate the unpacked package workspace
+SIZE: m
+DEPENDS_ON: none
+TEXT: Finding F7 of docs/sverif/report.md, D7.13. The exact run-local gate fails because its extracted crate inherits the repository workspace. Isolate only the extracted package from that workspace, then run its tests with the current restricted PATH. Keep temporary and cache folders under target/. Do not change the repository Cargo.toml or hide a package-test failure. Ignored tests to turn on: none. The full gate, rather than a run of its remaining steps, is the proof.
+Files it may change: tools/gate.sh.
+Limits: package test isolation only. No dependency, workspace member, implementation or fixture change. Keep the package test nonempty and offline.
+Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+CRITERIA:
+1. Given TMPDIR and XDG_CACHE_HOME under target/, when tools/gate.sh unpacks the crate and runs its tests, then Cargo accepts the isolated package and at least one package test passes.
+2. Given the package-test PATH, when the extracted tests run, then python3, node and git remain unavailable as before and an actual test failure still stops the gate.
+3. Given the head, when mkdir -p target/sverif-tmp target/sverif-cache && TMPDIR="$PWD/target/sverif-tmp" XDG_CACHE_HOME="$PWD/target/sverif-cache" bash tools/gate.sh runs, then it exits 0 and its last line is GATE GREEN.
