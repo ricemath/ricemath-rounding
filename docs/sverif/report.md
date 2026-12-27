@@ -64,13 +64,13 @@ Grade: B. No wrong result was found in any function, so no test is ignored.
 | D3.8 | yes | `argument_ranges_name_the_argument` (names decimals, figures, step, b) |
 | D3.9 | yes | `writer_errors_are_reported_at_each_position` (N = 0, 1, 5) |
 | D3.10 | yes | tests/format.rs `input_rules_and_no_panic` (existing: f64::MAX, 5e-324, decimals 0..1100) |
-| D3.11 | no | src/error.rs has 4 variants (InvalidInput, Length, Overflow, Write), not 3; Length is not reached by the 6 public functions in the calls made here (finding F3) |
+| D3.11 | no | dod.md now names the 4 variants in src/error.rs (InvalidInput, Length, Overflow, Write). Length is still not reached by the 6 public functions in the calls made here. The variant count is corrected (finding F3). |
 | D3.12 | yes | `error_text_names_the_argument_and_the_rule` |
 | D3.13 | yes | `zero_keeps_its_sign_in_every_function` (5 functions, 2 zeros, 7 modes) |
 | D3.14 | SKIPPED | only divide_rounded was checked (`divide_rounded_brackets_and_mirrors`); the 5 float functions were not; listed in F1 |
 | D3.15 | yes | fresh rows at 5e-324, 3.5e-323 and 2.5e-320 (f64), 1.4e-45 and 4.2e-44 (f32) pass |
 | D3.16 | yes | `largest_finite_value_is_unchanged` |
-| D3.17 | no | the example is wrong: f32::MAX at -1 places Up is 3.402823466385289e38, below 2^128-2^103, so the nearest f32 is f32::MAX and the code returns it (oracle agrees). f32::MAX at -38 and f64::MAX at -308 give Overflow (`overflow_when_the_result_is_not_finite`). The code is right; the statement is wrong (finding F3) |
+| D3.17 | yes | dod.md now uses f32::MAX at -38 places in Up mode. `overflow_when_the_result_is_not_finite` passes for this case and f64::MAX at -308 places in Up mode (finding F3). |
 | D3.18 | SKIPPED | no pair was drawn; listed in F1 |
 | D3.19 | yes | `overflow_when_the_result_is_not_finite` (f32 and f64) |
 | D3.20 | yes | `multiple_at_the_extremes` (Overflow cases; extreme pairs return Ok; values of D3.21 not compared with the oracle) |
@@ -160,7 +160,7 @@ Grade: B. No wrong result was found in any function, so no test is ignored.
 | D7.14 | yes | `cargo test --offline --test sverif` total 4.3 s |
 | D7.15 | yes | go/replay_test.go and go/rounding_test.go read ../tests/fixtures/values.tsv; capi/tests/fixtures.rs uses tests/common |
 
-Totals: 89 yes, 4 no, 50 SKIPPED (143 statements).
+Totals: 90 yes, 3 no, 50 SKIPPED (143 statements).
 
 ## Findings
 
@@ -168,7 +168,7 @@ All findings have grade B. The crate grade is the lowest grade of the findings: 
 
 - F1 (B): SKIPPED statements. These could not be checked in this row (no test or command was run for them): D2.20, D3.14, D3.18, D3.24, D4.2, D4.3, D4.5, D4.6, D4.8, D4.12, D4.13, D4.15, D4.16, D4.17, D4.20, D4.21, D5.2, D5.3, D5.4, D5.5, D5.6, D5.7, D5.8, D5.9, D5.10, D5.11, D5.12, D5.13, D5.15, D5.16, D5.17, D5.18, D5.20, D5.22, D5.23, D5.24, D5.25, D5.26, D5.29, D6.1, D6.2, D6.6, D6.8, D6.11, D7.4, D7.5, D7.6, D7.10, D7.11, D7.12. Each row of the table gives the reason.
 - F2 (B): some checks have fewer points than dod.md asks. D2.1 and D2.2 have 90 fresh points per mode, not 300. D2.5 has no point below -6 places. D2.14 has 56 pairs, not 2000. D3.22 has fewer than 40 tie points per function. D3.26 draws 2000 random calls per run, not 100000. All these points pass.
-- F3 (B): two statements of dod.md are wrong; the code is right. D3.11 says Error has 3 variants; src/error.rs has 4 (InvalidInput, Length, Overflow, Write). D3.17 gives f32::MAX at -1 places Up as an Overflow example. Proof: the exact decimal result is 3.402823466385289e38; the limit for rounding to f32::MAX is 2^128-2^103 = 3.4028235677973366e38; so the oracle result is f32::MAX and the crate returns it. The valid examples are f32::MAX at -38 places and f64::MAX at -308 places (`overflow_when_the_result_is_not_finite`).
+- F3 (B, document corrections complete): D3.11 now names all 4 variants of Error (InvalidInput, Length, Overflow, Write). D3.17 now uses f32::MAX at -38 places in Up mode as its Overflow example. `overflow_when_the_result_is_not_finite` in tests/sverif.rs passes. The old example, f32::MAX at -1 places in Up mode, returns f32::MAX, as the original oracle check showed. The D3.11 reachability gap for Length remains open. No code or fixture changed.
 - F4 (B): docs. D6.3: each of the 6 spec files has 2 citations with locator "missing" and `read: none` (12 in all). D6.4: no doc comment of a public function states the f32 rule of owner decision D45.
 
 ## Tools that were missing
