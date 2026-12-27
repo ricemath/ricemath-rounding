@@ -232,6 +232,17 @@ def emit_group(add, ty, x, places, rng):
                 scientific_value(ty, x, digits, rule, 1))
 
 
+def shortest_is_tie(x):
+    """Tell if two shortest f32 texts are equally near `x` (the choice is not defined)."""
+    d = Decimal(x)
+    n = len(Decimal(shortest("f32", x)).as_tuple().digits)
+    with G.decimal.localcontext(prec=n, rounding=G.decimal.ROUND_HALF_UP):
+        up = +d
+    with G.decimal.localcontext(prec=n, rounding=G.decimal.ROUND_HALF_EVEN):
+        even = +d
+    return up != even and single(float(up)) == x and single(float(even)) == x
+
+
 def emit_extra(add):
     """Add fresh rows so each float function has 300 or more rows per type and mode.
 
@@ -251,6 +262,8 @@ def emit_extra(add):
             x = cast(x)
             if x == 0:
                 x = cast(0.5)
+            if ty == "f32" and shortest_is_tie(x):
+                continue
             emit_group(add, ty, x, rng.randint(-3, 8), rng)
 
 
