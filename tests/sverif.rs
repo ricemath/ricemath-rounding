@@ -993,16 +993,58 @@ fn divide_denominator_identities() {
     }
 }
 
-// D4.17: test the stated d + k scale law without changing the requirement.
-#[test]
-#[ignore = "SVERIF F5: D4.17 has d + k; x=0.125, d=0, k=1 gives 1.2 versus 0"]
-fn shortest_scale_law_as_stated() {
-    for n in 1..=1000 {
-        let x = f64::from(n) / 8.0;
-        let a = round_decimals(x * 10.0, 1, Mode::HalfEven, Reading::Shortest).unwrap();
-        let b = round_decimals(x, 0, Mode::HalfEven, Reading::Shortest).unwrap() * 10.0;
-        assert_eq!(a, b, "D4.17 x={x}, d=0, k=1");
+// D4.17: half-even rounding of an integer `v` to a multiple of `unit`, in exact integer arithmetic.
+#[cfg(test)]
+fn half_even_units(v: i128, unit: i128) -> i128 {
+    let q = v.div_euclid(unit);
+    let r = v.rem_euclid(unit);
+    if 2 * r > unit || (2 * r == unit && q % 2 != 0) {
+        (q + 1) * unit
+    } else {
+        q * unit
     }
+}
+
+// D4.17 (corrected): round_decimals(x * 10^k, d - k) equals round_decimals(x, d) * 10^k
+// in decimal text, Shortest reading. The domain is x = n/8, which has at most 3 decimals,
+// and x * 10^k is exact, so its shortest text is the shifted text of x.
+// The oracle is exact integer arithmetic in units of 1e-3.
+#[test]
+fn shortest_scale_law_as_stated() {
+    for n in 1..=1000_i128 {
+        let x = f64::from(u16::try_from(n).unwrap()) / 8.0;
+        let milli = n * 125;
+        for d in 0..=3_i32 {
+            for k in 0..=2_i32 {
+                let p = 10_i32.pow(u32::try_from(k).unwrap());
+                let scale = i128::from(p);
+                let left_want = half_even_units(
+                    milli * scale,
+                    10_i128.pow(u32::try_from(3 - d + k).unwrap()),
+                );
+                let right_want =
+                    half_even_units(milli, 10_i128.pow(u32::try_from(3 - d).unwrap())) * scale;
+                assert_eq!(left_want, right_want, "oracle n={n} d={d} k={k}");
+                let want = f64::from(i32::try_from(left_want).unwrap()) / 1000.0;
+                let a = round_decimals(x * f64::from(p), d - k, Mode::HalfEven, Reading::Shortest)
+                    .unwrap();
+                let b = round_decimals(x, d, Mode::HalfEven, Reading::Shortest).unwrap();
+                // The scale by 10^k is a decimal shift: compare b with right_want / 10^k.
+                let b_want = f64::from(i32::try_from(right_want / scale).unwrap()) / 1000.0;
+                assert_eq!(a, want, "left n={n} d={d} k={k}");
+                assert_eq!(b, b_want, "right n={n} d={d} k={k}");
+            }
+        }
+    }
+}
+
+// D4.17: the original d + k form is false. x=0.125, d=0, k=1 gives 1.2 versus 0.
+#[test]
+fn scale_law_with_d_plus_k_is_false() {
+    let a = round_decimals(1.25_f64, 1, Mode::HalfEven, Reading::Shortest).unwrap();
+    let b = round_decimals(0.125_f64, 0, Mode::HalfEven, Reading::Shortest).unwrap() * 10.0;
+    assert_eq!(a, 1.2);
+    assert_eq!(b, 0.0);
 }
 
 // D4.20: decimal steps agree with places in Shortest reading, d=1..6.

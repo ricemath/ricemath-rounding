@@ -49,7 +49,7 @@ The doc comment of each Go function names the Rust function.
 | `Reading` | `Reading` (`ReadingExact`, `ReadingShortest`) | none |
 | `Float` | `Float` | `float32` or `float64` |
 | `Error::InvalidInput` | `InvalidInputError`, `ErrInvalidInput` | none |
-| `Error::Length` | `LengthError`, `ErrLength` | none |
+| `Error::Length` | `LengthError`, `ErrLength` | none (Rust and Go both define it; no current rounding call creates it) |
 | `Error::Overflow` | `OverflowError`, `ErrOverflow` | none |
 | `Error::Write` | `WriteError`, `ErrWrite` | none |
 
