@@ -13,6 +13,7 @@ Grade: B. No wrong implementation result was found. One test is ignored for the 
 - C smoke -> `C: replayed 5810 fresh points; all 11 surfaces, writer capacities and input errors passed`.
 - `python3 -I python/tests/test_replay.py` -> `Ran 6 tests`, `OK`. Direct checks also passed for 1000 inputs through each of the three f32 round functions, six range/type errors, mode codes and defaults.
 - Node replay -> `replayed 12831 fixture rows, 259 errors`; `replayed 5810 fresh points across 11 surfaces; Rust input errors passed`.
+- `CGO_ENABLED=1 go test -count=1 -run 'TestFreshPoints|TestRustInputErrors|TestModeAndReadingStrings|TestErrors|Example' ./...` in go/ -> both Go packages pass. A scratch comparison also passed 2000 generated calls across all 11 surfaces.
 - A direct Node export check found 19 `rm_` exports. Both i64 endpoints, number arguments and i64::MIN / -1 overflow passed.
 - Seven scratch copies each changed one mode rule in src/mode.rs. Each was compiled with `rustc --edition=2024`. The existing `round_decimals_replays_the_fixtures` test caught all seven changes (0.80 to 0.94 s per compile and test). The repository sources did not change.
 - The exact run-local gate exited 1 at the extracted package test. See F7. No coverage or upstream run is claimed for this recheck.
@@ -184,7 +185,7 @@ All open findings have grade B. No implementation error was found. The release g
 - `cargo public-api` is not needed for the checks performed here. Public signatures, generated C header checks and compiled calls give the API evidence.
 - No upstream rounding implementation is permitted or pinned. PROVENANCE.md says the code is written new. The generator keeps `upstream none` and `-` values. An upstream comparison remains unavailable for that reason, not because of a missing Python tool.
 - mpmath 1.3.0 is available to isolated Python. The generator ran without the fallback interpreter. No network was used.
-- C, wasm, Go pure, Go cgo and Python now have fresh-point replay. The exact gate reached C, Python and wasm before it stopped. Remaining gate steps were run separately; that does not make the full gate pass.
+- C, wasm, Go pure, Go cgo and Python now have fresh-point replay. The exact gate reached C, Python and wasm before it stopped. Later gate steps were run separately. That invocation omitted the optional-tool helper and skipped some lint checks. It is supplementary test evidence, not a passing gate.
 
 ## Scope and gate
 
@@ -199,6 +200,8 @@ The recheck changes the report, follow-ups and required worker notes only.
 The fresh generator reproduced its file without a value change.
 The checkout already contained merged binding tests, property tests and DOD corrections.
 Those inherited changes appear in a comparison with the assigned base.
+`git diff --name-only 803cb08236ca0d7542bf90d9adc7ed3d61ca2335 -- capi/ wasm/ go/ python/` lists five inherited binding test files.
+Thus the literal no-difference criterion against that base is not met; removing merged tests would undo the prerequisite work.
 No implementation, fixture, oracle, manifest or plan line was changed by the recheck.
 
 SVERIF: B 2026-12-26 803cb08236ca0d7542bf90d9adc7ed3d61ca2335
