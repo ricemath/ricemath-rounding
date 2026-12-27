@@ -14,3 +14,4 @@ The gate passed C lint and sanitizer replay, Python replay, wheel checks, ruff, 
 The full gate is being monitored. The focused binding checks passed; production code and generated data remain unchanged.
 The full gate is being monitored. The focused binding checks passed; production code and generated data remain unchanged.
 The full gate is being monitored. The focused binding checks passed; production code and generated data remain unchanged.
+The gate reached Go after the C, Python, Java, C#, R, other bindings, Rust, and Excel checks. Staticcheck then failed because its default cache is read-only. I will rerun with XDG_CACHE_HOME under /tmp; no gate change is needed.
