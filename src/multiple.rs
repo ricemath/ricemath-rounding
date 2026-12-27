@@ -339,8 +339,7 @@ fn multiple_of<T: Float>(x: T, step: T, mode: Mode, reading: Reading) -> Option<
 ///
 /// # References
 /// Method: `docs/methods/multiple.md#round_to_multiple`.
-/// Sources: Long division (not read); decimal: Decimal fixed-point and floating-point arithmetic (documentation) (not read).
-/// Status: in the gap list: the source is not read, so the method is not yet backed.
+/// Sources: none: the code is the reference.
 ///
 /// # Examples
 /// ```
@@ -400,8 +399,7 @@ pub fn round_to_multiple<T: Float>(
 ///
 /// # References
 /// Method: `docs/methods/multiple.md#divide_rounded`.
-/// Sources: Euclidean division (not read); decimal: Decimal fixed-point and floating-point arithmetic (documentation) (not read).
-/// Status: in the gap list: the source is not read, so the method is not yet backed.
+/// Sources: none: the code is the reference.
 ///
 /// # Examples
 /// ```

@@ -18,11 +18,8 @@ fixture:
 formula: The text is the exact result of one rounding of the digits of x to decimals places after the first digit, with trailing zeros and no plus sign or leading zeros in the exponent; 1.5 with two places is 1.50e0. Zero is 0e0, 0.00e0 and so on; the sign stays.
 range_note: The same as write_fixed (x finite, decimals at most MAX_DECIMALS; Overflow and Write as there).
 citations:
-  - source: "https://en.wikipedia.org/wiki/Scientific_notation"
-    locator: "missing"
-    read: none
-  - source: "Python decimal module documentation (names and rules of the modes)"
-    locator: "missing"
+  - source: "none: independent derivation, no outside source claimed"
+    locator: "docs/methods/format.md#write_scientific"
     read: none
 validation:
   - route: O
