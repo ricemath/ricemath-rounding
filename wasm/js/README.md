@@ -22,10 +22,10 @@ When it is published, use `npm install @ricemath/rounding`.
 ## Example
 
 ```js
-import { readFile } from "node:fs/promises";
-import { init, roundDecimals, divideRounded, writeFixed, RoundingError } from "./index.js";
+import { readFileSync } from "node:fs";
+import { init, roundDecimals, divideRounded, writeFixed, RoundingError } from "@ricemath/rounding";
 
-await init(await readFile(new URL("./ricemath_rounding.wasm", import.meta.url)));
+await init(readFileSync(new URL(import.meta.resolve("@ricemath/rounding/ricemath_rounding.wasm"))));
 console.log(roundDecimals(2.675, 2, "halfUp", "exact"));
 console.log(roundDecimals(2.675, 2, "halfUp", "shortest"));
 console.log(divideRounded(7n, 2n, "halfEven"));
