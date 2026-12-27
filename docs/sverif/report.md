@@ -165,26 +165,40 @@ Grade: B. No wrong implementation result was found. One test is ignored for the 
 | D7.14 | yes | Focused SVERIF suite: 20.78 s total for 173 passing tests and one ignore. No tests were added by this recheck |
 | D7.15 | yes | go/replay_test.go and go/rounding_test.go read ../tests/fixtures/values.tsv; capi/tests/fixtures.rs uses tests/common |
 
-Totals: 90 yes, 3 no, 50 SKIPPED (143 statements).
+Totals: 135 yes, 8 no, 0 SKIPPED (143 statements).
 
 ## Findings
 
-All findings have grade B. The crate grade is the lowest grade of the findings: B.
+All open findings have grade B. No implementation error was found. The release grade remains B.
 
-- F1 (B): SKIPPED statements. These could not be checked in this row (no test or command was run for them): D2.20, D3.14, D3.18, D3.24, D4.2, D4.3, D4.5, D4.6, D4.8, D4.12, D4.13, D4.15, D4.16, D4.17, D4.20, D4.21, D5.2, D5.3, D5.4, D5.5, D5.6, D5.7, D5.8, D5.9, D5.10, D5.11, D5.12, D5.13, D5.15, D5.16, D5.17, D5.18, D5.20, D5.22, D5.23, D5.24, D5.25, D5.26, D5.29, D6.1, D6.2, D6.6, D6.8, D6.11, D7.4, D7.5, D7.6, D7.10, D7.11, D7.12. Each row of the table gives the reason.
-- F2 (B): some checks have fewer points than dod.md asks. D2.1 and D2.2 have 90 fresh points per mode, not 300. D2.5 has no point below -6 places. D2.14 has 56 pairs, not 2000. D3.22 has fewer than 40 tie points per function. D3.26 draws 2000 random calls per run, not 100000. All these points pass.
-- F3 (B, document corrections complete): D3.11 now names all 4 variants of Error (InvalidInput, Length, Overflow, Write). D3.17 now uses f32::MAX at -38 places in Up mode as its Overflow example. `overflow_when_the_result_is_not_finite` in tests/sverif.rs passes. The old example, f32::MAX at -1 places in Up mode, returns f32::MAX, as the original oracle check showed. The D3.11 reachability gap for Length remains open. No code or fixture changed.
-- F4 (B): docs. D6.3: each of the 6 spec files has 2 citations with locator "missing" and `read: none` (12 in all). D6.4: no doc comment of a public function states the f32 rule of owner decision D45.
+- F1 (closed): all 50 former SKIPPED statements were tried again. Property tests, binding replay, doc reads, fixture counts and seven scratch mutations now provide evidence. Statements that are false are marked no and moved to F3, F5, F6 or F7. The unavailable upstream comparison is not a statement failure: no upstream implementation exists.
+- F2 (B, open in part): sample gaps remain. The integer-rule decimal test closes D2.1 for f64. `negative_places_cover_the_full_range`, `divide_integer_oracle_and_full_grid`, `forty_exact_ties_per_function` and the 100 no-panic shards close the old gaps in D2.5, D2.14, D3.22 and D3.26. The generated sample still has only 96 f32 decimal rows per mode, 90/84 significant rows per mode (f64/f32), 66/54 multiple rows, 81/84 fixed-text rows and 93/84 scientific-text rows. Counts include both readings. They do not meet every 300-per-mode requirement. D2.2, D2.7, D2.11, D2.16 and D2.18 retain this evidence limit.
+- F3 (B, open in part): the variant count and f32 overflow example were corrected. `overflow_when_the_result_is_not_finite` passes. D3.11 still says all four Error variants are reachable, but no public rounding call creates Length. D5.17 also calls Length Go-only, although Rust has it too. D5.8 says 17 exports, while its list and the compiled module have 19. These are statement defects, not missing or wrong implementation results.
+- F4 (B, open in part): D6.4 is closed. All six public docs now state the number type and the float functions state one rounding; six doc tests pass. D6.3 stays open: `rg -c 'locator: "missing"' spec/*.yaml` gives 2 in each file, 12 in all. Each citation still has `read: none`. No outside source or locator was invented.
+- F5 (B, open): D4.17 is false as written. The existing ignored test `shortest_scale_law_as_stated` fails when run explicitly: for x=0.125, d=0, k=1, rounding 1.25 at one place gives 1.2, while rounding 0.125 at zero places and scaling gives 0.0. The stated d + k law is not a valid requirement. Keep this failing test ignored until the requirement is corrected and the corrected law has a test. No implementation fix is indicated.
+- F6 (B, open): D7.4 and D7.5 overstate fixture coverage. Only decimal rounding has both float types. Writer fixtures use Exact only. Error fields hold only 168 decimal and 88 significant Overflow rows; the other four fixture groups have none. Separate input, writer, fresh-point and f32 tests pass, but do not make those fixture statements true. Immutable fixtures were not changed.
+- F7 (B, open): D7.13 fails with run-local temporary folders. The unpacked package inherits the parent workspace. Cargo exits 1 with `current package believes it's in a workspace when it's not`. The gate stops before its final marker. The old report already noted this failure but reported a passing run with different temporary folders. That is not proof of D7.13.
 
-## Tools that were missing
+## Tool and source limits
 
-- `cargo public-api`: not installed. The `pub use` lines of src/lib.rs (lines 15-21) were used.
-- Upstream source (`--upstream-src`): none exists; PROVENANCE.md says the code is written new. The upstream column holds `-` and the first line of the tsv says `upstream none`. SKIPPED: upstream source.
-- Network: not used. mpmath 1.3.0 was found locally.
-- Binding runs (C program, Node script, Go and Python runs) of D5: not run. SKIPPED, in F1.
+- `cargo public-api` is not needed for the checks performed here. Public signatures, generated C header checks and compiled calls give the API evidence.
+- No upstream rounding implementation is permitted or pinned. PROVENANCE.md says the code is written new. The generator keeps `upstream none` and `-` values. An upstream comparison remains unavailable for that reason, not because of a missing Python tool.
+- mpmath 1.3.0 is available to isolated Python. The generator ran without the fallback interpreter. No network was used.
+- C, wasm, Go pure, Go cgo and Python now have fresh-point replay. The exact gate reached C, Python and wasm before it stopped. Remaining gate steps were run separately; that does not make the full gate pass.
 
-## Gate
+## Scope and gate
 
-`tools/gate.sh` exits 0 and its last line is `GATE GREEN`. With `TMPDIR` set to a folder inside the work tree, the step "crate package: unpack it" fails (`current package believes it's in a workspace`); with the default temporary folder and `XDG_CACHE_HOME` under target/, the whole gate passes. One line was added to tools/lint/ruff-baseline.toml for tools/sverif/fresh_points.py, as the lint check asks for each Python file with ruff pairs.
+The requested command was run:
 
-SVERIF: B 2026-12-26 4a2245cb9a2d9125a920094d3d18ffa19801c503
+```sh
+mkdir -p target/sverif-tmp target/sverif-cache && TMPDIR="$PWD/target/sverif-tmp" XDG_CACHE_HOME="$PWD/target/sverif-cache" bash tools/gate.sh
+```
+
+Result: exit 1 at the package test, before `GATE GREEN` (F7). The grade cannot be A.
+The recheck changes the report, follow-ups and required worker notes only.
+The fresh generator reproduced its file without a value change.
+The checkout already contained merged binding tests, property tests and DOD corrections.
+Those inherited changes appear in a comparison with the assigned base.
+No implementation, fixture, oracle, manifest or plan line was changed by the recheck.
+
+SVERIF: B 2026-12-26 803cb08236ca0d7542bf90d9adc7ed3d61ca2335
