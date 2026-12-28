@@ -15,7 +15,7 @@
     <RepositoryType>git</RepositoryType>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageTags>rounding;bankers-rounding;decimal;significant-figures</PackageTags>
-    <NativeRoot Condition="'$(NativeRoot)' == ''"></NativeRoot>
+    <NativeDir Condition="'$(NativeDir)' == ''"></NativeDir>
   </PropertyGroup>
   <ItemGroup>
     <None Include="../README.md" Pack="true" PackagePath="/" />
