@@ -30,6 +30,14 @@ Sources: 6 of 6 documented functions have a complete source and method; 0 are in
 
 Run `cargo add ricemath-rounding`.
 
+For a system without the standard library, add this line to `Cargo.toml`:
+
+```toml
+ricemath-rounding = { version = "0.1.0", default-features = false }
+```
+
+The default `std` feature implements `std::error::Error` for the crate's error type. There are no other selectable features.
+
 There is no release yet, so the command does not find the crate. Use a clone of the repository until then.
 
 ## Quick start
