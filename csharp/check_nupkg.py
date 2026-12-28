@@ -16,12 +16,10 @@ def fail(why: str) -> None:
 
 def check_workflow(text: str) -> None:
     """Only a v* tag publishes; every action has a full commit id; no foreign workflow."""
-    if "tags: ['v*']" not in text:
+    if "tags: ['v*']" not in text or "startsWith(github.ref, 'refs/tags/v')" not in text:
         fail("tag rule")
-    if "nuget-package" not in text or "push" in text.replace("push:", "").lower() and "nuget push" in text.lower():
-        fail("artifact nuget-package, no publish step")
-    if "environment:" in text or "NUGET_API_KEY" in text or "secrets." in text:
-        fail("the workflow must hold no key and no environment")
+    if "environment: nuget" not in text:
+        fail("environment nuget")
     for line in text.splitlines():
         m = re.match(r"\s*-?\s*uses:\s*(\S+)", line)
         if m and not PIN.fullmatch(m.group(1)):
@@ -33,7 +31,7 @@ def check_workflow(text: str) -> None:
 def main() -> None:
     """Read the package and the workflow; stop at the first failed check."""
     version, rid, lib = sys.argv[1:4]
-    pkg = Path(f"target/csharp/pkg/RiceMath.Rounding.{version}.nupkg")
+    pkg = Path(f"target/nuget-pkg/RiceMath.Rounding.{version}.nupkg")
     if not pkg.is_file():
         fail(f"missing package {pkg}")
     with zipfile.ZipFile(pkg) as z:
