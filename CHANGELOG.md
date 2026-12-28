@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Build a path-dependent crate for `thumbv7em-none-eabihf` with `default-features = false`.
+
 - Add pages for Kotlin, PHP, Swift and Visual Basic (packages in preparation), their Languages links and four gate steps that run each `gate.sh` when it exists.
 
 - The C shared library now names itself by its file name, not by the build folder. A program that links with it on macOS or Linux starts on another machine. The release archives check this name.
