@@ -2,6 +2,8 @@ import Dispatch
 import Foundation
 import XCTest
 
+@testable import RiceMathRounding
+
 final class ThreadTests: XCTestCase {
     func testFourThreadsReplay() throws {
         let rows = try replayRows()

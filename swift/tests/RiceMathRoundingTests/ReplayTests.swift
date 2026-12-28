@@ -1,6 +1,8 @@
 import Foundation
 import XCTest
 
+@testable import RiceMathRounding
+
 final class ReplayTests: XCTestCase {
     func testFixtureRowsAgree() throws {
         let rows = try replayRows()

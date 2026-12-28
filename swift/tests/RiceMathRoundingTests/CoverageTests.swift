@@ -1,5 +1,7 @@
 import XCTest
 
+@testable import RiceMathRounding
+
 final class CoverageTests: XCTestCase {
     /// The Swift name of a C export: `round_decimals_f32` is `roundDecimals`.
     private func swiftName(_ export: String) -> String {
