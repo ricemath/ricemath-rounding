@@ -27,7 +27,7 @@ python3 -I - <<'PYS'
 from pathlib import Path
 text = Path("swift/README.md").read_text(encoding="utf-8")
 Path("target/swift/expected").write_text(text.split("```text\n", 1)[1].split("```", 1)[0], encoding="utf-8")
-Path("target/swift/example.swift").write_text(text.split("```swift\n", 1)[1].split("```", 1)[0], encoding="utf-8")
+Path("target/swift/example.swift").write_text(text.split("## Example", 1)[1].split("```swift\n", 1)[1].split("```", 1)[0], encoding="utf-8")
 PYS
 # The example of the page must be the program of the package.
 cmp "$OUT/example.swift" swift/Sources/RiceMathRoundingExample/main.swift
