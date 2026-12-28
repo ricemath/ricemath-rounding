@@ -1,0 +1,5 @@
+module CRiceMathRounding [system] {
+    header "../../../capi/include/ricemath_rounding.h"
+    link "ricemath_rounding_capi"
+    export *
+}
