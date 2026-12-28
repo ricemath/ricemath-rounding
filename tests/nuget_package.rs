@@ -1,5 +1,5 @@
-//! Given the NuGet workflow, the pack script and the gate, when they are read, then the workflow
-//! uploads the artifact nuget-package and publishes nothing, the pack script builds RiceMath.Rounding
+//! Given the `NuGet` workflow, the pack script and the gate, when they are read, then the workflow
+//! uploads the artifact `nuget-package` and publishes nothing, the pack script builds `RiceMath.Rounding`
 //! and replays the fixtures, and the gate runs the pack script and `csharp/check_nupkg.py`.
 
 #[cfg(test)]
