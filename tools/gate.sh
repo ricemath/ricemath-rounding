@@ -179,6 +179,8 @@ case "$(uname -s)-$(uname -m)" in
 esac
 CS_VERSION=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
 python3 -I csharp/check_nupkg.py "$CS_VERSION" "$CS_RID" "$CS_LIB"
+env -u RICEMATH_ROUNDING_LIB dotnet run --project csharp/package-test/RiceMath.Rounding.PackageTests.csproj -c Release --nologo -v q \
+  -p:PackageVersion="$CS_VERSION" -p:RestoreSources="$PWD/target/csharp/pkg" -p:RestorePackagesPath="$PWD/target/csharp/pkgcache2"
 
 step "R package: install, fixture replay, C comparison and examples"
 for tool in R Rscript; do
