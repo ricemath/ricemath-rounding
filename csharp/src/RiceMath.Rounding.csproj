@@ -7,7 +7,7 @@
     <PackageId>RiceMath.Rounding</PackageId>
     <CargoText>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../../Cargo.toml'))</CargoText>
     <Version>$([System.Text.RegularExpressions.Regex]::Match('$(CargoText)', '(?m)^version = "([^"]+)"').Groups[1].Value)</Version>
-    <Authors>RiceMath</Authors>
+    <Authors>Kevin J. Rice</Authors>
     <Description>Decimal rounding with a chosen rule, over the RiceMath C library.</Description>
     <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
@@ -15,10 +15,10 @@
     <RepositoryType>git</RepositoryType>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageTags>rounding;bankers-rounding;decimal;significant-figures</PackageTags>
-    <NativeRoot Condition="'$(NativeRoot)' == ''"></NativeRoot>
+    <NativeDir Condition="'$(NativeDir)' == ''"></NativeDir>
   </PropertyGroup>
   <ItemGroup>
     <None Include="../README.md" Pack="true" PackagePath="/" />
-    <None Include="$(NativeRoot)/**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)native/%(Filename)%(Extension)" Condition="'$(NativeRoot)' != ''" />
+    <None Include="$(NativeDir)/**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)%(Filename)%(Extension)" Condition="'$(NativeDir)' != ''" />
   </ItemGroup>
 </Project>

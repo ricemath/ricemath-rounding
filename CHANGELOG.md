@@ -29,7 +29,7 @@
 
 - Add the C# binding in `csharp/` (assembly `RiceMath.Rounding`, .NET 10), with fixture replay and the C# user page.
 
-- Add the NuGet package `RiceMath.Rounding` with the C library for six platforms, and its publish workflow `nuget.yml`.
+- Add the NuGet package `RiceMath.Rounding` with the C library for five platforms. `csharp/pack.sh` builds, checks and replays the fixtures against it, and `nuget.yml` builds and tests it without publishing.
 
 - Add the Fortran module in `fortran/`, with fixture tests and C error statuses.
 

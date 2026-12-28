@@ -17,6 +17,7 @@ include = [
     "!/tests/user_pages.rs",
     "!/tests/shared_workflows.rs",
     "!/tests/platform_test_script.rs",
+    "!/tests/nuget_package.rs",
     "!/tests/bibliography/**",
     "/examples/**",
     "/README.md",
