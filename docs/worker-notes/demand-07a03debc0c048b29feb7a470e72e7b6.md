@@ -7,3 +7,6 @@ I will try the requested thumb target build when available, then run the project
 - 2026-12-28T15:40:19Z launcher: no commit for 60 s; 242 s elapsed. Files changed so far: CHANGELOG.md, README.md, docs/worker-notes/demand-07a03debc0c048b29feb7a470e72e7b6.md, src/lib.rs.
 - 2026-12-28T15:41:20Z launcher: no commit for 60 s; 303 s elapsed. Files changed so far: CHANGELOG.md, README.md, docs/worker-notes/demand-07a03debc0c048b29feb7a470e72e7b6.md, src/lib.rs.
 - 2026-12-28T15:42:21Z launcher: no commit for 60 s; 364 s elapsed. Files changed so far: CHANGELOG.md, README.md, docs/worker-notes/demand-07a03debc0c048b29feb7a470e72e7b6.md, src/lib.rs.
+The path-dependent no_std crate built for thumbv7em-none-eabihf successfully.
+The gate passed Rust, C, Python, Java, C#, R, Fortran, COBOL, wasm, Perl, Excel and package checks seen so far.
+The gate stopped in Go staticcheck because its cache path under /home/kevin/.cache is read-only; next I will record the final status and inspect the diff.
