@@ -44,7 +44,7 @@ dotnet add package RiceMath.Rounding
 ```
 
 The package then holds the C library in `runtimes/<rid>/native/` for these platforms:
-`linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64`, `win-x64` and `win-arm64`.
+`linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` and `win-x64`.
 No other install is needed.
 
 The assembly needs the shared C library `ricemath_rounding_capi`:

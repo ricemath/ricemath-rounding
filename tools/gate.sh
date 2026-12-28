@@ -170,6 +170,15 @@ cmp target/csharp-example/expected target/csharp-example/actual
 
 step "C# NuGet package: pack, check, replay the fixtures from the local package"
 bash csharp/pack.sh
+case "$(uname -s)-$(uname -m)" in
+  Linux-x86_64) CS_RID=linux-x64; CS_LIB=libricemath_rounding_capi.so ;;
+  Linux-aarch64|Linux-arm64) CS_RID=linux-arm64; CS_LIB=libricemath_rounding_capi.so ;;
+  Darwin-x86_64) CS_RID=osx-x64; CS_LIB=libricemath_rounding_capi.dylib ;;
+  Darwin-arm64) CS_RID=osx-arm64; CS_LIB=libricemath_rounding_capi.dylib ;;
+  *) echo "ERROR: no NuGet runtime id for $(uname -s)-$(uname -m)"; exit 1 ;;
+esac
+CS_VERSION=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+python3 -I csharp/check_nupkg.py "$CS_VERSION" "$CS_RID" "$CS_LIB"
 
 step "R package: install, fixture replay, C comparison and examples"
 for tool in R Rscript; do
