@@ -36,7 +36,8 @@ LANGS = (
     ("Visual Basic", "vb", "vb/README.md", "vb"),
 )
 PAGES = (
-    "README.md", "docs/pages/functions.md", "docs/pages/under-construction.md",
+    "README.md", "docs/pages/functions.md", "docs/pages/examples.md",
+    "docs/pages/under-construction.md",
     "docs/c-api.md", "docs/ada.md", "docs/perl.md", "docs/matlab.md", "docs/excel.md",
     "docs/excel-xll.md", "go/README.md", "python/README.md", "wasm/js/README.md",
     "r/README.md", "java/README.md", "csharp/README.md", "fortran/README.md", "cobol/README.md",
