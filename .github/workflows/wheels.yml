@@ -9,6 +9,18 @@ permissions:
   contents: read
 
 jobs:
+  platform-wheels:
+    uses: ./.github/workflows/platform-wheels.yml
+    with:
+      python-package: pyrmathrounding
+      package-kind: ctypes
+      library-stem: ricemath_rounding_capi
+      c-library-package: ricemath-rounding-capi
+      c-library-dir: capi
+      replay-package: ricemath-rounding
+      replay-results-variable: RICEMATH_ROUNDING_RESULTS
+      test-command: RICEMATH_ROUNDING_TEST_INSTALLED=1 python -I python/tests/test_replay.py
+
   # The source package: built and checked once on Linux, then this one file is installed offline on three systems.
   sdist:
     name: sdist
@@ -53,3 +65,20 @@ jobs:
           python -m pip install setuptools==82.0.1 wheel==0.46.3
           bash tools/python/sdist_install_check.sh sdist-out/*.tar.gz
 
+  publish:
+    name: publish
+    needs: [platform-wheels, sdist, sdist-install]
+    if: startsWith(github.ref, 'refs/tags/py-v')
+    runs-on: ubuntu-24.04
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: wheels-*
+          path: dist
+          merge-multiple: true
+      - uses: pypa/gh-action-pypi-publish@ed0c53931b1dc9bd32cbe73a98c7f6766f8a527e # v1.13.0
+        with:
+          packages-dir: dist
