@@ -52,6 +52,22 @@ The build uses the one library file in `pyrmathrounding/_lib/` as it is. The loa
 and `target/release`. For a source test run, the package finds
 `target/release`, or the path in `RICEMATH_ROUNDING_LIB`.
 
+## Build it yourself
+
+Some sites install only what they build from source, on machines without the internet. Each release has a
+source package. It holds the Python code, the Rust source of the C library, `Cargo.lock` and the test fixtures.
+It holds no built library. You need Python 3.10 or newer, `setuptools` and Rust 1.85 or newer (`cargo`).
+
+```sh
+bash tools/python/build_sdist.sh dist                      # in the repository: make the source package
+export CARGO_NET_OFFLINE=true
+python -m pip install --no-index --no-build-isolation dist/pyrmathrounding-*.tar.gz
+bash tools/python/sdist_install_check.sh                    # proof: empty CARGO_HOME, no network, replay
+```
+
+The build runs `cargo build --release --locked --offline` with at most 2 jobs. The wheel gets the platform tag
+of your machine (`py3-none-<platform>`). Without `cargo`, or with an older Rust, the install stops with one text.
+
 ## Example
 
 ```python
