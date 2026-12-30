@@ -7,8 +7,17 @@ fn read(path: &str) -> String {
     std::fs::read_to_string(path).unwrap_or_default()
 }
 
+// The crate package has no tools/ or python/ folder, so these tests return early there.
+#[cfg(test)]
+fn packaged() -> bool {
+    !std::path::Path::new("tools/python/build_sdist.sh").is_file()
+}
+
 #[test]
 fn backend_builds_offline_locked_with_two_jobs_and_tags_the_platform() {
+    if packaged() {
+        return;
+    }
     let text = read("tools/python/sdist_setup.py");
     for part in [
         "\"--locked\"",
@@ -26,6 +35,9 @@ fn backend_builds_offline_locked_with_two_jobs_and_tags_the_platform() {
 
 #[test]
 fn archive_is_the_same_each_run_and_holds_no_library() {
+    if packaged() {
+        return;
+    }
     let text = read("tools/python/build_sdist.sh");
     for part in [
         "--numeric-owner",
@@ -51,6 +63,9 @@ fn archive_is_the_same_each_run_and_holds_no_library() {
 
 #[test]
 fn check_uses_empty_cargo_home_and_no_index_and_gate_runs_it() {
+    if packaged() {
+        return;
+    }
     let text = read("tools/python/sdist_install_check.sh");
     assert!(text.contains("CARGO_HOME=\"$work/cargo-home\""));
     assert!(text.contains("-m pip install --no-index --no-build-isolation"));
@@ -60,6 +75,9 @@ fn check_uses_empty_cargo_home_and_no_index_and_gate_runs_it() {
 
 #[test]
 fn publish_needs_sdist_and_readme_explains_the_build() {
+    if packaged() {
+        return;
+    }
     let wheels = read(".github/workflows/wheels.yml");
     assert!(wheels.contains("needs: [platform-wheels, sdist]"));
     assert!(wheels.contains("name: wheels-sdist"));
