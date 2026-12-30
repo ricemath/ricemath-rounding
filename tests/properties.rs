@@ -38,7 +38,12 @@ const MODES: [Mode; 7] = [
 
 /// The number of decimals, from a random number in `0..7`.
 fn places(d: f64) -> i32 {
-    d as i32
+    i32::try_from(whole(d)).unwrap()
+}
+
+/// The whole number below `x` (`x` is not negative).
+fn whole(x: f64) -> i64 {
+    format!("{:.0}", x.floor()).parse().unwrap()
 }
 
 /// The exact power of ten, as the nearest `f64`.
@@ -110,7 +115,7 @@ fn significant_figures_are_idempotent_and_bound_the_relative_error() {
         [(1.0e-3, 1.0e6), (1.0, 9.0), (0.0, 2.0)],
         |[x, n, sign]| {
             let x = if sign < 1.0 { -x } else { x };
-            let n = n as u32;
+            let n = u32::try_from(whole(n)).unwrap();
             let r = round_significant(x, n, Mode::HalfEven, Reading::Exact).unwrap();
             let again = round_significant(r, n, Mode::HalfEven, Reading::Shortest).unwrap();
             assert_eq!(r.to_bits(), again.to_bits(), "{x:e} {n}");
@@ -174,7 +179,7 @@ fn integer_division_leaves_a_rest_within_half_the_divisor() {
         8,
         [(-1.0e12, 1.0e12), (1.0, 1.0e6), (0.0, 2.0)],
         |[a, b, sign]| {
-            let (a, b) = (a as i64, if sign < 1.0 { -(b as i64) } else { b as i64 });
+            let (a, b) = (whole(a), if sign < 1.0 { -whole(b) } else { whole(b) });
             for mode in MODES {
                 let q = divide_rounded(a, b, mode).unwrap();
                 let rest = i128::from(a) - i128::from(q) * i128::from(b);

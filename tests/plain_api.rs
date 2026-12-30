@@ -54,7 +54,7 @@ fn decimal_calls() -> Vec<(&'static str, String)> {
         round_decimals(2.675_f64, 2, Mode::HalfUp, Reading::Exact);
         round_decimals(2.675_f64, 2, Mode::HalfUp, Reading::Shortest);
         round_decimals(1.005_f64, 2, Mode::HalfEven, Reading::Exact);
-        round_decimals(0.1234567891234_f64, 7, Mode::HalfEven, Reading::Shortest);
+        round_decimals(0.123_456_789_123_4_f64, 7, Mode::HalfEven, Reading::Shortest);
         round_decimals(-8.345_f64, 2, Mode::Floor, Reading::Exact);
         round_decimals(-8.345_f64, 2, Mode::Ceiling, Reading::Exact);
         round_decimals(1234.5678_f64, -2, Mode::Up, Reading::Exact);
@@ -80,7 +80,7 @@ fn figure_calls() -> Vec<(&'static str, String)> {
         round_significant(-0.000_314_159_f64, 3, Mode::Up, Reading::Shortest);
         round_significant(1250.0_f32, 2, Mode::HalfUp, Reading::Exact);
         round_significant(0.7_f32, 5, Mode::HalfEven, Reading::Exact);
-        round_significant(1.7976931348623157e308_f64, 5, Mode::Up, Reading::Exact);
+        round_significant(f64::MAX, 5, Mode::Up, Reading::Exact);
         round_significant(0.3_f64, 0, Mode::Up, Reading::Exact);
     }
     .to_vec()
