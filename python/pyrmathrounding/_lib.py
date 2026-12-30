@@ -10,6 +10,8 @@ from pathlib import Path
 NAMES = {
     "win32": "ricemath_rounding_capi.dll",
     "darwin": "libricemath_rounding_capi.dylib",
+    # Pyodide: the C library is a wasm32-unknown-emscripten side module that ctypes can load.
+    "emscripten": "libricemath_rounding_capi.so",
 }
 
 
