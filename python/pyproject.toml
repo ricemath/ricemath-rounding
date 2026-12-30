@@ -21,3 +21,12 @@ pyrmathrounding = ["py.typed", "_lib/*.so", "_lib/*.dylib", "_lib/*.dll"]
 
 [tool.mypy]
 strict = true
+
+[tool.cibuildwheel]
+build-frontend = "build"
+
+[tool.cibuildwheel.pyodide]
+# cibuildwheel 4.4.0, build cp314-pyodide_wasm32 (Pyodide 314.0.8, Emscripten 5.0.3, Rust 1.93.0).
+# The wheel runs the replay test in the Pyodide test environment of cibuildwheel.
+environment = { RUSTFLAGS = "-C link-arg=-sSIDE_MODULE=2 -C link-arg=-sWASM_BIGINT" }
+test-command = "RICEMATH_ROUNDING_TEST_INSTALLED=1 python -I {project}/python/tests/test_replay.py"

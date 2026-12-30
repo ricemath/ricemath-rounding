@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Add a `pyodide` job to `wheels.yml`: a wheel for Python in the browser (Pyodide), built with cibuildwheel 4.4.0 and listed in the `needs` of the publish job. The GitHub run is still to do.
+
 
 - Add `python-pure/`, the package `pyrmathrounding-pure` (import `pyrmathrounding_pure`): the same functions and results as `pyrmathrounding` in Python source only, with `int`, `Fraction` and `Decimal` inputs, `benches/python_pure.py`, a gate step, the workflow `python-pure.yml` and `docs/python-notes.md`.
 - The Python source package holds `PKG-INFO` (made by the build backend), so `twine check --strict` accepts it.
