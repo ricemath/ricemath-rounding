@@ -22,6 +22,7 @@ NAMES = {
     "win32": "ricemath_rounding_capi.dll",
     "darwin": "libricemath_rounding_capi.dylib",
     "linux": "libricemath_rounding_capi.so",
+    "emscripten": "libricemath_rounding_capi.so",
 }
 SUFFIXES = {".so", ".dylib", ".dll"}
 # Commands use resolved executables and local paths, without a shell.

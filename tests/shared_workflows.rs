@@ -26,7 +26,7 @@ fn wheels_calls_shared_wheel_workflow_and_publishes_only_on_py_tag() {
     assert!(text.contains("library-stem: ricemath_rounding_capi"));
     assert!(text.contains("tags: ['py-v*']"));
     assert!(!text.contains("tags: ['v*']"));
-    assert!(text.contains("needs: [platform-wheels, sdist, sdist-install]"));
+    assert!(text.contains("needs: [platform-wheels, sdist, sdist-install, pyodide]"));
     assert!(text.contains("name: wheels-sdist"));
     assert!(text.contains("  sdist:\n"));
     assert!(text.contains("os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15, windows-2022]"));

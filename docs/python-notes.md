@@ -61,9 +61,16 @@ This is the pilot for many libraries. Repeat these steps for the next one.
 7. The source package is made on Linux only: the job `sdist` installs setuptools, runs `build_sdist.sh` once,
    checks it with twine and uploads `wheels-sdist` (one name, one upload). The job `sdist-install` then installs
    that same file on Linux (x86-64 and ARM64), macOS and Windows; each system installs the same file, it is not
-   made again. The publish job `needs: [platform-wheels, sdist, sdist-install]` and downloads `wheels-*`.
+   made again. The job `pyodide` downloads the same `wheels-sdist` file and builds from it; it does not make a
+   second one. The publish job `needs: [platform-wheels, sdist, sdist-install, pyodide]` and downloads `wheels-*`.
    `build_sdist.sh` stops with a clear text when setuptools is missing.
 8. Scripts are called with `bash`, so the file mode does not matter. Tests: `tests/python_sdist.rs`,
    `tests/shared_workflows.rs`.
 9. This crate has no dependency, so no `vendor/`. A crate with dependencies needs `cargo vendor` and a source
    replacement in `.cargo/config.toml` before this works offline.
+10. Pyodide (browser): the job `pyodide` runs cibuildwheel 4.4.0 (`--platform pyodide`, build
+   `cp314-pyodide_wasm32`; Pyodide 314.0.8, Emscripten 5.0.3, Rust 1.93.0) on the source package. With
+   `PYODIDE=1`, `setup.py` builds the C library for `wasm32-unknown-emscripten` as a side module
+   (`RUSTFLAGS` in `[tool.cibuildwheel.pyodide]`) and copies it to `_lib/libricemath_rounding_capi.so`.
+   `_lib.py` maps `sys.platform == "emscripten"` to that name. The replay runs in Pyodide; only the thread test
+   is skipped (`needs_threads`). The wheel must stay under 5 MB. The GitHub run is still to do: it cannot run offline.
