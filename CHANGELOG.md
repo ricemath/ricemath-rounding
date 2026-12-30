@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add `python-pure/`, the package `pyrmathrounding-pure` (import `pyrmathrounding_pure`): the same functions and results as `pyrmathrounding` in Python source only, with `int`, `Fraction` and `Decimal` inputs, `benches/python_pure.py`, a gate step, the workflow `python-pure.yml` and `docs/python-notes.md`.
+
 - Build a path-dependent crate for `thumbv7em-none-eabihf` with `default-features = false`.
 
 - Add pages for Kotlin, PHP, Swift and Visual Basic (packages in preparation), their Languages links and four gate steps that run each `gate.sh` when it exists.
