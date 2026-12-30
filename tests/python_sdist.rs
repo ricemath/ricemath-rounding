@@ -10,7 +10,12 @@ fn read(path: &str) -> String {
 #[test]
 fn backend_builds_offline_locked_with_two_jobs_and_tags_the_platform() {
     let text = read("tools/python/sdist_setup.py");
-    for part in ["\"--locked\"", "\"--offline\"", "\"--jobs\", \"2\"", "\"--release\""] {
+    for part in [
+        "\"--locked\"",
+        "\"--offline\"",
+        "\"--jobs\", \"2\"",
+        "\"--release\"",
+    ] {
         assert!(text.contains(part), "{part}");
     }
     assert!(text.contains("return \"py3\", \"none\", plat"));
@@ -22,10 +27,24 @@ fn backend_builds_offline_locked_with_two_jobs_and_tags_the_platform() {
 #[test]
 fn archive_is_the_same_each_run_and_holds_no_library() {
     let text = read("tools/python/build_sdist.sh");
-    for part in ["--numeric-owner", "gzip -n", "LC_ALL=C sort", "touch -h -d @0", "-name '*.so'", "-name '*.dll'"] {
+    for part in [
+        "--numeric-owner",
+        "gzip -n",
+        "LC_ALL=C sort",
+        "touch -h -d @0",
+        "-name '*.so'",
+        "-name '*.dll'",
+    ] {
         assert!(text.contains(part), "{part}");
     }
-    for part in ["Cargo.lock", ".cargo/config.toml", "tests/fixtures", "capi/Cargo.toml", "LICENSE-MIT", "vendor"] {
+    for part in [
+        "Cargo.lock",
+        ".cargo/config.toml",
+        "tests/fixtures",
+        "capi/Cargo.toml",
+        "LICENSE-MIT",
+        "vendor",
+    ] {
         assert!(text.contains(part), "{part}");
     }
 }
