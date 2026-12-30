@@ -1,4 +1,4 @@
-//! Given tools/gate_scope.py, when its self-test runs with python3, then it ends with exit code 0.
+//! Given `tools/gate_scope.py`, when its self-test runs with python3, then it ends with exit code 0.
 //! Without python3 or without the file (the crate package has no tools/), the test prints a
 //! message and passes.
 
