@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pyrmathrounding-pure"
+version = "0.1.0"
+description = "Decimal rounding of floats with a stated rule, in pure Python source: places, significant figures, multiples and integer division."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT OR Apache-2.0"
+license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+dependencies = []
+
+[tool.setuptools]
+packages = ["pyrmathrounding_pure"]
+include-package-data = true
+
+[tool.setuptools.package-data]
+pyrmathrounding_pure = ["py.typed"]
+
+[tool.mypy]
+strict = true
