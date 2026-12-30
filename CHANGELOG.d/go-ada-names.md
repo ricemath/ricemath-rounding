@@ -1,0 +1,1 @@
+- Go package doc moved to go/doc.go with an example and the module path; a test checks the Go module path and the Ada package fields.
