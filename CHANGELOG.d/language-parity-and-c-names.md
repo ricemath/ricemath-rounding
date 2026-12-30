@@ -1,0 +1,1 @@
+- `tools/check_language_functions.py` compares each language folder with the C header, and the header with the exports of the C library (`--exports`). `tools/language_gaps.txt` lists the functions that a language still lacks; `docs/language-coverage.md` gives the reasons.

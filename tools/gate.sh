@@ -87,6 +87,7 @@ step "Python lint v1"
 if have ruff; then ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort); fi
 step "python package: replay fixtures, 4 threads, ruff, mypy"
 cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
+if [ -f target/release/libricemath_rounding_capi.so ]; then python3 -I tools/check_language_functions.py --exports target/release/libricemath_rounding_capi.so; fi
 python3 -I python/tests/test_replay.py
 python3 -I python/tests/test_wheel_contract.py -v
 if have ruff; then ruff check --config python/ruff.toml python; fi
