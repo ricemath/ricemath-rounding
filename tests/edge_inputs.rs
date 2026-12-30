@@ -105,24 +105,13 @@ fn float_arguments_of_the_rounding_functions() {
 
 #[test]
 fn float_arguments_of_the_f32_calls() {
-    for x in SPECIAL {
-        let x = x.clamp(f64::from(f32::MIN), f64::from(f32::MAX));
-        let a = [x];
-        for y in [f32::NAN, f32::INFINITY, f32::NEG_INFINITY, f32::MAX, f32::MIN, -0.0, 1.0e-45] {
-            run("round_decimals", &[f64::from(y)], || {
-                round_decimals(y, 3, Mode::HalfEven, Reading::Exact)
-            });
-            run("round_significant", &[f64::from(y)], || {
-                round_significant(y, 3, Mode::HalfEven, Reading::Shortest)
-            });
-            run("round_to_multiple", &[f64::from(y)], || {
-                round_to_multiple(y, 0.5, Mode::Up, Reading::Exact)
-            });
-            run("round_to_multiple", &[f64::from(y)], || {
-                round_to_multiple(1.5, y, Mode::Up, Reading::Exact)
-            });
-        }
-        assert!(a[0].is_finite());
+    let edges = [f32::NAN, f32::INFINITY, f32::NEG_INFINITY, f32::MAX, f32::MIN, -0.0, 1.0e-45];
+    for y in edges {
+        let a = [f64::from(y)];
+        run("round_decimals", &a, || round_decimals(y, 3, Mode::HalfEven, Reading::Exact));
+        run("round_significant", &a, || round_significant(y, 3, Mode::HalfEven, Reading::Shortest));
+        run("round_to_multiple", &a, || round_to_multiple(y, 0.5, Mode::Up, Reading::Exact));
+        run("round_to_multiple", &a, || round_to_multiple(1.5, y, Mode::Up, Reading::Exact));
     }
 }
 
