@@ -42,7 +42,7 @@ def main() -> None:
         print(f"pyrmathrounding not timed: {error}")
     print(f"seconds for {CALLS} calls, Python {sys.version.split()[0]}")
     for name, args in CASES:
-        label = f"{name}{args[1:]}"
+        label = f"{name}{args}"
         times = "  ".join(f"{pkg}: {timed(mod, name, args):6.2f}" for pkg, mod in modules)
         print(f"{label:60} {times}")
 

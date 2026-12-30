@@ -10,14 +10,24 @@ Measured values are not useful here: rounding has no propagation rule in this li
 ## When to select it
 
 - Select `pyrmathrounding-pure` when a rule does not permit compiled code in a package, for example in a bank,
-  or when no wheel for your platform exists.
-- Select `pyrmathrounding` when speed matters. It calls the Rust library and is faster.
+  when no wheel for your platform exists, or when you need `int`, `Fraction` or `Decimal` in and out.
+- Select `pyrmathrounding` when you want the Rust library itself, the same code as the other languages of this
+  repository. It takes floats and integers only.
 
 A program changes only its import line: `import pyrmathrounding_pure as pyrmathrounding`.
 
 Times for 100,000 calls (made by `benches/python_pure.py`, Python 3.14, one core):
 
-TIMES
+| Call | `pyrmathrounding` (s) | `pyrmathrounding-pure` (s) |
+| --- | --- | --- |
+| `round_decimals(2.675, 2, 'half_even', 'exact')` | 1.11 | 0.34 |
+| `round_decimals(2.675, 2, 'half_even', 'shortest')` | 0.49 | 0.42 |
+| `round_significant(1234.5678, 3, 'half_up', 'exact')` | 0.99 | 0.40 |
+| `round_to_multiple(7.3, 0.5, 'half_even', 'exact')` | 2.20 | 0.53 |
+| `write_fixed(2.675, 2, 'half_up', 'exact')` | 1.96 | 0.51 |
+| `divide_rounded(12345, 7, 'half_even')` | 0.43 | 0.22 |
+
+The call overhead of `ctypes` is large for one small call, so the pure package is not slower here. Run the script on your machine to get your own numbers.
 
 ## Exact types
 

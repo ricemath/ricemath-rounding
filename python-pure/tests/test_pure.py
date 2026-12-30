@@ -287,6 +287,19 @@ class Built(unittest.TestCase):
 
 
 class Example(unittest.TestCase):
+    def test_readme_has_times_of_both(self) -> None:
+        text = (PURE / "README.md").read_text(encoding="utf-8")
+        rows = [line for line in text.splitlines() if line.startswith("| `round_") or line.startswith("| `divide_")]
+        self.assertGreaterEqual(len(rows), 5)
+        for row in rows:
+            cells = [c.strip() for c in row.strip("|").split("|")]
+            self.assertEqual(len(cells), 3)
+            self.assertGreater(float(cells[1]), 0.0)
+            self.assertGreater(float(cells[2]), 0.0)
+        self.assertIn("100,000 calls", text)
+        self.assertIn("benches/python_pure.py", text)
+        self.assertIn("pyrmathrounding-pure", (ROOT / "python/README.md").read_text(encoding="utf-8"))
+
     def test_readme_example(self) -> None:
         text = (PURE / "README.md").read_text(encoding="utf-8")
         source = text.split("```python\n", 1)[1].split("```", 1)[0]
