@@ -9,6 +9,9 @@ fn main() -> Result<(), Box<dyn core::error::Error>> {
     let kept = round_significant(moles_per_litre, 3, Mode::HalfEven, Reading::Shortest)?;
     let mut text = String::new();
     write_scientific(kept, 2, Mode::HalfEven, Reading::Shortest, &mut text)?;
-    writeln!(std::io::stdout(), "value: {kept} mol/L, as text: {text} mol/L")?;
+    writeln!(
+        std::io::stdout(),
+        "value: {kept} mol/L, as text: {text} mol/L"
+    )?;
     Ok(())
 }

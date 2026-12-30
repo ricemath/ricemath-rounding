@@ -29,7 +29,14 @@ fn examples_page_programs_run_and_match() {
     while let Some((code, next)) = block(&page, "```rust\n", at) {
         let (output, after) = block(&page, "```text\n", next).expect("output block");
         let name = page
-            .get(..at.max(0) + page.get(at..).expect("tail").find("```rust").expect("fence"))
+            .get(
+                ..at.max(0)
+                    + page
+                        .get(at..)
+                        .expect("tail")
+                        .find("```rust")
+                        .expect("fence"),
+            )
             .and_then(|head| head.rfind("Program: `examples/"))
             .map(|i| &page[i + "Program: `examples/".len()..])
             .and_then(|s| s.split('`').next())
@@ -42,8 +49,16 @@ fn examples_page_programs_run_and_match() {
             .current_dir(root())
             .output()
             .expect("cargo runs");
-        assert!(run.status.success(), "{stem}: {}", String::from_utf8_lossy(&run.stderr));
-        assert_eq!(String::from_utf8_lossy(&run.stdout).trim_end(), output.trim_end(), "{stem}");
+        assert!(
+            run.status.success(),
+            "{stem}: {}",
+            String::from_utf8_lossy(&run.stderr)
+        );
+        assert_eq!(
+            String::from_utf8_lossy(&run.stdout).trim_end(),
+            output.trim_end(),
+            "{stem}"
+        );
         count += 1;
         at = after;
     }
