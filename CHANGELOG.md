@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The Python package now has a source package (`pyrmathrounding-<version>.tar.gz`) that builds offline with `cargo`; the release publishes it with the wheels. See "Build it yourself" in `python/README.md`.
+
 - Build a path-dependent crate for `thumbv7em-none-eabihf` with `default-features = false`.
 
 - Add pages for Kotlin, PHP, Swift and Visual Basic (packages in preparation), their Languages links and four gate steps that run each `gate.sh` when it exists.

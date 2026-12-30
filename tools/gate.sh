@@ -81,6 +81,8 @@ python3 -I python/tests/test_replay.py
 python3 -I python/tests/test_wheel_contract.py -v
 if have ruff; then ruff check --config python/ruff.toml python; fi
 if have mypy; then mypy --strict python/pyrmathrounding python/tests; fi
+step "python source package: build, install offline with an empty CARGO_HOME, replay"
+bash tools/python/sdist_install_check.sh
 
 step "Java binding: required tools, strict compile, replay, loader and user example"
 for tool in javac java javadoc jar gcc; do

@@ -1,0 +1,51 @@
+//! Given the files of the Python source package, when they are read, then the build uses cargo offline
+//! and locked with at most 2 jobs, the wheel gets the platform tag, a missing cargo gives one clear text,
+//! the gate runs the install check and the sdist job feeds the publish job.
+
+#[cfg(test)]
+fn read(path: &str) -> String {
+    std::fs::read_to_string(path).unwrap_or_default()
+}
+
+#[test]
+fn backend_builds_offline_locked_with_two_jobs_and_tags_the_platform() {
+    let text = read("tools/python/sdist_setup.py");
+    for part in ["\"--locked\"", "\"--offline\"", "\"--jobs\", \"2\"", "\"--release\""] {
+        assert!(text.contains(part), "{part}");
+    }
+    assert!(text.contains("return \"py3\", \"none\", plat"));
+    assert!(text.contains("root_is_pure = False"));
+    assert!(text.contains("needs cargo (Rust"));
+    assert!(text.contains("or newer; found:"));
+}
+
+#[test]
+fn archive_is_the_same_each_run_and_holds_no_library() {
+    let text = read("tools/python/build_sdist.sh");
+    for part in ["--numeric-owner", "gzip -n", "LC_ALL=C sort", "touch -h -d @0", "-name '*.so'", "-name '*.dll'"] {
+        assert!(text.contains(part), "{part}");
+    }
+    for part in ["Cargo.lock", ".cargo/config.toml", "tests/fixtures", "capi/Cargo.toml", "LICENSE-MIT", "vendor"] {
+        assert!(text.contains(part), "{part}");
+    }
+}
+
+#[test]
+fn check_uses_empty_cargo_home_and_no_index_and_gate_runs_it() {
+    let text = read("tools/python/sdist_install_check.sh");
+    assert!(text.contains("CARGO_HOME=\"$work/cargo-home\""));
+    assert!(text.contains("-m pip install --no-index --no-build-isolation"));
+    assert!(text.contains("test_replay.py"));
+    assert!(read("tools/gate.sh").contains("tools/python/sdist_install_check.sh"));
+}
+
+#[test]
+fn publish_needs_sdist_and_readme_explains_the_build() {
+    let wheels = read(".github/workflows/wheels.yml");
+    assert!(wheels.contains("needs: [platform-wheels, sdist]"));
+    assert!(wheels.contains("name: wheels-sdist"));
+    let readme = read("python/README.md");
+    assert!(readme.contains("## Build it yourself"));
+    assert!(readme.contains("--no-build-isolation"));
+    assert!(read("docs/python-notes.md").contains("pilot"));
+}
