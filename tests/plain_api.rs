@@ -127,7 +127,13 @@ fn text_calls() -> Vec<(&'static str, String)> {
 
 fn calls() -> String {
     let mut out = String::new();
-    let all = [decimal_calls(), figure_calls(), multiple_calls(), text_calls()].concat();
+    let all = [
+        decimal_calls(),
+        figure_calls(),
+        multiple_calls(),
+        text_calls(),
+    ]
+    .concat();
     for (call, result) in all {
         let call: Vec<&str> = call.split_whitespace().collect();
         out += &(call.join(" ") + "\t" + &result + "\n");

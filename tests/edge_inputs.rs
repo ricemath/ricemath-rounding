@@ -105,13 +105,29 @@ fn float_arguments_of_the_rounding_functions() {
 
 #[test]
 fn float_arguments_of_the_f32_calls() {
-    let edges = [f32::NAN, f32::INFINITY, f32::NEG_INFINITY, f32::MAX, f32::MIN, -0.0, 1.0e-45];
+    let edges = [
+        f32::NAN,
+        f32::INFINITY,
+        f32::NEG_INFINITY,
+        f32::MAX,
+        f32::MIN,
+        -0.0,
+        1.0e-45,
+    ];
     for y in edges {
         let a = [f64::from(y)];
-        run("round_decimals", &a, || round_decimals(y, 3, Mode::HalfEven, Reading::Exact));
-        run("round_significant", &a, || round_significant(y, 3, Mode::HalfEven, Reading::Shortest));
-        run("round_to_multiple", &a, || round_to_multiple(y, 0.5, Mode::Up, Reading::Exact));
-        run("round_to_multiple", &a, || round_to_multiple(1.5, y, Mode::Up, Reading::Exact));
+        run("round_decimals", &a, || {
+            round_decimals(y, 3, Mode::HalfEven, Reading::Exact)
+        });
+        run("round_significant", &a, || {
+            round_significant(y, 3, Mode::HalfEven, Reading::Shortest)
+        });
+        run("round_to_multiple", &a, || {
+            round_to_multiple(y, 0.5, Mode::Up, Reading::Exact)
+        });
+        run("round_to_multiple", &a, || {
+            round_to_multiple(1.5, y, Mode::Up, Reading::Exact)
+        });
     }
 }
 
@@ -121,7 +137,9 @@ fn whole_arguments_with_every_mode_and_reading() {
         for mode in MODES {
             for reading in READINGS {
                 for d in WHOLE {
-                    run("round_decimals", &[x], || round_decimals(x, d, mode, reading));
+                    run("round_decimals", &[x], || {
+                        round_decimals(x, d, mode, reading)
+                    });
                     let u = d.unsigned_abs();
                     run("write_fixed", &[x], || fixed(x, u, mode, reading));
                     run("write_scientific", &[x], || scientific(x, u, mode, reading));
@@ -130,7 +148,9 @@ fn whole_arguments_with_every_mode_and_reading() {
                     });
                 }
                 for u in [u32::MAX, u32::MAX - 1] {
-                    run("round_decimals", &[x], || round_decimals(x, i32::MAX, mode, reading));
+                    run("round_decimals", &[x], || {
+                        round_decimals(x, i32::MAX, mode, reading)
+                    });
                     run("write_fixed", &[x], || fixed(x, u, mode, reading));
                     run("write_scientific", &[x], || scientific(x, u, mode, reading));
                     run("round_significant", &[x], || {
