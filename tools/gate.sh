@@ -28,10 +28,6 @@ step "each language folder has each C function"
 python3 -I tools/check_language_functions.py --self-test
 python3 -I tools/check_language_functions.py
 
-step "user pages have the mark, the language line and the footer"
-python3 -I tools/check_pages.py --self-test
-python3 -I tools/check_pages.py
-
 step "C header matches exports"
 python3 -I tools/gen_capi.py --check
 
@@ -626,4 +622,8 @@ for part in tools/gate.d/[0-9][0-9]-*.sh; do
     [ -f "$part" ] || continue
     (. "./$part")
 done
+step "user pages have the mark, the language line and the footer"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 printf '\nGATE GREEN\n'

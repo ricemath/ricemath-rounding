@@ -6,6 +6,7 @@
 
 
 
+
 The package `ricemath.rounding` rounds a number with a rule that you choose.
 It calls the C library of this project, so a result has the same bits as the Rust result.
 It rounds to decimal places, to significant figures, and to a multiple of a step.
@@ -402,6 +403,9 @@ The gate runs these steps:
 
 Write a lint exception only as `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or
 `% mh:ignore_style -- <reason>`.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
