@@ -1,0 +1,1 @@
+- Add `tests/workflow_programs.rs`: each `$LIB_` name is defined, and `cpanm`, `pytest`, `javac`, `java` and `mvn` have their setup in the job. `cpan.yml` installs `cpanminus` and sets `PERL5LIB`. `maven.yml` uses setup-java (Temurin 25) in each job with Java.
