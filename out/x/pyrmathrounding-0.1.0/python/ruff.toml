@@ -1,0 +1,7 @@
+extend = "../tools/lint/ruff.toml"
+
+[lint]
+extend-ignore = ["ANN401", "E501", "D401", "EM101", "EM102", "TRY003", "PT009", "PT017", "PT018", "PT027"]
+
+[lint.per-file-ignores]
+"**/tests/*" = ["E402", "BLE001", "D101", "D102", "D103"]
