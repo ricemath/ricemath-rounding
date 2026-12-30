@@ -1,6 +1,8 @@
 # Changelog
 
 ## Unreleased
+- Add a `pyodide` job to `wheels.yml`: a wheel for Python in the browser (Pyodide), built with cibuildwheel 4.4.0 and listed in the `needs` of the publish job. The GitHub run is still to do.
+
 
 - The Python package now has a source package (`pyrmathrounding-<version>.tar.gz`) that builds offline with `cargo`; the release publishes it with the wheels. See "Build it yourself" in `python/README.md`.
 

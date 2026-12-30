@@ -19,6 +19,18 @@ pip install pyrmathrounding
 
 The release on PyPI can have fewer functions than this page.
 
+### Pyodide and JupyterLite
+
+In the browser, install the Pyodide wheel with micropip:
+
+```python
+import micropip
+await micropip.install("pyrmathrounding")
+
+from pyrmathrounding import round_decimals
+print(round_decimals(2.5, 0, "half_even", "exact"))
+```
+
 ### Build from the source
 
 Run these steps in this order, from the root of a fresh clone of this repository.
