@@ -76,6 +76,12 @@ class BuildPy(build_py):  # type: ignore[misc]
         shutil.copy2(ROOT / "target" / "release" / LIBRARY, lib_dir / LIBRARY)
 
 
+def _platform_tag(_self: object) -> tuple[str, str, str]:
+    """Return python tag, abi tag and platform tag."""
+    plat = sysconfig.get_platform().replace("-", "_").replace(".", "_")
+    return "py3", "none", plat
+
+
 class PlatformWheel(bdist_wheel):  # type: ignore[misc]
     """Tag the wheel py3-none-<platform of this machine>."""
 
@@ -84,10 +90,7 @@ class PlatformWheel(bdist_wheel):  # type: ignore[misc]
         super().finalize_options()
         self.root_is_pure = False
 
-    def get_tag(self) -> tuple[str, str, str]:  # noqa: V301 (called by bdist_wheel)
-        """Return python tag, abi tag and platform tag."""
-        plat = sysconfig.get_platform().replace("-", "_").replace(".", "_")
-        return "py3", "none", plat
+    get_tag = _platform_tag  # called by bdist_wheel
 
 
 setup(cmdclass={"build_py": BuildPy, "bdist_wheel": PlatformWheel})
