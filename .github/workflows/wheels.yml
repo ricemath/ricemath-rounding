@@ -71,7 +71,9 @@ jobs:
           toolchain: "1.93.0"
           targets: wasm32-unknown-emscripten
       - name: Make the source package
-        run: bash tools/python/build_sdist.sh sdist-out
+        run: |
+          python -m pip install setuptools==82.0.1 wheel==0.46.3 twine==6.1.0
+          bash tools/python/build_sdist.sh sdist-out
       - name: Build and test the wheel in Pyodide
         run: |
           python -m pip install cibuildwheel==4.4.0
