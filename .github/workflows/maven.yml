@@ -86,6 +86,10 @@ jobs:
           pattern: native-*
           merge-multiple: true
           path: native-all
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Pack one jar
         run: |
           version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml)
@@ -115,6 +119,10 @@ jobs:
         with:
           name: maven-jar
           path: dist
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Replay from the jar with no library property and no library path
         run: |
           mkdir -p target/java-tests
@@ -164,6 +172,10 @@ jobs:
           pattern: native-*
           merge-multiple: true
           path: java/target/native-resources
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Deploy with Maven
         if: steps.check.outputs.skip != 'true'
         run: |
