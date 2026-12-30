@@ -1,7 +1,7 @@
 # pyrmathrounding-pure
 
 Decimal rounding of floats with a stated rule, in Python source only. It has the same functions and the same results as
-[`pyrmathrounding`](../python/README.md). It needs Python 3.10 or later. It uses the standard library only.
+[`pyrmathrounding`](https://github.com/ricemath/ricemath-rounding/blob/main/python/README.md). It needs Python 3.10 or later. It uses the standard library only.
 The package has no compiled file, no `ctypes`, no `cffi`, no `subprocess` and no download.
 The wheel has the tag `py3-none-any`. A source package is also published.
 

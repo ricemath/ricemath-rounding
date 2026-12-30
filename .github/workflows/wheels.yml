@@ -21,55 +21,69 @@ jobs:
       replay-results-variable: RICEMATH_ROUNDING_RESULTS
       test-command: RICEMATH_ROUNDING_TEST_INSTALLED=1 python -I python/tests/test_replay.py
 
-  # The source package: built once, then installed offline with an empty CARGO_HOME on three systems.
+  # The source package: built and checked once on Linux, then this one file is installed offline on each system.
   sdist:
-    name: sdist ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-24.04, macos-15, windows-2022]
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.12"
-      - name: Make the source package
-        shell: bash
-        run: bash tools/python/build_sdist.sh sdist-out
-      - name: Install it without the internet and run the replay
-        shell: bash
-        run: |
-          python -m pip install setuptools wheel
-          bash tools/python/sdist_install_check.sh sdist-out/*.tar.gz
-      - name: Check the source package with twine
-        shell: bash
-        run: |
-          python -m pip install twine==6.1.0
-          twine check --strict sdist-out/*.tar.gz
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: runner.os == 'Linux'
-        with:
-          name: wheels-sdist
-          path: sdist-out/*.tar.gz
-          if-no-files-found: error
-
-  # The Pyodide wheel: cibuildwheel 4.4.0 builds it from the source package and tests it in Pyodide.
-  # It runs for a py-v tag and by hand, as the whole workflow does. Limit: 5 MB.
-  pyodide:
-    name: pyodide
+    name: sdist
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
+      - name: Install the packaging tools
+        run: python -m pip install setuptools==82.0.1 wheel==0.46.3 twine==6.1.0
+      - name: Make the source package
+        run: bash tools/python/build_sdist.sh sdist-out
+      - name: Check the source package with twine
+        run: twine check --strict sdist-out/*.tar.gz
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wheels-sdist
+          path: sdist-out/*.tar.gz
+          if-no-files-found: error
+
+  sdist-install:
+    name: sdist install ${{ matrix.os }}
+    needs: sdist
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15, windows-2022]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: wheels-sdist
+          path: sdist-out
+      - name: Install it without the internet and run the replay
+        shell: bash
+        run: |
+          python -m pip install setuptools==82.0.1 wheel==0.46.3
+          bash tools/python/sdist_install_check.sh sdist-out/*.tar.gz
+
+  # The Pyodide wheel: cibuildwheel 4.4.0 builds it from the source package and tests it in Pyodide.
+  # It runs for a py-v tag and by hand, as the whole workflow does. Limit: 5 MB.
+  pyodide:
+    name: pyodide
+    needs: sdist
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: wheels-sdist
+          path: sdist-out
       - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
         with:
           toolchain: "1.93.0"
           targets: wasm32-unknown-emscripten
-      - name: Make the source package
-        run: bash tools/python/build_sdist.sh sdist-out
       - name: Build and test the wheel in Pyodide
         run: |
           python -m pip install cibuildwheel==4.4.0
@@ -89,7 +103,7 @@ jobs:
 
   publish:
     name: publish
-    needs: [platform-wheels, sdist, pyodide]
+    needs: [platform-wheels, sdist, sdist-install, pyodide]
     if: startsWith(github.ref, 'refs/tags/py-v')
     runs-on: ubuntu-24.04
     environment: pypi

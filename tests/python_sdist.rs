@@ -79,7 +79,7 @@ fn publish_needs_sdist_and_readme_explains_the_build() {
         return;
     }
     let wheels = read(".github/workflows/wheels.yml");
-    assert!(wheels.contains("needs: [platform-wheels, sdist, pyodide]"));
+    assert!(wheels.contains("needs: [platform-wheels, sdist, sdist-install, pyodide]"));
     assert!(wheels.contains("name: wheels-sdist"));
     let readme = read("python/README.md");
     assert!(readme.contains("## Build it yourself"));
@@ -99,7 +99,7 @@ fn pyodide_job_pins_tools_and_publish_takes_its_wheel() {
     assert!(wheels.contains("--platform pyodide"));
     assert!(wheels.contains("name: wheels-pyodide"));
     assert!(wheels.contains("wasm32-unknown-emscripten"));
-    assert!(wheels.contains("needs: [platform-wheels, sdist, pyodide]"));
+    assert!(wheels.contains("needs: [platform-wheels, sdist, sdist-install, pyodide]"));
     assert!(wheels.contains("  platform-wheels:\n") && wheels.contains("name: wheels-sdist"));
     let project = read("python/pyproject.toml");
     assert!(project.contains("[tool.cibuildwheel.pyodide]"));
@@ -218,4 +218,26 @@ fn sdist_job_runs_twine_check_strict_with_pinned_twine() {
         .find("name: wheels-sdist")
         .expect("the upload is missing");
     assert!(check < upload, "twine check must run before the upload");
+}
+
+// Given the sdist job, when it is read, then the step that installs setuptools comes before the step
+// that runs build_sdist.sh.
+#[test]
+fn sdist_job_installs_setuptools_before_build_sdist() {
+    if packaged() {
+        return;
+    }
+    let wheels = read(".github/workflows/wheels.yml");
+    let job = wheels.find("  sdist:\n").expect("the sdist job is missing");
+    let job = &wheels[job..];
+    let install = job
+        .find("setuptools==")
+        .expect("setuptools is not installed in the sdist job");
+    let build = job
+        .find("bash tools/python/build_sdist.sh")
+        .expect("build_sdist.sh is not run in the sdist job");
+    assert!(
+        install < build,
+        "setuptools must be installed before build_sdist.sh runs"
+    );
 }
