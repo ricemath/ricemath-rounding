@@ -28,18 +28,11 @@ fn examples_page_programs_run_and_match() {
     let mut count = 0;
     while let Some((code, next)) = block(&page, "```rust\n", at) {
         let (output, after) = block(&page, "```text\n", next).expect("output block");
-        let name = page
-            .get(
-                ..at.max(0)
-                    + page
-                        .get(at..)
-                        .expect("tail")
-                        .find("```rust")
-                        .expect("fence"),
-            )
-            .and_then(|head| head.rfind("Program: `examples/"))
-            .map(|i| &page[i + "Program: `examples/".len()..])
-            .and_then(|s| s.split('`').next())
+        let head = page.get(..next).expect("head");
+        let name = head
+            .rsplit("Program: `examples/")
+            .next()
+            .and_then(|tail| tail.split('`').next())
             .expect("program name");
         let file = fs::read_to_string(root().join("examples").join(name)).expect("program file");
         assert_eq!(code.trim_end(), file.trim_end(), "{name}: text differs");
