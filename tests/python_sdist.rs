@@ -79,11 +79,7 @@ fn publish_needs_sdist_and_readme_explains_the_build() {
         return;
     }
     let wheels = read(".github/workflows/wheels.yml");
-<<<<<<< HEAD
-    assert!(wheels.contains("needs: [platform-wheels, sdist, sdist-install]"));
-=======
-    assert!(wheels.contains("needs: [platform-wheels, sdist, pyodide]"));
->>>>>>> a8dd7f1d0737fd2a3fab12f75c143d667b93ba1c
+    assert!(wheels.contains("needs: [platform-wheels, sdist, sdist-install, pyodide]"));
     assert!(wheels.contains("name: wheels-sdist"));
     let readme = read("python/README.md");
     assert!(readme.contains("## Build it yourself"));
