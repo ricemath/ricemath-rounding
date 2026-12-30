@@ -27,6 +27,7 @@ PACKAGE = "pyrmathrounding"
 STEM = "ricemath_rounding_capi"
 EMSCRIPTEN = "wasm32-unknown-emscripten"
 CROSS_PYODIDE = sys.platform == "emscripten" or os.environ.get("PYODIDE") == "1"
+TARGET_ARGS = ["--target", EMSCRIPTEN] if CROSS_PYODIDE else []
 LIBRARY = {"win32": f"{STEM}.dll", "darwin": f"lib{STEM}.dylib"}.get(sys.platform, f"lib{STEM}.so")
 
 
@@ -58,7 +59,7 @@ class BuildPy(build_py):  # type: ignore[misc]
         subprocess.run(
             [cargo, "build", "--release", "--locked", "--offline", "--jobs", "2",
              "--manifest-path", str(ROOT / "capi" / "Cargo.toml"),
-             "--target-dir", str(ROOT / "target"), *(["--target", EMSCRIPTEN] if CROSS_PYODIDE else [])],
+             "--target-dir", str(ROOT / "target"), *TARGET_ARGS],
             check=True,
             cwd=ROOT,
         )
@@ -66,9 +67,10 @@ class BuildPy(build_py):  # type: ignore[misc]
         lib_dir = Path(self.build_lib) / PACKAGE / "_lib"
         lib_dir.mkdir(parents=True, exist_ok=True)
         if CROSS_PYODIDE:
-            # Pyodide: a side module. Rust may name the cdylib .wasm; ctypes loads it as the .so name.
+            # Pyodide: a side module. Rust may name the cdylib .wasm; ctypes loads the .so name.
             out = ROOT / "target" / EMSCRIPTEN / "release"
-            built = next(p for p in (out / f"lib{STEM}.so", out / f"{STEM}.wasm", out / f"lib{STEM}.wasm") if p.is_file())
+            names = (f"lib{STEM}.so", f"{STEM}.wasm", f"lib{STEM}.wasm")
+            built = next(out / n for n in names if (out / n).is_file())
             shutil.copy2(built, lib_dir / f"lib{STEM}.so")
             return
         shutil.copy2(ROOT / "target" / "release" / LIBRARY, lib_dir / LIBRARY)
