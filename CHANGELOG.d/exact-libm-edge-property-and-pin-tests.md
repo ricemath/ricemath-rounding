@@ -1,0 +1,1 @@
+- Add pin, edge, property and API-name tests (tests/plain_api.rs, edge_inputs.rs, properties.rs, api_names.rs) and docs/validation-gaps.tsv. The edge test found no NaN result and no panic, so no behaviour changes.
