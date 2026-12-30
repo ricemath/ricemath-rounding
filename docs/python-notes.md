@@ -61,7 +61,8 @@ This is the pilot for many libraries. Repeat these steps for the next one.
 7. The source package is made on Linux only: the job `sdist` installs setuptools, runs `build_sdist.sh` once,
    checks it with twine and uploads `wheels-sdist` (one name, one upload). The job `sdist-install` then installs
    that same file on Linux (x86-64 and ARM64), macOS and Windows; each system installs the same file, it is not
-   made again. The publish job `needs: [platform-wheels, sdist, sdist-install, pyodide]` and downloads `wheels-*`.
+   made again. The job `pyodide` downloads the same `wheels-sdist` file and builds from it; it does not make a
+   second one. The publish job `needs: [platform-wheels, sdist, sdist-install, pyodide]` and downloads `wheels-*`.
    `build_sdist.sh` stops with a clear text when setuptools is missing.
 8. Scripts are called with `bash`, so the file mode does not matter. Tests: `tests/python_sdist.rs`,
    `tests/shared_workflows.rs`.
@@ -74,5 +75,6 @@ This is the pilot for many libraries. Repeat these steps for the next one.
    `_lib.py` maps `sys.platform == "emscripten"` to that name. The replay runs in Pyodide; only the thread test
    is skipped (`needs_threads`). The wheel must stay under 5 MB. The job passed on GitHub on 2026-12-29 (run 52680353704): the wheel
    `pyrmathrounding-0.1.0-py3-none-pyemscripten_2026_0_wasm32.whl` has 72310 bytes; in the Pyodide test environment
-   6 tests ran, 5 passed and the thread test was skipped. The job installs setuptools 82.0.1 and wheel 0.46.3 before
-   `build_sdist.sh` (run 52679955922 failed without them: the runner's Python 3.12 has no setuptools).
+   6 tests ran, 5 passed and the thread test was skipped. The job `sdist` installs setuptools 82.0.1 and wheel 0.46.3 before
+   `build_sdist.sh` (run 52679955922 failed without them: the runner's Python 3.12 has no setuptools). The job
+   `pyodide` installs the same pair too, and it does not run `build_sdist.sh`.
