@@ -97,13 +97,16 @@ fn build_into(tag: &str) -> std::path::PathBuf {
         .arg(&out)
         .output()
         .expect("bash runs build_sdist.sh");
-    assert!(run.status.success(), "{}", String::from_utf8_lossy(&run.stderr));
-    let archive = std::fs::read_dir(&out)
+    assert!(
+        run.status.success(),
+        "{}",
+        String::from_utf8_lossy(&run.stderr)
+    );
+    std::fs::read_dir(&out)
         .expect("the out folder exists")
         .filter_map(|entry| entry.ok().map(|e| e.path()))
         .find(|p| p.to_string_lossy().ends_with(".tar.gz"))
-        .expect("the archive exists");
-    archive
+        .expect("the archive exists")
 }
 
 #[cfg(test)]
@@ -132,8 +135,14 @@ fn archive_holds_pkg_info_with_name_and_version() {
         .output()
         .expect("tar runs");
     let names = String::from_utf8_lossy(&listing.stdout).into_owned();
-    assert!(names.lines().any(|l| l.ends_with("/PKG-INFO")), "no PKG-INFO in the archive");
-    assert!(!names.contains(".egg-info"), "an egg-info folder is in the archive");
+    assert!(
+        names.lines().any(|l| l.ends_with("/PKG-INFO")),
+        "no PKG-INFO in the archive"
+    );
+    assert!(
+        !names.contains(".egg-info"),
+        "an egg-info folder is in the archive"
+    );
     let pkg_info = archive_member(&archive, "*/PKG-INFO");
     assert!(pkg_info.contains("Name: pyrmathrounding\n"), "{pkg_info}");
     assert!(pkg_info.contains("Version: 0.1.0\n"), "{pkg_info}");
@@ -178,7 +187,11 @@ fn sdist_job_runs_twine_check_strict_with_pinned_twine() {
     }
     let wheels = read(".github/workflows/wheels.yml");
     assert!(wheels.contains("twine==6.1.0"), "twine is not pinned");
-    let check = wheels.find("twine check --strict").expect("twine check --strict is missing");
-    let upload = wheels.find("name: wheels-sdist").expect("the upload is missing");
+    let check = wheels
+        .find("twine check --strict")
+        .expect("twine check --strict is missing");
+    let upload = wheels
+        .find("name: wheels-sdist")
+        .expect("the upload is missing");
     assert!(check < upload, "twine check must run before the upload");
 }
