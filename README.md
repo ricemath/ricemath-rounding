@@ -22,9 +22,7 @@ Read the full guide with pictures in [docs/pages/functions.md](docs/pages/functi
 
 ## Sources
 
-<!-- bibliography:start -->
-Sources: 6 of 6 documented functions have a complete source and method; 0 are in the gap list. See [the bibliography](docs/pages/bibliography.md).
-<!-- bibliography:end -->
+The [bibliography](https://github.com/ricemath/ricemath-rounding/blob/main/docs/pages/bibliography.md) names the source of each function.
 
 ## Install
 
