@@ -212,5 +212,8 @@ fn sdist_job_installs_setuptools_before_build_sdist() {
     let build = job
         .find("bash tools/python/build_sdist.sh")
         .expect("build_sdist.sh is not run in the sdist job");
-    assert!(install < build, "setuptools must be installed before build_sdist.sh runs");
+    assert!(
+        install < build,
+        "setuptools must be installed before build_sdist.sh runs"
+    );
 }
