@@ -197,6 +197,14 @@ def float_ratio(size: float, f32: bool, shortest: bool) -> Ratio:
         whole, _, fraction = mantissa_text.partition(".")
         power = int(exponent_text or "0") - len(fraction)
         digits = int(whole + fraction)
+        x_num, x_den = size.as_integer_ratio()
+        # repr takes the even digit on a tie; the Rust text takes the larger one when it also reads back.
+        scale = 10**power if power >= 0 else 1
+        low = 10**-power if power < 0 else 1
+        if x_num * 2 * low == (2 * digits + 1) * scale * x_den:
+            up = digits + 1
+            if (up * scale / low if power < 0 else up * scale) == size:
+                digits = up
         return (digits * 10**power, 1) if power >= 0 else (digits, 10**-power)
     bits, lowest, _ = _F32
     mantissa, exponent = math.frexp(size)
@@ -230,7 +238,7 @@ def shortest_digits(m: int, e: int, bits: int, lowest: int) -> tuple[int, int]:
         found = [c for c in (floor_n, floor_n + 1) if inside(c * scale)]
         if not found:
             return None
-        return min(found, key=lambda c: (abs(c * scale - value), c & 1))
+        return min(found, key=lambda c: (abs(c * scale - value), -c))
 
     first, last = 1, 18
     while first < last:  # the smallest count of digits that has a candidate
