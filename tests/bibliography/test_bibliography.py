@@ -105,11 +105,21 @@ class Check(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             make(root)
-            bib = root / "docs/bibliography/works.bib"
-            bib.write_text(bib.read_text() + "x\n")
+            src = root / "src/a.rs"
+            src.write_text(src.read_text().replace("/// # References", "/// # References\n/// x", 1))
             code, err = run(root)
         self.assertEqual(code, 1)
-        self.assertIn("works.bib: differs", err)
+        self.assertIn("a.rs: differs", err)
+
+    def test_made_files_are_written_but_not_compared(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            make(root)
+            bib = root / "docs/bibliography/works.bib"
+            self.assertTrue(bib.is_file())
+            bib.write_text(bib.read_text() + "x\n")
+            code, err = run(root)
+        self.assertEqual((code, err), (0, ""))
 
 
 if __name__ == "__main__":

@@ -1,8 +1,8 @@
 """Check and write the bibliography of the crate (docs/bibliography/).
 
 Standard library only. `--check` fails with the name and what to write. `--write` makes the
-generated files: works.bib, docs/pages/bibliography.md, the `# References` part of each
-function's rustdoc, a Sources line in docs/pages/functions.md and one README line.
+generated files: works.bib, docs/pages/bibliography.md (neither is in git), the `# References`
+part of each function's rustdoc and a Sources line in each function section of docs/pages/functions.md.
 Use `--root DIR` to run on another tree (the tests do this).
 """
 
@@ -16,7 +16,7 @@ from pathlib import Path
 KINDS = {"published", "textbook", "derived", "definition", "algorithm", "constants", "same-as"}
 READS = {"direct", "via", "none"}
 ROLES = {"formula", "algorithm", "constants", "range", "see-also"}
-README_START, README_END = "<!-- bibliography:start -->", "<!-- bibliography:end -->"
+MADE = ("docs/bibliography/works.bib", "docs/pages/bibliography.md")
 
 
 def public_functions(root: Path) -> set[str]:
@@ -266,14 +266,6 @@ def render(root: Path, works: dict, funcs: dict, gaps: dict[str, str]) -> dict[P
             text = re.sub(rf"(### {re.escape(name)}\n\n)(?:\*\*Sources:\*\*[^\n]*\n\n)?",
                           lambda m, e=entry: f"{m.group(1)}**Sources:** {sources_text(e, works)}.\n\n", text)
         files[page_path] = text
-    readme = root / "README.md"
-    if readme.exists() and README_START in readme.read_text():
-        done = sum(1 for n in funcs if is_complete(n, funcs, root))
-        line = (f"Sources: {done} of {len(funcs)} documented functions have a complete source and "
-                f"method; {len(gaps)} are in the gap list. See [the bibliography](docs/pages/bibliography.md).")
-        text = re.sub(re.escape(README_START) + ".*?" + re.escape(README_END),
-                      lambda _: f"{README_START}\n{line}\n{README_END}", readme.read_text(), flags=re.DOTALL)
-        files[readme] = text
     return files
 
 
@@ -317,6 +309,8 @@ def check(root: Path) -> list[str]:
     check_specs(root, works, funcs, errors)
     if not errors:
         for path, text in render(root, works, funcs, gaps).items():
+            if path.relative_to(root).as_posix() in MADE:
+                continue
             if not path.exists() or path.read_text() != text:
                 errors.append(f"{path.relative_to(root)}: differs from the generator; run tools/bibliography.py --write")
     return errors

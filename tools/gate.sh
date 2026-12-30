@@ -10,6 +10,9 @@ J="-j 2"
 
 step() { printf '\n== %s\n' "$*"; }
 
+python3 -I tools/parts.py --write
+python3 -I tools/parts.py --check
+python3 -I tools/bibliography.py --write
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 step "bibliography: register, methods and generated files"
@@ -24,10 +27,6 @@ python3 -I tools/check_workflow_yaml.py .github/workflows
 step "each language folder has each C function"
 python3 -I tools/check_language_functions.py --self-test
 python3 -I tools/check_language_functions.py
-
-step "user pages have the mark, the language line and the footer"
-python3 -I tools/check_pages.py --self-test
-python3 -I tools/check_pages.py
 
 step "C header matches exports"
 python3 -I tools/gen_capi.py --check
@@ -617,5 +616,14 @@ if [ -f swift/gate.sh ]; then bash swift/gate.sh; else echo "Swift: no swift/gat
 
 step "Visual Basic package tests"
 if [ -f vb/gate.sh ]; then bash vb/gate.sh; else echo "Visual Basic: no vb/gate.sh, the package is in preparation"; fi
+
+# A step of a task is a file of its own: tools/gate.d/NN-WRITER.sh, in the order of the numbers. It runs in a shell of its own.
+for part in tools/gate.d/[0-9][0-9]-*.sh; do
+    [ -f "$part" ] || continue
+    (. "./$part")
+done
+step "user pages have the mark, the language line and the footer"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
 
 printf '\nGATE GREEN\n'

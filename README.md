@@ -5,6 +5,7 @@
 
 
 
+
 This library rounds a decimal number in the way you choose, and it tells you the rule. It works on `f32` and `f64` numbers and on whole numbers (`i64`).
 
 **What you can do with it:**
@@ -22,9 +23,7 @@ Read the full guide with pictures in [docs/pages/functions.md](docs/pages/functi
 
 ## Sources
 
-<!-- bibliography:start -->
-Sources: 6 of 6 documented functions have a complete source and method; 0 are in the gap list. See [the bibliography](docs/pages/bibliography.md).
-<!-- bibliography:end -->
+The [bibliography](https://github.com/ricemath/ricemath-rounding/blob/main/docs/pages/bibliography.md) names the source of each function.
 
 ## Install
 
@@ -90,6 +89,9 @@ See [CHANGELOG.md](CHANGELOG.md) for the full list.
 ## Licence
 
 MIT OR Apache-2.0.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
