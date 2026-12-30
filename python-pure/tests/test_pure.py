@@ -28,30 +28,24 @@ def reference(x: Fraction, step: Fraction, mode: str) -> Fraction:
     q = x / step
     low = math.floor(q)
     rest = q - low
-    neg = x < 0
     if rest == 0:
         return low * step
-    high = low + 1
-    if mode == "ceiling":
-        pick = high
-    elif mode == "floor":
-        pick = low
-    elif mode == "up":
-        pick = low if neg else high
-    elif mode == "down":
-        pick = high if neg else low
-    elif rest != Fraction(1, 2):
-        pick = high if rest > Fraction(1, 2) else low
-    elif mode == "half_even":
-        pick = low if low % 2 == 0 else high
-    elif mode == "half_up":
-        pick = low if neg else high
-    else:
-        pick = high if neg else low
-    return pick * step
+    neg = x < 0
+    away = low if neg else low + 1
+    toward = low + 1 if neg else low
+    ties = {"half_even": low if low % 2 == 0 else low + 1, "half_up": away, "half_down": toward}
+    fixed = {"ceiling": low + 1, "floor": low, "up": away, "down": toward}
+    if mode in fixed:
+        return fixed[mode] * step
+    if rest != Fraction(1, 2):
+        return (low + 1 if rest > Fraction(1, 2) else low) * step
+    return ties[mode] * step
 
 
 SAMPLES = [Fraction(n, d) for n in (-17, -5, -3, -1, 0, 1, 3, 5, 7, 25, 1234567) for d in (1, 2, 3, 8, 40)]
+
+
+__all__ = ["Built", "ExactTypes", "SamePackage"]
 
 
 class ExactTypes(unittest.TestCase):
