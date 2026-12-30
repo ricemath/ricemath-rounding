@@ -112,8 +112,8 @@ def text_of(number: int) -> str:
 
 def ge_pow10(num: int, den: int, exponent: int) -> bool:
     if exponent >= 0:
-        return num >= den * 10**exponent
-    return num * 10**-exponent >= den
+        return bool(num >= den * 10**exponent)
+    return bool(num * 10**-exponent >= den)
 
 
 def floor_log10(num: int, den: int) -> int:
@@ -265,7 +265,7 @@ def read_exact(name: str, kind: str, value: Any, function: str) -> Value:
         return Value(kind, value < 0, abs(value.numerator), value.denominator, value)
     if not value.is_finite():
         raise bad(name, "must be finite")
-    if abs(value.adjusted()) > _EXPAND_LIMIT or abs(value.as_tuple().exponent) > _EXPAND_LIMIT:  # type: ignore[operator]
+    if abs(value.adjusted()) > _EXPAND_LIMIT or abs(value.as_tuple().exponent) > _EXPAND_LIMIT:
         raise overflow(function)
     num, den = abs(value).as_integer_ratio()
     return Value(kind, value.is_signed(), num, den, value)
@@ -388,7 +388,7 @@ def do_significant(x: Any, figures: Any, mode: Any, reading: Any, f32: bool) -> 
     if v.num == 0:
         return v.original
     exponent = floor_log10(v.num, v.den) - count + 1
-    if unchanged_exact(v, exponent) or count > 1500 and v.kind == "float":
+    if unchanged_exact(v, exponent) or (count > 1500 and v.kind == "float"):
         return v.original
     if count > _EXPAND_LIMIT and not (v.den == 1 and exponent >= 0):
         raise overflow(function)

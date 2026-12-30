@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from decimal import Decimal
 from fractions import Fraction
-from typing import TypeVar
+from typing import TypeVar, cast
 
 from ._core import do_decimals, do_divide, do_multiple, do_significant, do_write
 from ._errors import RoundingError, RoundingOverflowError
@@ -40,12 +40,12 @@ def round_decimals(x: _N, decimals: int, mode: str = "half_even", reading: str =
     Units: ``decimals`` is a count of digits. Example: ``round_decimals(2.675, 2, "half_even", "shortest")`` gives ``2.68``.
     Raises ``RoundingError`` for bad input and ``RoundingOverflowError`` when the result does not fit.
     """
-    return do_decimals(x, decimals, mode, reading, False)
+    return cast("_N", do_decimals(x, decimals, mode, reading, False))
 
 
 def round_decimals_f32(x: float, decimals: int, mode: str = "half_even", reading: str = "exact") -> float:
     """The 32-bit form of ``round_decimals``. Units: digits. Example: ``round_decimals_f32(0.5, 0)`` gives ``0.0``."""
-    return do_decimals(x, decimals, mode, reading, True)
+    return cast("float", do_decimals(x, decimals, mode, reading, True))
 
 
 def round_significant(x: _N, figures: int, mode: str = "half_even", reading: str = "exact") -> _N:
@@ -53,12 +53,12 @@ def round_significant(x: _N, figures: int, mode: str = "half_even", reading: str
 
     Units: ``figures`` is a count of digits. Example: ``round_significant(1234.5, 2)`` gives ``1200.0``.
     """
-    return do_significant(x, figures, mode, reading, False)
+    return cast("_N", do_significant(x, figures, mode, reading, False))
 
 
 def round_significant_f32(x: float, figures: int, mode: str = "half_even", reading: str = "exact") -> float:
     """The 32-bit form of ``round_significant``. Example: ``round_significant_f32(1234.5, 2)`` gives ``1200.0``."""
-    return do_significant(x, figures, mode, reading, True)
+    return cast("float", do_significant(x, figures, mode, reading, True))
 
 
 def round_to_multiple(x: _N, step: _N, mode: str = "half_even", reading: str = "exact") -> _N:
@@ -66,12 +66,12 @@ def round_to_multiple(x: _N, step: _N, mode: str = "half_even", reading: str = "
 
     Example: ``round_to_multiple(7.0, 5.0)`` gives ``5.0``.
     """
-    return do_multiple(x, step, mode, reading, False)
+    return cast("_N", do_multiple(x, step, mode, reading, False))
 
 
 def round_to_multiple_f32(x: float, step: float, mode: str = "half_even", reading: str = "exact") -> float:
     """The 32-bit form of ``round_to_multiple``. Example: ``round_to_multiple_f32(7.0, 5.0)`` gives ``5.0``."""
-    return do_multiple(x, step, mode, reading, True)
+    return cast("float", do_multiple(x, step, mode, reading, True))
 
 
 def write_fixed(x: _N, decimals: int, mode: str = "half_even", reading: str = "exact") -> str:

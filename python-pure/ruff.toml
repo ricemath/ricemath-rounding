@@ -1,7 +1,8 @@
 extend = "../tools/lint/ruff.toml"
 
 [lint]
-extend-ignore = ["ANN401", "E501", "D401", "EM101", "EM102", "TRY003", "PT009", "PT017", "PT018", "PT027"]
+# The internal helpers take a flag for the 32-bit form; the public API has no flag argument.
+extend-ignore = ["ANN401", "E501", "D401", "EM101", "EM102", "TRY003", "PT009", "PT017", "PT018", "PT027", "FBT001", "FBT003", "PLR0911", "PLR0913", "PLR0917"]
 
 [lint.per-file-ignores]
-"**/tests/*" = ["E402", "BLE001", "D101", "D102", "D103"]
+"**/tests/*" = ["E402", "BLE001", "D101", "D102", "D103", "PLC0415", "S102", "S311"]

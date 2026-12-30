@@ -89,7 +89,7 @@ class ExactTypes(unittest.TestCase):
         self.assertIs(type(r.round_significant(123456, 2)), int)
         self.assertEqual(r.round_significant(123456, 2), 120000)
         self.assertEqual(r.round_decimals(-5, 2), -5)
-        self.assertIsInstance(r.round_to_multiple(7, Fraction(1, 2)), Fraction)
+        self.assertIsInstance(r.round_to_multiple(7, Fraction(1, 2)), Fraction)  # type: ignore[type-var]
 
     def test_decimal_gives_decimal(self) -> None:
         got = r.round_decimals(Decimal("2.675"), 2, "half_up")
@@ -97,7 +97,7 @@ class ExactTypes(unittest.TestCase):
         self.assertEqual(got, Decimal("2.68"))
         self.assertEqual(r.round_decimals(Decimal("2.675"), 2), Decimal("2.68"))
         self.assertEqual(r.round_decimals(Decimal("2.665"), 2), Decimal("2.66"))
-        self.assertEqual(r.round_significant(Decimal("123456"), 2), Decimal("120000"))
+        self.assertEqual(r.round_significant(Decimal(123456), 2), Decimal(120000))
         self.assertEqual(r.round_to_multiple(Decimal("7.3"), Decimal("0.5")), Decimal("7.5"))
         digits = "9" * 60 + ".5"
         self.assertEqual(r.round_decimals(Decimal(digits), 0), Decimal(10**60))
@@ -128,13 +128,13 @@ class ExactTypes(unittest.TestCase):
                 r.round_to_multiple(Decimal(1), bad)
         for fn in (r.round_decimals, r.round_significant, r.write_fixed, r.write_scientific):
             with self.assertRaises(r.RoundingError):
-                fn(True, 1)  # type: ignore[type-var]
+                fn(True, 1)
         with self.assertRaises(r.RoundingError):
             r.round_to_multiple(1.5, True)
         with self.assertRaises(r.RoundingError):
-            r.round_decimals(Fraction(1, 2), True)  # type: ignore[arg-type]
+            r.round_decimals(Fraction(1, 2), True)
         with self.assertRaises(r.RoundingError):
-            r.round_to_multiple(Fraction(1), Decimal(1))
+            r.round_to_multiple(Fraction(1), Decimal(1))  # type: ignore[type-var]
         for step in (0, -1, Fraction(0), Decimal(0), Decimal(-1)):
             with self.assertRaises(r.RoundingError) as cm:
                 r.round_to_multiple(Fraction(3), step)  # type: ignore[type-var]
@@ -233,7 +233,7 @@ class SamePackage(unittest.TestCase):
 
 class Built(unittest.TestCase):
     def test_wheel_and_source_package(self) -> None:
-        from setuptools import build_meta
+        from setuptools import build_meta  # type: ignore[import-untyped]
 
         with tempfile.TemporaryDirectory() as out, tempfile.TemporaryDirectory() as work:
             tree = Path(work) / "tree"
