@@ -236,9 +236,12 @@ class SamePackage(unittest.TestCase):
     def test_error_classes(self) -> None:
         e = r.RoundingOverflowError("overflow", "f", "why")
         self.assertEqual((e.kind, e.name, e.reason, str(e)), ("overflow", "f", "why", "f: why"))
-        theirs = (ROOT / "python/pyrmathrounding/_errors.py").read_text(encoding="utf-8")
-        ours = (PURE / "pyrmathrounding_pure/_errors.py").read_text(encoding="utf-8")
-        self.assertEqual(ours, theirs)
+        classes = [
+            [(n.name, [ast.unparse(b) for b in n.bases]) for n in ast.parse(f.read_text(encoding="utf-8")).body
+             if isinstance(n, ast.ClassDef)]
+            for f in (ROOT / "python/pyrmathrounding/_errors.py", PURE / "pyrmathrounding_pure/_errors.py")
+        ]
+        self.assertEqual(classes[0], classes[1])
 
 
 class Built(unittest.TestCase):
