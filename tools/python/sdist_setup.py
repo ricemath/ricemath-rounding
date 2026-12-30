@@ -46,7 +46,7 @@ def check_rust() -> str:
     return cargo
 
 
-class BuildPy(build_py):
+class BuildPy(build_py):  # type: ignore[misc]
     """Build the C library, then put it in the package folder _lib of the build."""
 
     def run(self) -> None:
@@ -65,7 +65,7 @@ class BuildPy(build_py):
         shutil.copy2(ROOT / "target" / "release" / LIBRARY, lib_dir / LIBRARY)
 
 
-class PlatformWheel(bdist_wheel):
+class PlatformWheel(bdist_wheel):  # type: ignore[misc]
     """Tag the wheel py3-none-<platform of this machine>."""
 
     def finalize_options(self) -> None:
