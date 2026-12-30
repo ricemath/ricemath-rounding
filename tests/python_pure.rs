@@ -12,7 +12,7 @@ fn workflow_tests_three_systems_and_five_pythons() {
     let text = read(".github/workflows/python-pure.yml");
     for word in [
         "ubuntu-24.04",
-        "macos-14",
+        "macos-15",
         "windows-2022",
         "'3.10'",
         "'3.11'",
