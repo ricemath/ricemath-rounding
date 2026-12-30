@@ -34,3 +34,5 @@ These notes tell how to repeat the work for another library.
 - `Decimal.as_integer_ratio()` is exact and does not use the context.
 - The build writes `build/` and `*.egg-info/` into the folder: build in a copy, and list them in `.gitignore`.
 - The gate step and the workflow are small. The workflow file lists no step that the gate lacks.
+- `repr` takes the even digit when two shortest texts are equally near; the Rust text takes the larger one. A
+  differential run against the binding (60,000 calls) found this. Run such a run for each new library.
