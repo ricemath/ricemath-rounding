@@ -1,6 +1,7 @@
 """Build backend glue of the source package (copied to its root as setup.py).
 
-It builds the C library with cargo, offline, and makes a platform wheel. Standard library and setuptools only.
+It builds the C library with cargo, offline, and makes a platform wheel.
+Standard library and setuptools only.
 """
 
 from __future__ import annotations
@@ -31,28 +32,32 @@ def _version(text: str) -> tuple[int, ...]:
     return tuple(int(p) for p in found.groups("0")) if found else ()
 
 
-def check_rust() -> None:
-    """Stop with one clear text when cargo is missing or too old."""
+def check_rust() -> str:
+    """Stop with one clear text when cargo is missing or too old; return the cargo path."""
     manifest = (ROOT / "Cargo.toml").read_text(encoding="utf-8")
-    need = re.search(r'^rust-version\s*=\s*"([^"]+)"', manifest, re.M)
+    need = re.search(r'^rust-version\s*=\s*"([^"]+)"', manifest, re.MULTILINE)
     need_text = need.group(1) if need else "1.85"
     cargo = shutil.which("cargo")
     if cargo is None:
-        sys.exit(f"error: {PACKAGE} needs cargo (Rust {need_text} or newer) to build; install Rust and try again.")
-    out = subprocess.run([cargo, "--version"], capture_output=True, text=True, check=False).stdout  # noqa: S603
+        sys.exit(f"error: {PACKAGE} needs cargo (Rust {need_text} or newer); install Rust first.")
+    out = subprocess.run([cargo, "--version"], capture_output=True, text=True, check=False).stdout
     if _version(out) < _version(need_text):
         sys.exit(f"error: {PACKAGE} needs Rust {need_text} or newer; found: {out.strip()}.")
+    return cargo
 
 
 class BuildPy(build_py):
     """Build the C library, then put it in the package folder _lib of the build."""
 
     def run(self) -> None:
-        check_rust()
-        subprocess.run(  # noqa: S603
-            ["cargo", "build", "--release", "--locked", "--offline", "--jobs", "2",
-             "--manifest-path", str(ROOT / "capi" / "Cargo.toml"), "--target-dir", str(ROOT / "target")],
-            check=True, cwd=ROOT,
+        """Check Rust, run cargo, then the normal build."""
+        cargo = check_rust()
+        subprocess.run(
+            [cargo, "build", "--release", "--locked", "--offline", "--jobs", "2",
+             "--manifest-path", str(ROOT / "capi" / "Cargo.toml"),
+             "--target-dir", str(ROOT / "target")],
+            check=True,
+            cwd=ROOT,
         )
         super().run()
         lib_dir = Path(self.build_lib) / PACKAGE / "_lib"
@@ -64,10 +69,12 @@ class PlatformWheel(bdist_wheel):
     """Tag the wheel py3-none-<platform of this machine>."""
 
     def finalize_options(self) -> None:
+        """Mark the wheel as not pure."""
         super().finalize_options()
         self.root_is_pure = False
 
     def get_tag(self) -> tuple[str, str, str]:
+        """Return python tag, abi tag and platform tag."""
         plat = sysconfig.get_platform().replace("-", "_").replace(".", "_")
         return "py3", "none", plat
 

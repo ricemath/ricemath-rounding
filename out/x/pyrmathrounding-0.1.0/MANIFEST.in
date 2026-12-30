@@ -1,0 +1,11 @@
+graft python
+graft src
+graft capi
+graft wasm
+graft examples
+graft tests
+graft .cargo
+graft vendor
+prune python/pyrmathrounding/_lib
+include Cargo.toml Cargo.lock LICENSE-MIT LICENSE-APACHE NOTICE README.md
+global-exclude *.so *.dylib *.dll *.pyc
