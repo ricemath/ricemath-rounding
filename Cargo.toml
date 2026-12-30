@@ -18,6 +18,7 @@ include = [
     "!/tests/shared_workflows.rs",
     "!/tests/platform_test_script.rs",
     "!/tests/nuget_package.rs",
+    "!/tests/python_pure.rs",
     "!/tests/python_sdist.rs",
     "!/tests/bibliography/**",
     "/examples/**",

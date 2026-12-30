@@ -7,10 +7,11 @@ fn read(path: &str) -> String {
 }
 
 #[cfg(test)]
-const FILES: [&str; 3] = [
+const FILES: [&str; 4] = [
     ".github/workflows/release.yml",
     ".github/workflows/npm.yml",
     ".github/workflows/cpan.yml",
+    ".github/workflows/python-pure.yml",
 ];
 
 #[test]
@@ -40,6 +41,9 @@ fn each_workflow_publishes_for_its_own_tag() {
     assert!(cpan.contains("tags: [\"perl-v*\"]"));
     assert!(!cpan.contains("refs/tags/v'"));
     assert!(std::path::Path::new("perl/Makefile.PL").exists());
+    let pure = read(FILES[3]);
+    assert!(pure.contains("tags: ['pure-v*']"));
+    assert!(pure.contains("startsWith(github.ref, 'refs/tags/pure-v')"));
 }
 
 #[test]

@@ -48,6 +48,19 @@ prune python/pyrmathrounding/_lib
 include Cargo.toml Cargo.lock LICENSE-MIT LICENSE-APACHE NOTICE README.md
 global-exclude *.so *.dylib *.dll *.pyc
 MANIFEST
+# PKG-INFO: the metadata that the build backend makes for the wheel (same content as its METADATA).
+# The backend writes its egg-info into the staged folder; it is removed so that it is not in the archive.
+meta="$stage/meta"
+(cd "$root" && python3 -c '
+import os, sys
+import setuptools.build_meta as backend
+os.makedirs(sys.argv[1], exist_ok=True)
+backend.prepare_metadata_for_build_wheel(sys.argv[1])
+' "$meta") >&2
+dist_info=$(find "$meta" -mindepth 1 -maxdepth 1 -name '*.dist-info' -print -quit)
+[ -n "$dist_info" ] && [ -f "$dist_info/METADATA" ] || { echo "error: the build backend made no METADATA" >&2; exit 1; }
+cp "$dist_info/METADATA" "$root/PKG-INFO"
+find "$root" -name '*.egg-info' -prune -exec rm -rf {} +
 find "$root" -exec touch -h -d @0 {} +
 (cd "$stage" && find "$name" | LC_ALL=C sort \
   | tar --no-recursion --numeric-owner --owner=0 --group=0 -T - -cf - | gzip -n -9 > "$out/$name.tar.gz")
