@@ -31,5 +31,25 @@ case "$tag" in
   *py3-none-any*) echo "error: the wheel has the tag any: $tag" >&2; exit 1 ;;
 esac
 src=$(echo "$work"/src/*)
+# PKG-INFO of the archive and METADATA of the wheel built from it: same name, version, summary, licence, Python.
+# The name and version come from python/pyproject.toml of the repository.
+"$py" -I -c '
+import importlib.metadata as m, pathlib, sys, tomllib
+from email.parser import Parser
+FIELDS = ["Metadata-Version", "Name", "Version", "Summary", "License", "License-Expression", "Requires-Python"]
+pkg_info = Parser().parsestr(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"), headersonly=True)
+installed = m.metadata("pyrmathrounding")
+project = tomllib.loads(pathlib.Path(sys.argv[2]).read_text(encoding="utf-8"))["project"]
+errors = []
+for key in FIELDS:
+    if pkg_info.get_all(key) != installed.get_all(key):
+        errors.append(f"{key}: PKG-INFO {pkg_info.get_all(key)} != wheel {installed.get_all(key)}")
+for key, want in (("Name", project["name"]), ("Version", project["version"])):
+    if pkg_info.get(key) != want:
+        errors.append(f"{key}: PKG-INFO {pkg_info.get(key)} != pyproject {want}")
+if errors:
+    sys.exit("error: " + "; ".join(errors))
+' "$src/PKG-INFO" "$repo/python/pyproject.toml"
+echo "PKG-INFO matches the wheel METADATA: ok"
 RICEMATH_ROUNDING_TEST_INSTALLED=1 "$py" -I "$src/python/tests/test_replay.py"
 echo "sdist install check: ok ($tag)"
