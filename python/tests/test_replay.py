@@ -67,6 +67,10 @@ def replay(row: list[str]) -> None:
         assert got == value, (row, got)
 
 
+# Marker with a reason: Pyodide in the browser has no threads, no processes and no compiler.
+needs_threads = unittest.skipIf(sys.platform == "emscripten", "needs threads: Pyodide has none")
+
+
 class Tests(unittest.TestCase):
     def test_replay(self) -> None:
         for row in ROWS:
@@ -120,6 +124,7 @@ class Tests(unittest.TestCase):
             r.divide_rounded(7, 0)
         self.assertEqual((cm.exception.kind, cm.exception.name), ("input", "b"))
 
+    @needs_threads
     def test_threads(self) -> None:
         failures: list[BaseException] = []
         sample = ROWS[:: max(1, len(ROWS) // 800)]

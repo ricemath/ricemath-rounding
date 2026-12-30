@@ -79,12 +79,40 @@ fn publish_needs_sdist_and_readme_explains_the_build() {
         return;
     }
     let wheels = read(".github/workflows/wheels.yml");
+<<<<<<< HEAD
     assert!(wheels.contains("needs: [platform-wheels, sdist, sdist-install]"));
+=======
+    assert!(wheels.contains("needs: [platform-wheels, sdist, pyodide]"));
+>>>>>>> a8dd7f1d0737fd2a3fab12f75c143d667b93ba1c
     assert!(wheels.contains("name: wheels-sdist"));
     let readme = read("python/README.md");
     assert!(readme.contains("## Build it yourself"));
     assert!(readme.contains("--no-build-isolation"));
     assert!(read("docs/python-notes.md").contains("pilot"));
+}
+
+#[test]
+fn pyodide_job_pins_tools_and_publish_takes_its_wheel() {
+    if packaged() {
+        return;
+    }
+    let wheels = read(".github/workflows/wheels.yml");
+    assert!(wheels.contains("  pyodide:\n"));
+    assert!(wheels.contains("cibuildwheel==4.4.0"));
+    assert!(wheels.contains("CIBW_BUILD: cp314-pyodide_wasm32"));
+    assert!(wheels.contains("--platform pyodide"));
+    assert!(wheels.contains("name: wheels-pyodide"));
+    assert!(wheels.contains("wasm32-unknown-emscripten"));
+    assert!(wheels.contains("needs: [platform-wheels, sdist, pyodide]"));
+    assert!(wheels.contains("  platform-wheels:\n") && wheels.contains("name: wheels-sdist"));
+    let project = read("python/pyproject.toml");
+    assert!(project.contains("[tool.cibuildwheel.pyodide]"));
+    assert!(project.contains("test_replay.py"));
+    assert!(
+        read("python/pyrmathrounding/_lib.py")
+            .contains("\"emscripten\": \"libricemath_rounding_capi.so\"")
+    );
+    assert!(read("python/tests/test_replay.py").contains("sys.platform == \"emscripten\""));
 }
 
 // Build the source package into a new folder under the system temp folder. Returns the archive path.
