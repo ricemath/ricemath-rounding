@@ -10,6 +10,7 @@ permissions:
 
 jobs:
   platform-wheels:
+    if: false  # trial branch: only the Pyodide job
     uses: ./.github/workflows/platform-wheels.yml
     with:
       python-package: pyrmathrounding
@@ -23,6 +24,7 @@ jobs:
 
   # The source package: built once, then installed offline with an empty CARGO_HOME on three systems.
   sdist:
+    if: false  # trial branch: only the Pyodide job
     name: sdist ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
     strategy:
@@ -57,7 +59,7 @@ jobs:
   # The Pyodide wheel: cibuildwheel 4.4.0 builds it from the source package and tests it in Pyodide.
   # It runs for a py-v tag and by hand, as the whole workflow does. Limit: 5 MB.
   pyodide:
-    name: pyodide
+    name: wheel pyodide
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
