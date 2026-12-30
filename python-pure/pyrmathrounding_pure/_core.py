@@ -54,8 +54,11 @@ def reading_of(value: Any) -> int:
 
 
 def int_of(name: str, value: Any, bounds: tuple[int, int]) -> int:
-    if isinstance(value, bool) or not isinstance(value, int) or not bounds[0] <= value <= bounds[1]:
-        raise bad(name, f"must be an integer from {bounds[0]} to {bounds[1]}")
+    low, high = bounds
+    if type(value) is not int and not (isinstance(value, int) and not isinstance(value, bool)):
+        raise bad(name, f"must be an integer from {low} to {high}")
+    if not low <= value <= high:
+        raise bad(name, f"must be an integer from {low} to {high}")
     return value
 
 
@@ -234,7 +237,7 @@ def shortest_digits(m: int, e: int, bits: int, lowest: int) -> tuple[int, int]:
     def best(n: int) -> int | None:
         power = top + 1 - n
         scale = Fraction(10) ** power
-        floor_n = int(value // scale)
+        floor_n = value // scale
         found = [c for c in (floor_n, floor_n + 1) if inside(c * scale)]
         if not found:
             return None

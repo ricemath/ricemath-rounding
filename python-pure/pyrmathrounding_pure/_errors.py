@@ -13,10 +13,8 @@ class RoundingError(ValueError):
     """
 
     def __init__(self, kind: str, name: str, reason: str) -> None:
+        self.kind, self.name, self.reason = kind, name, reason
         super().__init__(f"{name}: {reason}")
-        self.kind = kind
-        self.name = name
-        self.reason = reason
 
 
 class RoundingOverflowError(RoundingError, OverflowError):
