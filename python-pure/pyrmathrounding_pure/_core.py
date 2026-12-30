@@ -191,7 +191,14 @@ def float_ratio(size: float, f32: bool, shortest: bool) -> Ratio:
     """The value of a positive finite float, or of its shortest decimal text."""
     if not shortest:
         return size.as_integer_ratio()
-    bits, lowest, _ = _F32 if f32 else _F64
+    if not f32:
+        # The shortest text of a 64-bit float is its repr (also parsed by tests with our own search).
+        mantissa_text, _, exponent_text = repr(size).partition("e")
+        whole, _, fraction = mantissa_text.partition(".")
+        power = int(exponent_text or "0") - len(fraction)
+        digits = int(whole + fraction)
+        return (digits * 10**power, 1) if power >= 0 else (digits, 10**-power)
+    bits, lowest, _ = _F32
     mantissa, exponent = math.frexp(size)
     m = int(math.ldexp(mantissa, bits))
     e = exponent - bits

@@ -181,16 +181,22 @@ class Errors(unittest.TestCase):
         import random
         import struct
 
-        from pyrmathrounding_pure._core import float_ratio
+        from pyrmathrounding_pure._core import float_ratio, shortest_digits
 
         rng = random.Random(7)
         for _ in range(3000):
-            x = struct.unpack("<d", struct.pack("<Q", rng.getrandbits(63)))[0]
+            x = abs(struct.unpack("<d", struct.pack("<Q", rng.getrandbits(63)))[0])
             if not math.isfinite(x) or x == 0.0:
                 continue
             num, den = float_ratio(x, False, True)
             self.assertEqual(num / den, x)
-            self.assertEqual(Fraction(repr(x)), Fraction(num, den), x)
+            mantissa, exponent = math.frexp(abs(x))
+            m, e = int(math.ldexp(mantissa, 53)), exponent - 53
+            if e < -1074:
+                m, e = m >> (-1074 - e), -1074
+            digits, power = shortest_digits(m, e, 53, -1074)
+            own = Fraction(digits) * Fraction(10) ** power
+            self.assertEqual(Fraction(num, den), own, x)
 
 
 def parse_api(path: Path) -> dict[str, tuple[list[str], list[str | None], list[str]]]:
