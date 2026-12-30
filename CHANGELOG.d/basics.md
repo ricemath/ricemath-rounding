@@ -1,0 +1,1 @@
+- Add `tools/check_basics.py` (files, one version, workflows, links, words, package) and `tools/make_sbom.py` (parts list, CycloneDX), `tools/c_pkg_config.py` (pkg-config file of the C archives), and two gate steps. The release makes a parts list and a build proof for the crate file and the C archives. Add `.zenodo.json`; pin the Rust channel to 1.100.1.

@@ -637,4 +637,21 @@ step "user pages have the mark, the language line and the footer"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
 
+step "basics: files, one version, workflows, links, words, package"
+python3 -I tools/check_basics.py --self-test
+python3 -I tools/check_basics.py
+
+step "parts list and pkg-config file of the C library"
+SBOM_DIR=$(mktemp -d)
+python3 -I tools/make_sbom.py ricemath-rounding-capi "$SBOM_DIR/capi.cdx.json"
+grep -q '"bomFormat": "CycloneDX"' "$SBOM_DIR/capi.cdx.json"
+mkdir -p "$SBOM_DIR/pkg/include" "$SBOM_DIR/pkg/lib"
+cp capi/include/*.h "$SBOM_DIR/pkg/include/"
+cp target/release/libricemath_rounding_capi.so "$SBOM_DIR/pkg/lib/"
+python3 -I tools/c_pkg_config.py "$SBOM_DIR/pkg" ricemath_rounding_capi
+export PKG_CONFIG_PATH="$SBOM_DIR/pkg/lib/pkgconfig"
+gcc -std=c99 capi/tests/smoke.c $(pkg-config --cflags --libs ricemath_rounding_capi) -Wl,-rpath,"$SBOM_DIR/pkg/lib" -o "$SBOM_DIR/smoke"
+"$SBOM_DIR/smoke" > /dev/null
+unset PKG_CONFIG_PATH
+
 printf '\nGATE GREEN\n'
