@@ -22,7 +22,7 @@ copy() { # copy PATH...: files or folders that exist
 }
 copy python Cargo.toml Cargo.lock src capi/Cargo.toml capi/build.rs capi/src capi/include \
   wasm/Cargo.toml wasm/src wasm/examples examples .cargo/config.toml vendor \
-  LICENSE-MIT LICENSE-APACHE NOTICE README.md tests/fixtures
+  LICENSE-MIT LICENSE-APACHE NOTICE README.md tests/fixtures tests/sverif/generated
 find "$root" \( -name __pycache__ -o -name target -o -name .mypy_cache -o -name .ruff_cache \) -prune -exec rm -rf {} +
 rm -rf "$root/python/pyrmathrounding/_lib"
 find "$root" \( -name '*.pyc' -o -name '*.so' -o -name '*.dylib' -o -name '*.dll' -o -name '*.a' -o -name '*.lib' \) -delete

@@ -8,7 +8,7 @@ trap 'rm -rf "$work"' EXIT
 if [ $# -ge 1 ]; then
   sdist=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
 else
-  sdist=$("$repo/tools/python/build_sdist.sh" "$work/dist")
+  sdist=$(bash "$repo/tools/python/build_sdist.sh" "$work/dist")
 fi
 if tar -tzf "$sdist" | grep -E '\.(so|dylib|dll)$'; then
   echo "error: the source package holds a built library" >&2
@@ -21,7 +21,8 @@ mkdir -p "$CARGO_HOME"
 export CARGO_NET_OFFLINE=true PIP_NO_INDEX=1 PIP_DISABLE_PIP_VERSION_CHECK=1
 mkdir -p "$work/src"
 tar -xzf "$sdist" -C "$work/src"
-python3 -m venv --system-site-packages "$work/venv"
+PY3=$(command -v python3 || command -v python)
+"$PY3" -m venv --system-site-packages "$work/venv"
 if [ -x "$work/venv/Scripts/python.exe" ]; then py="$work/venv/Scripts/python.exe"; else py="$work/venv/bin/python"; fi
 cd "$work"
 "$py" -m pip install --no-index --no-build-isolation "$sdist"
