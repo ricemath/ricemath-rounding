@@ -177,6 +177,10 @@ class Errors(unittest.TestCase):
         self.assertEqual(r.write_scientific_f32(0.1, 3, "half_even", "shortest"), "1.000e-1")
         self.assertEqual(r.round_to_multiple_f32(7.0, 5.0), 5.0)
 
+    def test_shortest_tie_takes_the_larger_digit(self) -> None:
+        self.assertEqual(r.write_fixed(-1025087167514585.2, 2, "down", "shortest"), "-1025087167514585.30")
+        self.assertEqual(r.write_fixed(1025087167514585.2, 2, "up", "shortest"), "1025087167514585.30")
+
     def test_shortest_digits_equal_repr(self) -> None:
         import random
         import struct
