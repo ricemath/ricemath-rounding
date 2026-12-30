@@ -100,8 +100,7 @@ fn ada_package_fields() {
     );
     let spec = read_or_skip("ada", "src/ricemath_rounding.ads").expect("ada spec is in ada/");
     assert!(
-        spec.lines()
-            .any(|l| l.trim_start().starts_with("package Ricemath_Rounding is")),
+        spec.lines().next() == Some("package Ricemath_Rounding"),
         "ada/src/ricemath_rounding.ads must declare package Ricemath_Rounding"
     );
     let cargo = fs::read_to_string(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml"))
