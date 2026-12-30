@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The Python source package holds `PKG-INFO` (made by the build backend), so `twine check --strict` accepts it.
+
 - The Python package now has a source package (`pyrmathrounding-<version>.tar.gz`) that builds offline with `cargo`; the release publishes it with the wheels. See "Build it yourself" in `python/README.md`.
 
 - Build a path-dependent crate for `thumbv7em-none-eabihf` with `default-features = false`.
