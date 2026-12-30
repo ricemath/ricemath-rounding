@@ -81,6 +81,11 @@ python3 -I python/tests/test_replay.py
 python3 -I python/tests/test_wheel_contract.py -v
 if have ruff; then ruff check --config python/ruff.toml python; fi
 if have mypy; then mypy --strict python/pyrmathrounding python/tests; fi
+step "python-pure package: replay fixtures, exact types, errors, same names, wheel and source package, ruff, mypy"
+python3 -I python-pure/tests/test_replay.py
+python3 -I python-pure/tests/test_pure.py
+if have ruff; then ruff check --config python-pure/ruff.toml python-pure benches/python_pure.py; fi
+if have mypy; then mypy --strict python-pure/pyrmathrounding_pure python-pure/tests benches/python_pure.py; fi
 
 step "Java binding: required tools, strict compile, replay, loader and user example"
 for tool in javac java javadoc jar gcc; do

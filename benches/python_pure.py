@@ -4,6 +4,7 @@ The package over the C library (``pyrmathrounding``) needs the built C library; 
 missing, only the pure package is timed. Output: one line per function and package, in seconds.
 """
 
+import importlib
 import sys
 import time
 from pathlib import Path
@@ -21,6 +22,7 @@ CASES = (
 
 
 def timed(module: object, name: str, args: tuple[object, ...]) -> float:
+    """Seconds for CALLS calls of one function."""
     function = getattr(module, name)
     start = time.perf_counter()
     for _ in range(CALLS):
@@ -29,15 +31,12 @@ def timed(module: object, name: str, args: tuple[object, ...]) -> float:
 
 
 def main() -> None:
+    """Print one line per case."""
     sys.path.insert(0, str(ROOT / "python-pure"))
     sys.path.insert(0, str(ROOT / "python"))
-    import pyrmathrounding_pure
-
-    modules: list[tuple[str, object]] = [("pyrmathrounding-pure", pyrmathrounding_pure)]
+    modules: list[tuple[str, object]] = [("pyrmathrounding-pure", importlib.import_module("pyrmathrounding_pure"))]
     try:
-        import pyrmathrounding
-
-        modules.insert(0, ("pyrmathrounding", pyrmathrounding))
+        modules.insert(0, ("pyrmathrounding", importlib.import_module("pyrmathrounding")))
     except (ImportError, OSError) as error:
         print(f"pyrmathrounding not timed: {error}")
     print(f"seconds for {CALLS} calls, Python {sys.version.split()[0]}")

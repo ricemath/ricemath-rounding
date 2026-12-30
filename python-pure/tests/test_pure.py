@@ -289,7 +289,7 @@ class Built(unittest.TestCase):
 class Example(unittest.TestCase):
     def test_readme_has_times_of_both(self) -> None:
         text = (PURE / "README.md").read_text(encoding="utf-8")
-        rows = [line for line in text.splitlines() if line.startswith("| `round_") or line.startswith("| `divide_")]
+        rows = [line for line in text.splitlines() if line.startswith(("| `round_", "| `divide_"))]
         self.assertGreaterEqual(len(rows), 5)
         for row in rows:
             cells = [c.strip() for c in row.strip("|").split("|")]
