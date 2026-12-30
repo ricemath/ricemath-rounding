@@ -23,7 +23,7 @@ Read the full guide with pictures in [docs/pages/functions.md](docs/pages/functi
 
 ## Sources
 
-The [bibliography](https://github.com/ricemath/ricemath-rounding/blob/main/docs/pages/bibliography.md) names the source of each function.
+The [bibliography](https://github.com/ricemath/ricemath-rounding/blob/main/docs/bibliography/README.md) names the source of each function.
 
 ## Install
 
@@ -84,7 +84,7 @@ No decimal number type, no money type, no locale text and no random rounding.
 ## Release notes
 
 Version 0.1.0 (2026-12-24) is the first version. It has all the functions above, bindings for many languages and C archives for six platforms.
-See [CHANGELOG.md](CHANGELOG.md) for the full list.
+See [CHANGELOG.md](CHANGELOG.d/) for the full list.
 
 ## Licence
 
