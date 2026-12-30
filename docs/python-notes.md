@@ -58,8 +58,11 @@ This is the pilot for many libraries. Repeat these steps for the next one.
    summary, licence, Python version), and then runs the replay of the installed package.
 5. The workflow job `sdist` runs `twine check --strict` (twine pinned to 6.1.0) before the upload.
 6. The replay reads `tests/fixtures` and `tests/sverif/generated`: both must be in the archive.
-7. The workflow job `sdist` runs on three systems. Only Linux uploads `wheels-sdist` (one name, one upload).
-   The publish job `needs: [platform-wheels, sdist]` and downloads `wheels-*`, so it takes the file.
+7. The source package is made on Linux only: the job `sdist` installs setuptools, runs `build_sdist.sh` once,
+   checks it with twine and uploads `wheels-sdist` (one name, one upload). The job `sdist-install` then installs
+   that same file on Linux (x86-64 and ARM64), macOS and Windows; each system installs the same file, it is not
+   made again. The publish job `needs: [platform-wheels, sdist, sdist-install]` and downloads `wheels-*`.
+   `build_sdist.sh` stops with a clear text when setuptools is missing.
 8. Scripts are called with `bash`, so the file mode does not matter. Tests: `tests/python_sdist.rs`,
    `tests/shared_workflows.rs`.
 9. This crate has no dependency, so no `vendor/`. A crate with dependencies needs `cargo vendor` and a source
