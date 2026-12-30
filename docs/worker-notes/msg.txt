@@ -1,0 +1,3 @@
+ROUNDING-LINT-SCRIPT-FOR-EACH-LANGUAGE: tools/lint.sh, gate step, shell test
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
