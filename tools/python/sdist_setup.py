@@ -73,7 +73,7 @@ class PlatformWheel(bdist_wheel):  # type: ignore[misc]
         super().finalize_options()
         self.root_is_pure = False
 
-    def get_tag(self) -> tuple[str, str, str]:
+    def get_tag(self) -> tuple[str, str, str]:  # noqa: vulture (called by bdist_wheel)
         """Return python tag, abi tag and platform tag."""
         plat = sysconfig.get_platform().replace("-", "_").replace(".", "_")
         return "py3", "none", plat
