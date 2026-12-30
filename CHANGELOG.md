@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Add `python-pure/`, the package `pyrmathrounding-pure` (import `pyrmathrounding_pure`): the same functions and results as `pyrmathrounding` in Python source only, with `int`, `Fraction` and `Decimal` inputs, `benches/python_pure.py`, a gate step, the workflow `python-pure.yml` and `docs/python-notes.md`.
 - The Python source package holds `PKG-INFO` (made by the build backend), so `twine check --strict` accepts it.
 
 - The Python package now has a source package (`pyrmathrounding-<version>.tar.gz`) that builds offline with `cargo`; the release publishes it with the wheels. See "Build it yourself" in `python/README.md`.

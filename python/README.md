@@ -9,6 +9,8 @@
 Decimal rounding of floats with a stated rule. It is a Python package over the C library of
 `ricemath-rounding`. It has no dependency. It needs Python 3.10 or later. It is on PyPI.
 
+A variant in Python source only, with no compiled file, is [`pyrmathrounding-pure`](https://github.com/ricemath/ricemath-rounding/blob/main/python-pure/README.md). It has the same functions.
+
 ## Install
 
 Install the release from PyPI:
