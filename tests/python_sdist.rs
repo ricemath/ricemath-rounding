@@ -99,7 +99,7 @@ fn pyodide_job_pins_tools_and_publish_takes_its_wheel() {
     assert!(wheels.contains("--platform pyodide"));
     assert!(wheels.contains("name: wheels-pyodide"));
     assert!(wheels.contains("wasm32-unknown-emscripten"));
-    assert!(wheels.contains("needs: [platform-wheels, sdist, pyodide]"));
+    assert!(wheels.contains("needs: [platform-wheels, sdist, sdist-install, pyodide]"));
     assert!(wheels.contains("  platform-wheels:\n") && wheels.contains("name: wheels-sdist"));
     let project = read("python/pyproject.toml");
     assert!(project.contains("[tool.cibuildwheel.pyodide]"));
