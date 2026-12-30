@@ -73,4 +73,8 @@ This is the pilot for many libraries. Repeat these steps for the next one.
    `PYODIDE=1`, `setup.py` builds the C library for `wasm32-unknown-emscripten` as a side module
    (`RUSTFLAGS` in `[tool.cibuildwheel.pyodide]`) and copies it to `_lib/libricemath_rounding_capi.so`.
    `_lib.py` maps `sys.platform == "emscripten"` to that name. The replay runs in Pyodide; only the thread test
-   is skipped (`needs_threads`). The wheel must stay under 5 MB. The GitHub run is still to do: it cannot run offline.
+   is skipped (`needs_threads`). The wheel must stay under 5 MB. The job passed on GitHub on 2026-12-29 (run 52680353704): the wheel
+   `pyrmathrounding-0.1.0-py3-none-pyemscripten_2026_0_wasm32.whl` has 72310 bytes; in the Pyodide test environment
+   6 tests ran, 5 passed and the thread test was skipped. The job `sdist` installs setuptools 82.0.1 and wheel 0.46.3 before
+   `build_sdist.sh` (run 52679955922 failed without them: the runner's Python 3.12 has no setuptools). The job
+   `pyodide` installs the same pair too, and it does not run `build_sdist.sh`.

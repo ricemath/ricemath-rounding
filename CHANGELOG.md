@@ -1,7 +1,8 @@
 # Changelog
 
 ## Unreleased
-- Add a `pyodide` job to `wheels.yml`: a wheel for Python in the browser (Pyodide), built with cibuildwheel 4.4.0 and listed in the `needs` of the publish job. The GitHub run is still to do.
+- Add a `pyodide` job to `wheels.yml`: a wheel for Python in the browser (Pyodide), built with cibuildwheel 4.4.0 and listed in the `needs` of the publish job. The job passed on GitHub on 2026-12-29 (run 52680353704).
+- The job `pyodide` installs setuptools 82.0.1 and wheel 0.46.3 before it makes the source package, because the runner's Python 3.12 has no setuptools.
 
 
 - The Python source package is made once on Linux and installed on Linux, Linux ARM, macOS and Windows (job `sdist-install`) before the publish step. `build_sdist.sh` stops with a clear text when setuptools is missing. The `python-pure` README uses full links.
