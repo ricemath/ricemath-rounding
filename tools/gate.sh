@@ -410,9 +410,11 @@ if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
     excel/tests/*.test.ts
 fi
 
-step "Excel: prettier --check (eslint runs in tools/lint.sh)"
+step "Excel: eslint (typescript-eslint strict) and prettier --check"
+need eslint
 need prettier
 [ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || { echo "FAILED: typescript-eslint is not installed"; exit 1; }
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
 prettier --config excel/package.json --check excel
 BAD=$(grep -rnE 'eslint-disable' excel --include='*.ts' --include='*.mjs' \
   | grep -vE 'eslint-disable-next-line [@a-z/-]+ -- .+' || true)
