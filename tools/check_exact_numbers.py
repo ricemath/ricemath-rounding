@@ -56,15 +56,17 @@ def code_and_comments(text: str) -> tuple[str, dict[int, str]]:
     return "".join(code), comments
 
 
-def marked_lines(comments: dict[int, str]) -> tuple[set[int], list[tuple[int, str]]]:
+def marked_lines(
+    comments: dict[int, str], line_count: int,
+) -> tuple[set[int], list[tuple[int, str]]]:
     """Collect marked lines and reject marks whose source or reason is empty."""
     active: set[str] = set()
     allowed: set[int] = set()
     errors: list[tuple[int, str]] = []
-    last = max(comments, default=0)
-    for line in range(1, last + 1):
+    for line in range(1, line_count + 1):
         comment = comments.get(line, "")
-        active.discard(comment.removesuffix("-end")) if comment.endswith("-end") else None
+        if comment in {"cited-end", "exact-ok-end"}:
+            active.discard(comment.removesuffix("-end"))
         match = MARK.fullmatch(comment)
         if match:
             if not match[3]:
@@ -94,7 +96,8 @@ def literal_errors(code: str, allowed: set[int]) -> list[tuple[int, str]]:
     """Find non-dyadic decimal values outside marked lines."""
     errors: list[tuple[int, str]] = []
     for match in NUMBER.finditer(code):
-        if match.start() and code[match.start() - 1] == ".":
+        prefix = code[:match.start()].rstrip()
+        if prefix.endswith(".") and not prefix.endswith(".."):
             continue
         value = decimal_value(match[0])
         line = code.count("\n", 0, match.start()) + 1
@@ -111,7 +114,7 @@ def check_text(text: str, name: str) -> list[str]:
         code = code[:boundary.start()]
         limit = code.count("\n") + 1
         comments = {line: comment for line, comment in comments.items() if line < limit}
-    allowed, errors = marked_lines(comments)
+    allowed, errors = marked_lines(comments, code.count("\n") + 1)
     errors.extend(literal_errors(code, allowed))
     return [f"{name}:{line}: {message}" for line, message in sorted(errors)]
 
@@ -120,6 +123,9 @@ def passing_cases() -> tuple[str, ...]:
     """List every required passing form and lexical edge cases."""
     return (
         "1.0 / 3.0",
+        "// cited-begin: source\n0.1\n0.2",
+        "// exact-ok-begin: formula pi\n3.1415926535897932",
+        "pair . 0 + pair . 1.0",
         "0.5 + 1.5 + 0.125 + 1e3 + 1e0 + 2.0e1",
         "0.1; // cited: Smith 1990",
         "// cited-begin: Smith 1990\n0.1\n0.2\n// cited-end",
@@ -152,6 +158,7 @@ def failing_cases() -> tuple[tuple[str, int, str], ...]:
         ('let s = "// cited: source"; 0.1;', 1, "0.1"),
         ("/* // cited-begin: source */ 0.1", 1, "0.1"),
         ("1..2; 0.1", 1, "0.1"),
+        ("1..0.1", 1, "0.1"),
     )
 
 
