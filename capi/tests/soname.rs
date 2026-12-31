@@ -19,19 +19,10 @@ fn built_library() -> Option<PathBuf> {
     }
     for root in roots {
         for profile in ["release", "debug"] {
-            let direct = root.join(profile).join("libricemath_rounding_capi.so");
-            if direct.is_file() {
-                return Some(direct);
-            }
-            if let Ok(entries) = std::fs::read_dir(&root) {
-                for entry in entries.flatten() {
-                    let nested = entry
-                        .path()
-                        .join(profile)
-                        .join("libricemath_rounding_capi.so");
-                    if nested.is_file() {
-                        return Some(nested);
-                    }
+            for directory in [root.clone(), root.join(env!("RM_BUILD_TARGET"))] {
+                let path = directory.join(profile).join("libricemath_rounding_capi.so");
+                if path.is_file() {
+                    return Some(path);
                 }
             }
         }
