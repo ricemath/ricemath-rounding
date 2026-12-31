@@ -1,2 +1,3 @@
 Start: read AGENTS.md, check vendor num-core, then implement src/number.rs and Cargo patch.
 Turn ~5: number.rs exists, lib unit tests pass (4). Running gate next.
+- 2026-12-31T04:00:01Z launcher: no commit for 72 s; 133 s elapsed. Files changed so far: .github/workflows/c-release.yml, CHANGELOG.d/c-archives-levels.md, CHANGELOG.d/lint-script-for-each-language.md, docs/c-api.md, docs/worker-notes/demand-12e4a9e0ad4c4b5ebb633caeea30bfe3.md, tests/c_archives.rs, tests/lint_script.sh, tools/gate.sh, tools/lint.sh.
