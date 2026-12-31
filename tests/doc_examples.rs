@@ -118,6 +118,26 @@ fn library() -> &'static Path {
     })
 }
 
+/// Find dependency libraries in both flat and per-crate Cargo build folders.
+#[cfg(test)]
+fn compiler() -> Command {
+    let mut command = Command::new("rustc");
+    let mut folders = vec![library().parent().expect("library folder").to_path_buf()];
+    while let Some(folder) = folders.pop() {
+        for entry in fs::read_dir(&folder).expect("build folder") {
+            let path = entry.expect("build entry").path();
+            if path.is_dir() {
+                folders.push(path);
+            } else if path.extension().is_some_and(|ext| ext == "rlib") {
+                command
+                    .arg("-L")
+                    .arg(format!("dependency={}", folder.display()));
+            }
+        }
+    }
+    command
+}
+
 /// Build the C boundary for Python checks in a fresh checkout too.
 #[cfg(test)]
 fn c_library() -> &'static Path {
@@ -129,7 +149,7 @@ fn c_library() -> &'static Path {
             std::env::consts::DLL_PREFIX,
             std::env::consts::DLL_SUFFIX
         ));
-        let built = Command::new("rustc")
+        let built = compiler()
             .args([
                 "--edition=2024",
                 "--crate-type=cdylib",
@@ -137,8 +157,6 @@ fn c_library() -> &'static Path {
                 "--extern",
             ])
             .arg(format!("ricemath_rounding={}", library().display()))
-            .arg("-L")
-            .arg(format!("dependency={}", folder.join("deps").display()))
             .arg(Path::new(env!("CARGO_MANIFEST_DIR")).join("capi/src/lib.rs"))
             .arg("-o")
             .arg(&output)
@@ -171,18 +189,9 @@ fn run_program(language: &str, code: &str, label: &str) -> Output {
     let source = folder.join("example.rs");
     let binary = folder.join(format!("example{}", std::env::consts::EXE_SUFFIX));
     fs::write(&source, code).expect("example source");
-    let built = Command::new("rustc")
+    let built = compiler()
         .args(["--edition=2024", "--extern"])
         .arg(format!("ricemath_rounding={}", library().display()))
-        .arg("-L")
-        .arg(format!(
-            "dependency={}",
-            library()
-                .parent()
-                .expect("library folder")
-                .join("deps")
-                .display()
-        ))
         .arg(&source)
         .arg("-o")
         .arg(&binary)
