@@ -87,25 +87,28 @@ fn programs(page: &str) -> Vec<(&str, &str)> {
     out
 }
 
-/// Compile the dependency once, without a package manager or a network connection.
+/// Build the library and its dependencies once, without a network connection.
 #[cfg(test)]
 fn library() -> &'static Path {
     static LIBRARY: OnceLock<PathBuf> = OnceLock::new();
     LIBRARY.get_or_init(|| {
         let folder = std::env::temp_dir().join(format!("guide-library-{}", std::process::id()));
         fs::create_dir_all(&folder).expect("library folder");
-        let output = folder.join("libricemath_rounding.rlib");
-        let built = Command::new("rustc")
+        let output = folder.join("debug/libricemath_rounding.rlib");
+        let built = Command::new("cargo")
             .args([
-                "--edition=2024",
-                "--crate-type=rlib",
-                "--crate-name=ricemath_rounding",
+                "build",
+                "--offline",
+                "--locked",
+                "--package=ricemath-rounding",
+                "--lib",
+                "--manifest-path",
             ])
-            .arg(Path::new(env!("CARGO_MANIFEST_DIR")).join("src/lib.rs"))
-            .arg("-o")
-            .arg(&output)
+            .arg(Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml"))
+            .arg("--target-dir")
+            .arg(&folder)
             .output()
-            .expect("rustc runs");
+            .expect("Cargo library build runs");
         assert!(
             built.status.success(),
             "{}",
@@ -134,6 +137,8 @@ fn c_library() -> &'static Path {
                 "--extern",
             ])
             .arg(format!("ricemath_rounding={}", library().display()))
+            .arg("-L")
+            .arg(format!("dependency={}", folder.join("deps").display()))
             .arg(Path::new(env!("CARGO_MANIFEST_DIR")).join("capi/src/lib.rs"))
             .arg("-o")
             .arg(&output)
@@ -169,6 +174,11 @@ fn run_program(language: &str, code: &str, label: &str) -> Output {
     let built = Command::new("rustc")
         .args(["--edition=2024", "--extern"])
         .arg(format!("ricemath_rounding={}", library().display()))
+        .arg("-L")
+        .arg(format!(
+            "dependency={}",
+            library().parent().expect("library folder").join("deps").display()
+        ))
         .arg(&source)
         .arg("-o")
         .arg(&binary)
