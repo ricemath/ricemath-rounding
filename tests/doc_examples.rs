@@ -177,7 +177,11 @@ fn run_program(language: &str, code: &str, label: &str) -> Output {
         .arg("-L")
         .arg(format!(
             "dependency={}",
-            library().parent().expect("library folder").join("deps").display()
+            library()
+                .parent()
+                .expect("library folder")
+                .join("deps")
+                .display()
         ))
         .arg(&source)
         .arg("-o")

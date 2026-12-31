@@ -3,3 +3,4 @@ I will reproduce the focused failure and fix its cause within this task.
 I will run focused checks through the available test runner.
 The full gate is reserved for merge tests by the task instruction.
 The guide helper invokes rustc without the num_core dependency. The first runner form selected no tests; I am selecting the Cargo integration target directly.
+Changed the guide helper to an isolated offline Cargo build and passed dependency paths to both rustc consumers. Formatting found one wrapped expression; it is fixed. I am checking all four guide tests.
