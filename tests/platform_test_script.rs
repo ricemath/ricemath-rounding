@@ -2,7 +2,7 @@
 //! none or two such files, then the script exits 0, 1 and 1. Also, the emulator step of the
 //! emulated job runs before the cross test step.
 
-#![cfg(test)]
+#![cfg(all(test, unix))]
 
 use std::fs;
 use std::path::PathBuf;
