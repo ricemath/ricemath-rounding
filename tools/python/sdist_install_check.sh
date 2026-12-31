@@ -9,7 +9,22 @@ if [ $# -ge 1 ]; then
   sdist=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
 else
   sdist=$(bash "$repo/tools/python/build_sdist.sh" "$work/dist")
+  # A second run of the build gives the same archive: sorted names, fixed time, no gzip name.
+  again=$(bash "$repo/tools/python/build_sdist.sh" "$work/dist-again")
+  cmp "$sdist" "$again" || { echo "error: a second run gives another archive" >&2; exit 1; }
 fi
+# libm is vendored in the archive only: its folder and its licence are there, and git does not hold it.
+tar -tzf "$sdist" > "$work/listing.txt"
+grep -qE '/vendor/registry/libm-[^/]+/LICENSE' "$work/listing.txt" \
+  || { echo "error: the source package has no licence of libm under vendor/registry" >&2; exit 1; }
+grep -qE '/vendor/registry/libm-[^/]+/src/' "$work/listing.txt" \
+  || { echo "error: the source package has no libm folder under vendor/registry" >&2; exit 1; }
+if [ -n "$(git -C "$repo" ls-files -- vendor/registry)" ]; then
+  echo "error: libm is in git under vendor/registry" >&2
+  exit 1
+fi
+grep -qE -- '^---- libm [^ ]+ \(MIT\) ----$' "$repo/NOTICE" \
+  || { echo "error: NOTICE does not name libm (MIT)" >&2; exit 1; }
 if tar -tzf "$sdist" | grep -E '\.(so|dylib|dll)$'; then
   echo "error: the source package holds a built library" >&2
   exit 1

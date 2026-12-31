@@ -30,6 +30,17 @@ rm -rf "$root/python/pyrmathrounding/_lib"
 find "$root" \( -name '*.pyc' -o -name '*.so' -o -name '*.dylib' -o -name '*.dll' -o -name '*.a' -o -name '*.lib' \) -delete
 
 cp tools/python/sdist_setup.py "$root/setup.py"
+# libm is not in git: the stage vendors the registry crates of Cargo.lock, offline, with the normal CARGO_HOME.
+# The stage alone replaces crates.io by that folder; num_core stays the path patch of Cargo.toml.
+(cd "$root" && cargo vendor --offline --locked --versioned-dirs vendor/registry > /dev/null)
+cat >> "$root/.cargo/config.toml" <<'TOML'
+
+[source.crates-io]
+replace-with = "vendored-sources"
+
+[source.vendored-sources]
+directory = "vendor/registry"
+TOML
 # Root metadata: the project table of python/pyproject.toml, with the paths of the source package.
 sed -e 's|^readme = .*|readme = "python/README.md"|' python/pyproject.toml > "$root/pyproject.toml"
 cat >> "$root/pyproject.toml" <<'TOML'

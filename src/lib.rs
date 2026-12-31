@@ -1,5 +1,7 @@
 //! Decimal rounding of f32 and f64 with a stated rule: decimal places, significant figures, multiples and integer division, with seven modes that include banker's rounding, on the exact binary value or on the shortest decimal text. `no_std`, no allocation.
 //!
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
+//!
 //! The seed has `round_decimals`, types `Mode` and `Reading`. `PLAN.md` lists the functions that follow.
 //!
 //! For a system without the standard library, add this line to `Cargo.toml`:
@@ -19,6 +21,7 @@ mod float;
 mod format;
 mod mode;
 mod multiple;
+mod number;
 
 pub use decimals::{MAX_DECIMALS, round_decimals};
 pub use error::Error;
@@ -27,3 +30,4 @@ pub use float::Float;
 pub use format::{write_fixed, write_scientific};
 pub use mode::{Mode, Reading};
 pub use multiple::{divide_rounded, round_to_multiple};
+pub use number::{ExactNumber, Fraction};
