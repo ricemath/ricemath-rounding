@@ -54,7 +54,7 @@ Subnormal inputs are valid; coarse rounding can give signed zero.
 Rounding returns a binary float, so it does not keep trailing zeros.
 A second rounding with an exact reading and a directed mode can change it again.
 Keep input and output units the same.
-The limits and edge rules come from [the specification](../../spec/decimals.yaml).
+The limits and edge rules come from [the specification](../../spec/round_decimals.yaml).
 
 ## Related
 

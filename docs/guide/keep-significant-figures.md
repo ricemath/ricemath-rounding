@@ -52,7 +52,7 @@ An `f32` input has already lost digits that promotion to `f64` cannot restore.
 Repeated rounding with `Exact` and a directed mode can change the result.
 This function does not calculate a measurement uncertainty.
 Keep all measurements in the same unit before a calculation.
-See [the specification](../../spec/figures.yaml) for the range and edge rules.
+See [the specification](../../spec/round_significant.yaml) for the range and edge rules.
 
 ## Related
 

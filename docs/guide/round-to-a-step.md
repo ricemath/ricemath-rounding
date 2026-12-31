@@ -50,7 +50,7 @@ Do not replace this call with float division followed by multiplication.
 An `f32` step can differ from an `f64` step before the call.
 Zero keeps its sign; subnormal values and steps are valid.
 NaN, infinity, zero steps and negative steps are errors.
-See [the specification](../../spec/multiple.yaml) for these rules.
+See [the specification](../../spec/round_to_multiple.yaml) for these rules.
 
 ## Related
 
