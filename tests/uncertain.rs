@@ -2,9 +2,8 @@
 #![cfg(test)]
 
 use ricemath_rounding::{
-    Measured, Mode, Reading, UncertainError, PropagationError, round_decimals,
-    round_decimals_u, round_significant, round_significant_u, round_to_multiple,
-    round_to_multiple_u,
+    Measured, Mode, PropagationError, Reading, UncertainError, round_decimals, round_decimals_u,
+    round_significant, round_significant_u, round_to_multiple, round_to_multiple_u,
 };
 
 #[test]
@@ -17,7 +16,10 @@ fn constant_regions_have_the_analytic_zero_slope() {
         for (result, plain) in [
             (a, round_decimals(x.value(), 1, Mode::HalfEven, reading)),
             (b, round_significant(x.value(), 2, Mode::HalfEven, reading)),
-            (c, round_to_multiple(x.value(), 0.5, Mode::HalfEven, reading)),
+            (
+                c,
+                round_to_multiple(x.value(), 0.5, Mode::HalfEven, reading),
+            ),
         ] {
             assert_eq!(result.value.to_bits(), plain.unwrap().to_bits());
             assert_eq!(result.std_dev, 0.0);
@@ -28,9 +30,12 @@ fn constant_regions_have_the_analytic_zero_slope() {
 #[test]
 fn measured_step_has_the_analytic_multiplier_slope() {
     let result = round_to_multiple_u(
-        Measured::new(7.1, 0.01).unwrap(), Measured::new(2.0, 0.001).unwrap(),
-        Mode::HalfEven, Reading::Exact,
-    ).unwrap();
+        Measured::new(7.1, 0.01).unwrap(),
+        Measured::new(2.0, 0.001).unwrap(),
+        Mode::HalfEven,
+        Reading::Exact,
+    )
+    .unwrap();
     assert_eq!(result.value.to_bits(), 8.0_f64.to_bits());
     assert!((result.std_dev - 0.004).abs() <= 0.004e-6);
 }
@@ -43,7 +48,10 @@ fn rounding_jumps_are_unavailable() {
         round_significant_u(x, 2, Mode::HalfEven, Reading::Exact),
         round_to_multiple_u(x, Measured::exact(0.5), Mode::HalfEven, Reading::Exact),
     ] {
-        assert!(matches!(result, Err(PropagationError::Uncertain(UncertainError::Unavailable(_)))));
+        assert!(matches!(
+            result,
+            Err(PropagationError::Uncertain(UncertainError::Unavailable(_)))
+        ));
     }
 }
 
@@ -61,6 +69,17 @@ fn exact_inputs_keep_signed_zero_and_plain_errors() {
             assert_eq!(result.std_dev, 0.0);
         }
     }
-    assert!(matches!(round_significant_u(Measured::exact(1.0), 0, Mode::HalfEven, Reading::Exact), Err(PropagationError::Plain(_))));
-    assert!(matches!(round_to_multiple_u(Measured::exact(1.0), Measured::exact(0.0), Mode::HalfEven, Reading::Exact), Err(PropagationError::Plain(_))));
+    assert!(matches!(
+        round_significant_u(Measured::exact(1.0), 0, Mode::HalfEven, Reading::Exact),
+        Err(PropagationError::Plain(_))
+    ));
+    assert!(matches!(
+        round_to_multiple_u(
+            Measured::exact(1.0),
+            Measured::exact(0.0),
+            Mode::HalfEven,
+            Reading::Exact
+        ),
+        Err(PropagationError::Plain(_))
+    ));
 }
