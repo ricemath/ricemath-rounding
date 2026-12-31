@@ -274,3 +274,8 @@ pub fn write_scientific<T: Float, W: Write>(
     }
     write!(out, "e{exponent}").map_err(|_| Error::Write)
 }
+
+#[rustfmt::skip]
+#[path = "generated/format.rs"]
+mod forms;
+pub use forms::*;

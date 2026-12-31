@@ -181,3 +181,8 @@ pub fn round_decimals<T: Float>(
     };
     digits.round(x, cut, -decimals, mode, "round_decimals")
 }
+
+#[rustfmt::skip]
+#[path = "generated/decimals.rs"]
+mod forms;
+pub use forms::*;

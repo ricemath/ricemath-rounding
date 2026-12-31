@@ -1,0 +1,2 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+round_decimals	yes	native	-	rounded	yes		2.675, 2, Mode::HalfUp, Reading::Exact	?
