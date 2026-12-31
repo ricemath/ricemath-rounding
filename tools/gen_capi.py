@@ -14,6 +14,10 @@ TYPES = {
     "usize": "size_t",
     "u8": "uint8_t",
     "Detail": "rm_rounding_detail",
+    "DoubleSlice": "rm_rounding_double_slice",
+    "IntSlice": "rm_rounding_int_slice",
+    "UintSlice": "rm_rounding_uint_slice",
+    "DoubleOutput": "rm_rounding_double_output",
 }
 
 
@@ -22,6 +26,8 @@ def c_type(rust: str) -> str:
     rust = rust.strip()
     if rust.startswith("*mut "):
         return c_type(rust.removeprefix("*mut ")) + " *"
+    if rust.startswith("*const "):
+        return "const " + c_type(rust.removeprefix("*const ")) + " *"
     return TYPES[rust]
 
 
@@ -54,6 +60,14 @@ def header() -> str:
         "} rm_rounding_detail;",
         "",
     ]
+    for name in ("DoubleSlice", "IntSlice", "UintSlice", "DoubleOutput"):
+        layout = re.search(rf"pub struct {name} \{{(.*?)\n\}}", source, re.DOTALL)
+        if layout is None:
+            raise ValueError(f"missing {name} layout")
+        lines.append(f"typedef struct {c_type(name)} {{")
+        for field, rust in re.findall(r"pub (\w+): ([^,]+),", layout[1]):
+            lines.append(f"    {c_type(rust)} {field};")
+        lines.extend([f"}} {c_type(name)};", ""])
     exports = re.findall(
         r'pub unsafe extern "C" fn (rm_rounding_\w+)\((.*?)\) -> i32', source, re.DOTALL,
     )

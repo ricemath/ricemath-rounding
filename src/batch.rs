@@ -1,7 +1,7 @@
 //! Scalar batch calls with caller-owned output.
 
-use core::fmt;
 use crate::{Error, Mode, Reading};
+use core::fmt;
 
 /// The first failed row, or a slice length error before any row is written.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -26,20 +26,33 @@ impl core::error::Error for BatchError {}
 fn lengths(expected: usize, lengths: [(&'static str, usize); 4]) -> Result<(), BatchError> {
     for (name, found) in lengths {
         if found != expected {
-            return Err(BatchError { index: None, error: Error::Length { name, expected, found } });
+            return Err(BatchError {
+                index: None,
+                error: Error::Length {
+                    name,
+                    expected,
+                    found,
+                },
+            });
         }
     }
     Ok(())
 }
 
-fn store(results: impl Iterator<Item = Result<f64, Error>>, out: &mut [f64]) -> Result<(), BatchError> {
+fn store(
+    results: impl Iterator<Item = Result<f64, Error>>,
+    out: &mut [f64],
+) -> Result<(), BatchError> {
     let mut first = Ok(());
     for (index, (result, dest)) in results.zip(out).enumerate() {
         *dest = match result {
             Ok(value) => value,
             Err(error) => {
                 if first.is_ok() {
-                    first = Err(BatchError { index: Some(index), error });
+                    first = Err(BatchError {
+                        index: Some(index),
+                        error,
+                    });
                 }
                 f64::NAN
             }
@@ -71,8 +84,23 @@ pub fn round_decimals_batch(
     reading: &[Reading],
     out: &mut [f64],
 ) -> Result<(), BatchError> {
-    lengths(x.len(), [("decimals", decimals.len()), ("mode", mode.len()), ("reading", reading.len()), ("out", out.len())])?;
-    store(x.iter().zip(decimals).zip(mode).zip(reading).map(|(((&x, &arg), &mode), &reading)| crate::round_decimals(x, arg, mode, reading)), out)
+    lengths(
+        x.len(),
+        [
+            ("decimals", decimals.len()),
+            ("mode", mode.len()),
+            ("reading", reading.len()),
+            ("out", out.len()),
+        ],
+    )?;
+    store(
+        x.iter()
+            .zip(decimals)
+            .zip(mode)
+            .zip(reading)
+            .map(|(((&x, &arg), &mode), &reading)| crate::round_decimals(x, arg, mode, reading)),
+        out,
+    )
 }
 
 /// Calls [`crate::round_significant`] for each row with exactly the scalar result bits.
@@ -98,8 +126,23 @@ pub fn round_significant_batch(
     reading: &[Reading],
     out: &mut [f64],
 ) -> Result<(), BatchError> {
-    lengths(x.len(), [("figures", figures.len()), ("mode", mode.len()), ("reading", reading.len()), ("out", out.len())])?;
-    store(x.iter().zip(figures).zip(mode).zip(reading).map(|(((&x, &arg), &mode), &reading)| crate::round_significant(x, arg, mode, reading)), out)
+    lengths(
+        x.len(),
+        [
+            ("figures", figures.len()),
+            ("mode", mode.len()),
+            ("reading", reading.len()),
+            ("out", out.len()),
+        ],
+    )?;
+    store(
+        x.iter()
+            .zip(figures)
+            .zip(mode)
+            .zip(reading)
+            .map(|(((&x, &arg), &mode), &reading)| crate::round_significant(x, arg, mode, reading)),
+        out,
+    )
 }
 
 /// Calls [`crate::round_to_multiple`] for each row with exactly the scalar result bits.
@@ -125,6 +168,21 @@ pub fn round_to_multiple_batch(
     reading: &[Reading],
     out: &mut [f64],
 ) -> Result<(), BatchError> {
-    lengths(x.len(), [("step", step.len()), ("mode", mode.len()), ("reading", reading.len()), ("out", out.len())])?;
-    store(x.iter().zip(step).zip(mode).zip(reading).map(|(((&x, &arg), &mode), &reading)| crate::round_to_multiple(x, arg, mode, reading)), out)
+    lengths(
+        x.len(),
+        [
+            ("step", step.len()),
+            ("mode", mode.len()),
+            ("reading", reading.len()),
+            ("out", out.len()),
+        ],
+    )?;
+    store(
+        x.iter()
+            .zip(step)
+            .zip(mode)
+            .zip(reading)
+            .map(|(((&x, &arg), &mode), &reading)| crate::round_to_multiple(x, arg, mode, reading)),
+        out,
+    )
 }
