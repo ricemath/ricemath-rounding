@@ -12,17 +12,42 @@ fn root() -> PathBuf {
 
 #[cfg(test)]
 fn check_block(name: &str, lines: &[&str]) -> Result<(), String> {
-    let inputs: Vec<_> = lines.iter().filter(|line| line.starts_with("Input:")).collect();
-    let has = |prefix: &str| lines.iter().any(|line| line.starts_with(prefix) && line.len() > prefix.len());
-    let examples = lines.iter().filter(|line| line.starts_with("- ") && line.contains(" -> ")).count();
-    let valid_name = !name.is_empty() && name.bytes().all(|c| c.is_ascii_lowercase() || c == b'_' || c.is_ascii_digit());
-    if !valid_name || inputs.is_empty() || inputs.iter().any(|line| !line.contains(" | range: ") || !line.contains(" | unit: ")) {
-        return Err(format!("{name}: missing input unit or range, or invalid name"));
+    let inputs: Vec<_> = lines
+        .iter()
+        .filter(|line| line.starts_with("Input:"))
+        .collect();
+    let has = |prefix: &str| {
+        lines
+            .iter()
+            .any(|line| line.starts_with(prefix) && line.len() > prefix.len())
+    };
+    let examples = lines
+        .iter()
+        .filter(|line| line.starts_with("- ") && line.contains(" -> "))
+        .count();
+    let valid_name = !name.is_empty()
+        && name
+            .bytes()
+            .all(|c| c.is_ascii_lowercase() || c == b'_' || c.is_ascii_digit());
+    if !valid_name
+        || inputs.is_empty()
+        || inputs
+            .iter()
+            .any(|line| !line.contains(" | range: ") || !line.contains(" | unit: "))
+    {
+        return Err(format!(
+            "{name}: missing input unit or range, or invalid name"
+        ));
     }
     if !has("Formula:") || !has("Result:") || !has("Errors:") || examples < 3 {
-        return Err(format!("{name}: missing formula, result, errors or three worked values"));
+        return Err(format!(
+            "{name}: missing formula, result, errors or three worked values"
+        ));
     }
-    if !["Source:", "Derivation:", "Definition:"].iter().any(|prefix| has(prefix)) {
+    if !["Source:", "Derivation:", "Definition:"]
+        .iter()
+        .any(|prefix| has(prefix))
+    {
         return Err(format!("{name}: missing source, derivation or definition"));
     }
     Ok(())
@@ -78,17 +103,30 @@ fn public_names(directory: &Path) -> Result<BTreeSet<String>, Box<dyn std::error
             names.extend(public_names(&path)?);
         } else if path.extension().is_some_and(|extension| extension == "rs") {
             let text = fs::read_to_string(path)?;
-            let words: Vec<_> = text.split(|c: char| !c.is_alphanumeric() && c != '_' && c != '(' && c != ')').filter(|word| !word.is_empty()).collect();
+            let words: Vec<_> = text
+                .split(|c: char| !c.is_alphanumeric() && c != '_' && c != '(' && c != ')')
+                .filter(|word| !word.is_empty())
+                .collect();
             for (index, word) in words.iter().enumerate() {
-                if *word != "pub" { continue; }
+                if *word != "pub" {
+                    continue;
+                }
                 let mut tail = words.iter().skip(index + 1);
                 let mut next = tail.next();
-                while next.is_some_and(|word| matches!(*word, "const" | "async" | "unsafe" | "extern" | "C")) {
+                while next.is_some_and(|word| {
+                    matches!(*word, "const" | "async" | "unsafe" | "extern" | "C")
+                }) {
                     next = tail.next();
                 }
                 if next == Some(&"fn") {
                     if let Some(identifier) = tail.next() {
-                        names.insert(identifier.split('(').next().unwrap_or(identifier).to_owned());
+                        names.insert(
+                            identifier
+                                .split('(')
+                                .next()
+                                .unwrap_or(identifier)
+                                .to_owned(),
+                        );
                     }
                 }
             }
@@ -120,7 +158,10 @@ fn money_list_has_no_existing_public_function() -> Result<(), Box<dyn std::error
         eprintln!("money list is absent from the unpacked package; repository check skipped");
         return Ok(());
     }
-    check_list(&fs::read_to_string(path)?, &public_names(&root().join("src"))?)?;
+    check_list(
+        &fs::read_to_string(path)?,
+        &public_names(&root().join("src"))?,
+    )?;
     Ok(())
 }
 
@@ -134,8 +175,16 @@ fn money_list_rejects_missing_worked_value() {
 #[test]
 fn money_list_rejects_other_bad_blocks() {
     assert!(check_list(sample(), &BTreeSet::new()).is_ok());
-    for removed in [" | range: 0..=10", " | unit: minor units", "Formula: result = amount", "Definition: identity"] {
-        assert!(check_list(&sample().replace(removed, ""), &BTreeSet::new()).is_err(), "accepted missing {removed}");
+    for removed in [
+        " | range: 0..=10",
+        " | unit: minor units",
+        "Formula: result = amount",
+        "Definition: identity",
+    ] {
+        assert!(
+            check_list(&sample().replace(removed, ""), &BTreeSet::new()).is_err(),
+            "accepted missing {removed}"
+        );
     }
     let duplicate = format!("{}{}", sample(), sample());
     assert!(check_list(&duplicate, &BTreeSet::new()).is_err());
@@ -143,7 +192,11 @@ fn money_list_rejects_other_bad_blocks() {
     assert!(check_list(sample(), &existing).is_err());
     let mut oversized = "## Part 1: Too many\n".to_owned();
     for index in 0..15 {
-        oversized.push_str(&sample().replace("## Part 1: Sample\n", "").replace("example_amount", &format!("amount_{index}")));
+        oversized.push_str(
+            &sample()
+                .replace("## Part 1: Sample\n", "")
+                .replace("example_amount", &format!("amount_{index}")),
+        );
     }
     assert!(check_list(&oversized, &BTreeSet::new()).is_err());
 }
