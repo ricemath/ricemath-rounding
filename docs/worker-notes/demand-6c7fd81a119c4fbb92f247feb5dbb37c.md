@@ -7,3 +7,4 @@ Generated formatter ratio forms do not compile: W has no retained generic declar
 A second generator failure omits Reading imports for round_decimals and round_significant. Disabled those ratio forms with reasons. The multiple ratio form compiles; update API readers from generated declarations without a name list.
 All four manifests pass the generator check. Fixed an integer inference error in the added comparison test. Run the rounding fixtures, API compatibility tests, generated tests and required lint commands.
 Clippy, formatting, Ruff and lint-standard checks pass. The new manifest test must use --check, because --complete requires the forbidden joined manifest. Check the four module lists directly instead.
+The new five-test suite and C fixture suite pass. The focused Go API and fixture checks pass in the Go module; the cgo package needs a release C archive and is outside this reader change. Regression and no-default-feature checks are running.
