@@ -12,10 +12,12 @@ const UP: i32 = 3;
 const EXACT: i32 = 0;
 const TWO_53: i64 = 1 << 53;
 
+#[cfg(test)]
 fn ratio(num: i64, den: i64) -> Ratio {
     Ratio { num, den }
 }
 
+#[cfg(test)]
 fn by_ratio(x: Ratio, step: Ratio, mode: i32) -> (i32, Detail, Ratio) {
     let mut out = ratio(-7, -7);
     let mut info = Detail::default();
@@ -26,6 +28,7 @@ fn by_ratio(x: Ratio, step: Ratio, mode: i32) -> (i32, Detail, Ratio) {
     (status, info, out)
 }
 
+#[cfg(test)]
 fn by_i64(x: i64, step: i64) -> (i32, Detail, Ratio) {
     let mut out = ratio(-7, -7);
     let mut info = Detail::default();
@@ -36,6 +39,13 @@ fn by_i64(x: i64, step: i64) -> (i32, Detail, Ratio) {
     (status, info, out)
 }
 
+/// The value of a small ratio.
+#[cfg(test)]
+fn value(r: Ratio) -> f64 {
+    f64::from(i32::try_from(r.num).unwrap()) / f64::from(i32::try_from(r.den).unwrap())
+}
+
+#[cfg(test)]
 fn plain(x: f64, step: f64) -> f64 {
     let mut out = 0.0;
     // SAFETY: out is aligned and writable; detail is null.
@@ -50,7 +60,7 @@ fn plain(x: f64, step: f64) -> f64 {
 fn ratio_form_matches_the_plain_function() {
     let (status, _, out) = by_ratio(ratio(15, 2), ratio(1, 2), FLOOR);
     assert_eq!((status, out.num, out.den), (0, 15, 2));
-    assert!((out.num as f64 / out.den as f64 - plain(7.5, 0.5)).abs() < f64::EPSILON);
+    assert!((value(out) - plain(7.5, 0.5)).abs() < f64::EPSILON);
     let (status, _, out) = by_ratio(ratio(-15, 2), ratio(1, 2), FLOOR);
     assert_eq!((status, out.num, out.den), (0, -15, 2));
 }
@@ -59,7 +69,7 @@ fn ratio_form_matches_the_plain_function() {
 fn integer_form_matches_the_plain_function() {
     let (status, _, out) = by_i64(7, 2);
     assert_eq!((status, out.num, out.den), (0, 6, 1));
-    assert!((out.num as f64 - plain(7.0, 2.0)).abs() < f64::EPSILON);
+    assert!((value(out) - plain(7.0, 2.0)).abs() < f64::EPSILON);
 }
 
 #[test]
@@ -86,7 +96,7 @@ fn a_result_that_does_not_fit_is_an_error() {
 
 #[test]
 fn a_value_above_the_range_of_f32_is_an_error() {
-    let big = 1e39_f64 as f32;
+    let big = f32::INFINITY; // the C value of a double above the range of `f32`
     let mut out = 0.0_f32;
     let mut info = Detail::default();
     // SAFETY: out and info are aligned, writable and disjoint.

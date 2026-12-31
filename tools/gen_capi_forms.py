@@ -82,8 +82,8 @@ def text() -> str:
         pairs = parameters(source, name)
         parts += [function(name, form, pairs) for form in ("ratio", "i64")]
     raw = "\n".join(parts)
-    done = subprocess.run(  # noqa: S603
-        ["rustfmt", "--edition", "2024", "--emit", "stdout"],  # noqa: S607
+    done = subprocess.run(
+        ["rustfmt", "--edition", "2024", "--emit", "stdout"],
         input=raw, capture_output=True, text=True, check=True,
     )
     return done.stdout.removeprefix("<stdin>:\n\n") if done.stdout.startswith("<stdin>") else done.stdout
