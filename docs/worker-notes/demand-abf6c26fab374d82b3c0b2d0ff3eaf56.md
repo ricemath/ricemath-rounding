@@ -8,3 +8,4 @@ The regression failed before the extraction change and passed after it. mw-test 
 Formatting, workspace Clippy with denied warnings, lint standard v1 with self-test, and Ruff all passed. The C README now shows the float form and its output as well as integer and ratio forms.
 The published complete C example compiled, printed 2.68, and matched its expected output. API name, Rust number form, wasm, PHP, Kotlin, and shared language coverage checks passed. Added direct ratio-input checks for 2^53 + 1; Swift coverage and final focused reruns are in progress.
 The added direct ratio test found a real gap: {2^53 + 1, 1} silently rounded while the i64 form refused it. I will fix generated C ratio input validation and rerun the focused tests.
+Generated ratio wrappers now reject unrepresentable integral ratios before conversion. Swift coverage also found missing page reasons for the two deferred C forms; I will add those reasons and rerun its focused coverage tests.
