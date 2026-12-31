@@ -58,7 +58,7 @@
      "b": 2,
      "mode": "half_even"
     },
-    "result": null
+    "result": 4
    },
    "source": "derivation"
   },
@@ -114,7 +114,7 @@
      "mode": "half_even",
      "reading": "shortest"
     },
-    "result": null
+    "result": 2.68
    },
    "source": "derivation"
   },
@@ -169,7 +169,7 @@
      "mode": "half_even",
      "reading": "exact"
     },
-    "result": null
+    "result": 1200.0
    },
    "source": "derivation"
   },
@@ -225,7 +225,7 @@
      "mode": "half_even",
      "reading": "exact"
     },
-    "result": null
+    "result": 5.0
    },
    "source": "derivation"
   },
@@ -281,7 +281,7 @@
      "mode": "half_even",
      "reading": "exact"
     },
-    "result": null
+    "result": "2"
    },
    "source": "derivation"
   },
@@ -336,7 +336,7 @@
      "mode": "half_even",
      "reading": "exact"
     },
-    "result": null
+    "result": "5e-1"
    },
    "source": "derivation"
   }
