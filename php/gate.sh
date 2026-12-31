@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Gate of the PHP package: generated declarations, syntax, tests and the example of the page.
 set -euo pipefail
-command -v php >/dev/null 2>&1 || { echo "SKIPPED: PHP: php is not installed, nothing was tested"; exit 0; }
+command -v php >/dev/null 2>&1 || { echo "MISSING TOOL: php"; exit 1; }
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 php -r 'if (PHP_VERSION_ID < 80200) { fwrite(STDERR, "ERROR: PHP 8.2 or later is required, found " . PHP_VERSION . "\n"); exit(1); }'
-php -r 'if (!extension_loaded("ffi")) { fwrite(STDERR, "ERROR: the PHP extension ffi is not loaded\n"); exit(1); }'
+php -r 'if (!extension_loaded("ffi")) { fwrite(STDERR, "MISSING TOOL: php:ffi\n"); exit(1); }'
 
 python3 -I tools/gen_php.py --check
 

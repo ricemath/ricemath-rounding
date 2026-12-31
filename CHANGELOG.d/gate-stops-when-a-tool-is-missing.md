@@ -1,0 +1,1 @@
+- A missing tool now stops the gate: MISSING TOOL: name, exit 1 (one check at the start of the gate).

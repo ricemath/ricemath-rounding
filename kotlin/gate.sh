@@ -2,9 +2,9 @@
 # Gate of the Kotlin package: build the C library, compile Java and Kotlin, run the tests and the page example.
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")/.."
-command -v kotlinc >/dev/null 2>&1 || { echo "SKIPPED: Kotlin: kotlinc is not installed, nothing was tested"; exit 0; }
+command -v kotlinc >/dev/null 2>&1 || { echo "MISSING TOOL: kotlinc"; exit 1; }
 for tool in javac java gcc; do
-  command -v "$tool" >/dev/null 2>&1 || { echo "ERROR: required Kotlin tool $tool is not installed"; exit 1; }
+  command -v "$tool" >/dev/null 2>&1 || { echo "MISSING TOOL: $tool"; exit 1; }
 done
 KHOME="$(dirname "$(dirname "$(readlink -f "$(command -v kotlinc)")")")"
 STDLIB="$KHOME/lib/kotlin-stdlib.jar"
