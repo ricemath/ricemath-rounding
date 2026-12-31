@@ -73,6 +73,10 @@ See [docs/pages/functions.md](docs/pages/functions.md) for each function, with p
 See [docs/pages/examples.md](docs/pages/examples.md) for three examples from daily work, with output.
 See the [task guides](docs/guide/index.md) to choose a function for your task.
 
+Each function `name` takes `f64`. `name_f32` takes `f32` and rounds one time. `name_u` takes measured numbers. `name_ratio` takes integers and exact ratios. A ratio result is exact when its calculation fits the exact integer fraction; otherwise the function returns an overflow error. A 64-bit integer that `f64` cannot hold is an error. The complete list is in `docs/number-forms.tsv`.
+
+For example, `round_decimals(1.25, 1, Mode::HalfEven, Reading::Exact)` gives `1.2`; `round_decimals_f32(1.25_f32, 1, Mode::HalfEven, Reading::Exact)` gives `1.2_f32`; `round_to_multiple_u(7.0, 2.0, Mode::HalfEven, Reading::Exact)` gives `8.0`; and `round_to_multiple_ratio((7, 1), (2, 1), Mode::HalfEven, Reading::Exact)` gives `8.0`.
+
 ## Other languages
 
 All functions have C exports. See [the C API guide](docs/c-api.md) for build steps and errors.
