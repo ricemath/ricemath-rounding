@@ -1,4 +1,6 @@
-//! Task guides contain complete Rust and Python examples with checked results.
+//! Given the guide index, when checked, then it links to at least four complete guides.
+//! Given each guide, when its Rust and Python programs run, then all results match.
+//! Given a wrong result in either language, when run, then an assertion fails.
 
 #![cfg(test)]
 
@@ -14,6 +16,11 @@ fn guide_root() -> Option<PathBuf> {
         eprintln!("guide checks skipped: docs is absent from this package");
         return None;
     }
+    let readme = fs::read_to_string(root.join("README.md")).expect("README");
+    let link = readme
+        .find("](docs/guide/index.md)")
+        .expect("README guide link");
+    assert!(link > readme.find("## Install").expect("installation heading"));
     Some(root.join("docs/guide"))
 }
 
@@ -47,6 +54,18 @@ fn index_links_to_complete_task_guides() {
             assert!(page.contains(part), "{name} lacks {part}");
         }
         assert!(page.lines().count() <= 70, "{name} exceeds 70 lines");
+        check_links(&folder, &page);
+    }
+    check_links(&folder, &index);
+}
+
+/// Resolve local page links relative to their page folder.
+#[cfg(test)]
+fn check_links(folder: &Path, page: &str) {
+    for tail in page.split("](").skip(1) {
+        let link = tail.split(')').next().expect("link target");
+        let file = link.split('#').next().expect("file target");
+        assert!(folder.join(file).is_file(), "missing link target: {link}");
     }
 }
 
@@ -96,6 +115,39 @@ fn library() -> &'static Path {
     })
 }
 
+/// Build the C boundary for Python checks in a fresh checkout too.
+#[cfg(test)]
+fn c_library() -> &'static Path {
+    static LIBRARY: OnceLock<PathBuf> = OnceLock::new();
+    LIBRARY.get_or_init(|| {
+        let folder = library().parent().expect("library folder");
+        let output = folder.join(format!(
+            "{}ricemath_rounding_capi{}",
+            std::env::consts::DLL_PREFIX,
+            std::env::consts::DLL_SUFFIX
+        ));
+        let built = Command::new("rustc")
+            .args([
+                "--edition=2024",
+                "--crate-type=cdylib",
+                "--crate-name=ricemath_rounding_capi",
+                "--extern",
+            ])
+            .arg(format!("ricemath_rounding={}", library().display()))
+            .arg(Path::new(env!("CARGO_MANIFEST_DIR")).join("capi/src/lib.rs"))
+            .arg("-o")
+            .arg(&output)
+            .output()
+            .expect("C library build runs");
+        assert!(
+            built.status.success(),
+            "{}",
+            String::from_utf8_lossy(&built.stderr)
+        );
+        output
+    })
+}
+
 /// Run the exact page text. Assertions on the page check its stated results.
 #[cfg(test)]
 fn run_program(language: &str, code: &str, label: &str) -> Output {
@@ -104,6 +156,7 @@ fn run_program(language: &str, code: &str, label: &str) -> Output {
         return Command::new("python3")
             .args(["-B", "-c", code])
             .env("PYTHONPATH", root.join("python"))
+            .env("RICEMATH_ROUNDING_LIB", c_library())
             .current_dir(root)
             .output()
             .expect("Python runs");
