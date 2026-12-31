@@ -21,7 +21,6 @@ require_tools python3 cargo rustc rustup gcc g++ cc node npm tsc eslint prettier
   node-module:typescript-eslint node-module:@types/node || exit 1
 export RICEMATH_REPO_TESTS=1
 
-
 # A review names the base commit of the change: the steps of the languages that the change does not
 # touch are left out first. When a step of this shorter gate fails, the whole gate decides.
 if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
@@ -35,7 +34,6 @@ if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
 fi
 export CARGO_NET_OFFLINE=true
 J="-j 2"
-
 
 step() { printf '\n== %s\n' "$*"; }
 

@@ -52,5 +52,5 @@ rm "$T/bin/golangci-lint"
 code=0
 out=$(run go) || code=$?
 [ "$code" -eq 1 ] || fail "a missing tool must exit 1, got $code"
-case $out in *"golangci-lint is not installed"*) ;; *) fail "the missing tool is not named: $out" ;; esac
+case $out in *"MISSING TOOL: golangci-lint"*) ;; *) fail "the missing tool is not named: $out" ;; esac
 echo "lint_script: all cases pass"

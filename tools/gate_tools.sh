@@ -11,11 +11,7 @@ require_tools() {
       R:*) Rscript --vanilla -e 'quit(status = !requireNamespace(commandArgs(TRUE)[1], quietly = TRUE))' "${t#R:}" >/dev/null 2>&1 && found=1 ;;
       rust-target:*)
         installed=$(rustup target list --installed 2>/dev/null) || installed=""
-        [[ $'
-'"$installed"$'
-' == *$'
-'"${t#rust-target:}"$'
-'* ]] && found=1 ;;
+        [[ $'\n'"$installed"$'\n' == *$'\n'"${t#rust-target:}"$'\n'* ]] && found=1 ;;
       node-module:*) [ -d "${JS_TOOLS}/node_modules/${t#node-module:}" ] && found=1 ;;
       aunit.gpr)
         for d in ${project_dirs//:/ } /usr/share/gpr /usr/local/share/gpr "$HOME/.local/share/gpr"; do
