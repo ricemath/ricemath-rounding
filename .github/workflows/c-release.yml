@@ -35,32 +35,64 @@ jobs:
             os: ubuntu-24.04
             shared: so
             static: a
+            level: baseline
           - target: aarch64-unknown-linux-gnu
             os: ubuntu-24.04-arm
             shared: so
             static: a
+            level: baseline
           - target: x86_64-apple-darwin
             os: macos-15-intel
             shared: dylib
             static: a
+            level: baseline
           - target: aarch64-apple-darwin
             os: macos-15
             shared: dylib
             static: a
+            level: baseline
           - target: x86_64-pc-windows-msvc
             os: windows-2025
             shared: dll
             static: lib
+            level: baseline
           - target: aarch64-pc-windows-msvc
             os: windows-11-arm
             shared: dll
             static: lib
+            level: baseline
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-24.04
+            shared: so
+            static: a
+            level: x86-64-v3
+            rustflags: -C target-cpu=x86-64-v3 -C target-feature=-fma
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-24.04
+            shared: so
+            static: a
+            level: x86-64-v4
+            rustflags: -C target-cpu=x86-64-v4 -C target-feature=-fma
+          - target: x86_64-pc-windows-msvc
+            os: windows-2025
+            shared: dll
+            static: lib
+            level: x86-64-v3
+            rustflags: -C target-cpu=x86-64-v3 -C target-feature=-fma
+          - target: x86_64-pc-windows-msvc
+            os: windows-2025
+            shared: dll
+            static: lib
+            level: x86-64-v4
+            rustflags: -C target-cpu=x86-64-v4 -C target-feature=-fma
     runs-on: ${{ matrix.os }}
     defaults:
       run:
         shell: bash
     env:
       TARGET: ${{ matrix.target }}
+      LEVEL: ${{ matrix.level }}
+      RUSTFLAGS: ${{ matrix.rustflags }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
@@ -69,6 +101,20 @@ jobs:
           targets: ${{ matrix.target }}
       - name: Fetch locked dependencies before the offline build
         run: cargo fetch --locked --target "$TARGET"
+      - name: Replay the fixtures on this build
+        run: |
+          mkdir -p notes
+          ok=yes
+          if [[ "$LEVEL" == x86-64-v3 ]]; then
+            for f in avx2 bmi2 fma; do grep -qw "$f" /proc/cpuinfo || ok=no; done
+          elif [[ "$LEVEL" == x86-64-v4 ]]; then
+            for f in avx512f avx512bw avx512dq avx512vl; do grep -qw "$f" /proc/cpuinfo || ok=no; done
+          fi
+          if [[ "$ok" == yes ]]; then
+            cargo test --offline --locked --release --target "$TARGET" -p "$LIB_CAPI_PACKAGE" --test fixtures
+          else
+            echo "The ${TARGET} ${LEVEL} archive was built but not run: the build machine has no such processor level." > "notes/${TARGET}-${LEVEL}.txt"
+          fi
       - name: Build the C libraries
         run: cargo build --offline --locked --release --target "$TARGET" -p "$LIB_CAPI_PACKAGE"
       - name: Name the library files
@@ -80,6 +126,7 @@ jobs:
         run: |
           version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' capi/Cargo.toml)
           package="${LIB_CAPI_PACKAGE}-${version}-${TARGET}"
+          if [[ "$LEVEL" != baseline ]]; then package="${package}-${LEVEL}"; fi
           echo "PACKAGE=$package" >> "$GITHUB_ENV"
           mkdir -p "$package/include" "$package/lib" dist
           cp capi/include/"$LIB_HEADER" "$package/include/"
@@ -195,8 +242,10 @@ jobs:
           done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: c-archive-${{ matrix.target }}
-          path: dist/*
+          name: c-archive-${{ matrix.target }}-${{ matrix.level }}
+          path: |
+            dist/*
+            notes/*
           if-no-files-found: error
 
   release:
@@ -214,6 +263,8 @@ jobs:
           pattern: c-archive-*
           merge-multiple: true
           path: dist
+      - name: Move the notes
+        run: mkdir -p notes && { mv dist/*.txt notes/ 2>/dev/null || true; }
       - name: Check the tag, archive set and checksums
         shell: bash
         run: |
@@ -228,8 +279,15 @@ jobs:
             if [[ "$target" == *windows* ]]; then extension=zip; fi
             test -s "${LIB_CAPI_PACKAGE}-${version}-${target}.${extension}"
           done
+          for target in x86_64-unknown-linux-gnu x86_64-pc-windows-msvc; do
+            extension=tar.gz
+            if [[ "$target" == *windows* ]]; then extension=zip; fi
+            for level in x86-64-v3 x86-64-v4; do
+              test -s "${LIB_CAPI_PACKAGE}-${version}-${target}-${level}.${extension}"
+            done
+          done
           archives=(*.tar.gz *.zip)
-          test "${#archives[@]}" -eq 6
+          test "${#archives[@]}" -eq 10
           sha256sum *.tar.gz *.zip > SHA256SUMS
           sha256sum -c SHA256SUMS
       - name: Parts list
@@ -250,5 +308,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release view "$GITHUB_REF_NAME" || gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes 'Prebuilt C libraries. Verify the archives with SHA256SUMS.'
+          text='Prebuilt C libraries. Verify the archives with SHA256SUMS. The archive without a level name is the normal one; use it unless you know your processor level.'
+          for note in notes/*.txt; do [ -f "$note" ] && text="$text"$'\n'"$(cat "$note")"; done
+          gh release view "$GITHUB_REF_NAME" || gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes "$text"
           gh release upload "$GITHUB_REF_NAME" dist/*.tar.gz dist/*.zip dist/SHA256SUMS dist/ricemath-rounding-capi.cdx.json --clobber
