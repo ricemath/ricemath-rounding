@@ -2,9 +2,9 @@
 # Gate of the Swift package: build the C library, build with warnings as errors, run the tests and the page example.
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")/.."
-command -v swift >/dev/null 2>&1 || { echo "SKIPPED: Swift: swift is not installed, nothing was tested"; exit 0; }
+command -v swift >/dev/null 2>&1 || { echo "MISSING TOOL: swift"; exit 1; }
 for tool in gcc python3; do
-  command -v "$tool" >/dev/null 2>&1 || { echo "ERROR: required Swift tool $tool is not installed"; exit 1; }
+  command -v "$tool" >/dev/null 2>&1 || { echo "MISSING TOOL: $tool"; exit 1; }
 done
 cargo build --release --offline --locked -p ricemath-rounding-capi
 LIB_DIR="$PWD/target/release"
