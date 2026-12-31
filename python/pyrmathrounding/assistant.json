@@ -1,0 +1,344 @@
+{
+ "library": "ricemath-rounding",
+ "groups": [
+  {
+   "id": "integers",
+   "title": "Rounding whole-number division"
+  },
+  {
+   "id": "floats",
+   "title": "Rounding a number to a float"
+  },
+  {
+   "id": "text",
+   "title": "Writing a rounded number as text"
+  }
+ ],
+ "functions": [
+  {
+   "function": "divide_rounded",
+   "summary": "Quotient of two whole numbers, rounded to a whole number with a rule you choose",
+   "other_names": [
+    "integer division",
+    "divide and round",
+    "round quotient",
+    "idiv",
+    "div"
+   ],
+   "group": "integers",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "a",
+     "unit": "1",
+     "meaning": "the dividend, a 64-bit whole number"
+    },
+    {
+     "name": "b",
+     "unit": "1",
+     "meaning": "the divisor, a 64-bit whole number, not 0"
+    },
+    {
+     "name": "mode",
+     "unit": "1",
+     "meaning": "the tie rule: half_even, half_up, half_down, up, down, ceiling or floor"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "quotient",
+     "unit": "1",
+     "meaning": "a divided by b, rounded to a whole number"
+    }
+   ],
+   "forms": [],
+   "example": {
+    "arguments": {
+     "a": 7,
+     "b": 2,
+     "mode": "half_even"
+    },
+    "result": 4
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "round_decimals",
+   "summary": "Number rounded to a chosen count of decimal places, such as cents or tens",
+   "other_names": [
+    "ROUND",
+    "ROUNDUP",
+    "ROUNDDOWN",
+    "round to places",
+    "round to cents",
+    "round to tens"
+   ],
+   "group": "floats",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "unit of the quantity",
+     "meaning": "the number to round"
+    },
+    {
+     "name": "decimals",
+     "unit": "digits",
+     "meaning": "places after the point; a negative count rounds left of the point"
+    },
+    {
+     "name": "mode",
+     "unit": "1",
+     "meaning": "the tie rule: half_even, half_up, half_down, up, down, ceiling or floor"
+    },
+    {
+     "name": "reading",
+     "unit": "1",
+     "meaning": "exact uses the stored binary value; shortest uses the shortest decimal text"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "rounded",
+     "unit": "unit of the quantity",
+     "meaning": "the rounded number"
+    }
+   ],
+   "forms": [
+    "round_decimals_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": 2.675,
+     "decimals": 2,
+     "mode": "half_even",
+     "reading": "shortest"
+    },
+    "result": 2.68
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "round_significant",
+   "summary": "Number kept to a chosen count of significant figures, such as 3 figures of a lab value",
+   "other_names": [
+    "significant digits",
+    "sig figs",
+    "round to figures",
+    "precision digits",
+    "three significant figures"
+   ],
+   "group": "floats",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "unit of the quantity",
+     "meaning": "the number to round"
+    },
+    {
+     "name": "figures",
+     "unit": "digits",
+     "meaning": "count of significant figures, 1 or more"
+    },
+    {
+     "name": "mode",
+     "unit": "1",
+     "meaning": "the tie rule: half_even, half_up, half_down, up, down, ceiling or floor"
+    },
+    {
+     "name": "reading",
+     "unit": "1",
+     "meaning": "exact uses the stored binary value; shortest uses the shortest decimal text"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "rounded",
+     "unit": "unit of the quantity",
+     "meaning": "the rounded number"
+    }
+   ],
+   "forms": [
+    "round_significant_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": 1234.5,
+     "figures": 2,
+     "mode": "half_even",
+     "reading": "exact"
+    },
+    "result": 1200.0
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "round_to_multiple",
+   "summary": "Number snapped to the nearest multiple of a step, such as 0.05 or 25",
+   "other_names": [
+    "MROUND",
+    "CEILING",
+    "FLOOR",
+    "snap to step",
+    "round to nearest multiple",
+    "round to increment"
+   ],
+   "group": "floats",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "unit of the quantity",
+     "meaning": "the number to round"
+    },
+    {
+     "name": "step",
+     "unit": "unit of the quantity",
+     "meaning": "the size of the step"
+    },
+    {
+     "name": "mode",
+     "unit": "1",
+     "meaning": "the tie rule: half_even, half_up, half_down, up, down, ceiling or floor"
+    },
+    {
+     "name": "reading",
+     "unit": "1",
+     "meaning": "exact uses the stored binary value; shortest uses the shortest decimal text"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "rounded",
+     "unit": "unit of the quantity",
+     "meaning": "the multiple of step that the rule picks"
+    }
+   ],
+   "forms": [
+    "round_to_multiple_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": 7.0,
+     "step": 5.0,
+     "mode": "half_even",
+     "reading": "exact"
+    },
+    "result": 5.0
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "write_fixed",
+   "summary": "Decimal text of a number with a fixed count of places, keeping trailing zeros",
+   "other_names": [
+    "TEXT",
+    "FIXED",
+    "toFixed",
+    "format decimal",
+    "print with places",
+    "format number text"
+   ],
+   "group": "text",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "unit of the quantity",
+     "meaning": "the number to round"
+    },
+    {
+     "name": "decimals",
+     "unit": "digits",
+     "meaning": "places after the point, 0 or more"
+    },
+    {
+     "name": "mode",
+     "unit": "1",
+     "meaning": "the tie rule: half_even, half_up, half_down, up, down, ceiling or floor"
+    },
+    {
+     "name": "reading",
+     "unit": "1",
+     "meaning": "exact uses the stored binary value; shortest uses the shortest decimal text"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "text",
+     "unit": "1",
+     "meaning": "the rounded number written as plain decimal text"
+    }
+   ],
+   "forms": [
+    "write_fixed_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": 2.5,
+     "decimals": 0,
+     "mode": "half_even",
+     "reading": "exact"
+    },
+    "result": "2"
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "write_scientific",
+   "summary": "Text of a number in scientific notation, such as 1.23e3, with chosen digits",
+   "other_names": [
+    "scientific notation",
+    "exponent form",
+    "toExponential",
+    "engineering format",
+    "print as power of ten"
+   ],
+   "group": "text",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "x",
+     "unit": "unit of the quantity",
+     "meaning": "the number to round"
+    },
+    {
+     "name": "decimals",
+     "unit": "digits",
+     "meaning": "digits after the point of the leading digit, 0 or more"
+    },
+    {
+     "name": "mode",
+     "unit": "1",
+     "meaning": "the tie rule: half_even, half_up, half_down, up, down, ceiling or floor"
+    },
+    {
+     "name": "reading",
+     "unit": "1",
+     "meaning": "exact uses the stored binary value; shortest uses the shortest decimal text"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "text",
+     "unit": "1",
+     "meaning": "the rounded number written as digits times a power of ten"
+    }
+   ],
+   "forms": [
+    "write_scientific_f32"
+   ],
+   "example": {
+    "arguments": {
+     "x": 0.5,
+     "decimals": 0,
+     "mode": "half_even",
+     "reading": "exact"
+    },
+    "result": "5e-1"
+   },
+   "source": "derivation"
+  }
+ ]
+}

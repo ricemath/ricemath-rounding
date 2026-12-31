@@ -90,6 +90,9 @@ cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
 if [ -f target/release/libricemath_rounding_capi.so ]; then python3 -I tools/check_language_functions.py --exports target/release/libricemath_rounding_capi.so; fi
 python3 -I python/tests/test_replay.py
 python3 -I python/tests/test_wheel_contract.py -v
+PYTHONPATH=python python3 tools/check_assistant.py pyrmathrounding --self-test
+PYTHONPATH=python python3 tools/check_assistant.py pyrmathrounding
+PYTHONPATH=python python3 python/tests/test_assistant.py
 if have ruff; then ruff check --config python/ruff.toml python; fi
 if have mypy; then mypy --strict python/pyrmathrounding python/tests; fi
 step "python-pure package: replay fixtures, exact types, errors, same names, wheel and source package, ruff, mypy"

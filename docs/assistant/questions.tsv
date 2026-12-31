@@ -1,0 +1,22 @@
+How do I round a price to cents?	round_decimals
+Round a measurement to two places after the point	round_decimals
+How do I round 1250 to the nearest hundred?	round_decimals
+What is the spreadsheet ROUND formula?	round_decimals
+Round a number to tens with a negative count of places	round_decimals
+Keep three significant figures of a lab result	round_significant
+How many sig figs should I keep in my answer?	round_significant
+Round to a number of significant digits	round_significant
+Snap a value to the nearest 0.05	round_to_multiple
+Round a price to the nearest quarter	round_to_multiple
+Which formula is MROUND?	round_to_multiple
+Round to the nearest multiple of 25	round_to_multiple
+Divide two whole numbers and round the answer	divide_rounded
+Integer division that rounds half to even	divide_rounded
+How do I get 7 divided by 2 as a whole number with banker's rounding?	divide_rounded
+Share a total of cents between people and round the quotient	divide_rounded
+Show a number with trailing zeros such as 1.50	write_fixed
+Print a number as text with a fixed count of decimals	write_fixed
+Format a rounded amount as text for a report	write_fixed
+Write a number in scientific notation	write_scientific
+Show a number as 1.23e3	write_scientific
+Format a number with an exponent and a chosen count of digits	write_scientific
