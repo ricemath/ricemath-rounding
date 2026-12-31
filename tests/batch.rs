@@ -58,11 +58,12 @@ fn isolated_errors_and_first_index() {
     for bad in [f64::NAN, f64::INFINITY] {
         let values = [1.25, bad, -0.0, 2.5];
         let mut out = [0.0; 4];
-        for result in [
-            round_decimals_batch(&values, &[1; 4], &modes, &readings, &mut out),
-            round_significant_batch(&values, &[2; 4], &modes, &readings, &mut out),
-            round_to_multiple_batch(&values, &[0.5; 4], &modes, &readings, &mut out),
-        ] {
+        for kind in 0..3 {
+            let result = match kind {
+                0 => round_decimals_batch(&values, &[1; 4], &modes, &readings, &mut out),
+                1 => round_significant_batch(&values, &[2; 4], &modes, &readings, &mut out),
+                _ => round_to_multiple_batch(&values, &[0.5; 4], &modes, &readings, &mut out),
+            };
             assert_eq!(
                 result,
                 Err(BatchError {
@@ -73,10 +74,10 @@ fn isolated_errors_and_first_index() {
                     }
                 })
             );
+            assert_eq!(out.get(1).map(|x| x.to_bits()), Some(f64::NAN.to_bits()));
+            assert_eq!(out.get(2).map(|x| x.to_bits()), Some((-0.0_f64).to_bits()));
+            assert_eq!(out.get(3).copied(), Some(2.5));
         }
-        assert_eq!(out.get(1).map(|x| x.to_bits()), Some(f64::NAN.to_bits()));
-        assert_eq!(out.get(2).map(|x| x.to_bits()), Some((-0.0_f64).to_bits()));
-        assert_eq!(out.get(3).copied(), Some(2.5));
     }
     let mut out = [0.0; 4];
     let x = [1.25; 4];
@@ -165,4 +166,20 @@ fn each_length_error_leaves_output_unchanged() {
         );
         assert_eq!(out.map(f64::to_bits), [42.0_f64.to_bits(); 2]);
     }
+}
+
+#[test]
+fn overflow_is_the_scalar_error_and_later_rows_are_written() {
+    let modes = [Mode::Up; 2];
+    let readings = [Reading::Exact; 2];
+    let mut out = [42.0; 2];
+    let scalar = round_significant(f64::MAX, 1, Mode::Up, Reading::Exact);
+    assert!(scalar.is_err());
+    let result = round_significant_batch(&[f64::MAX, -0.0], &[1; 2], &modes, &readings, &mut out);
+    assert_eq!(
+        result.map_err(|e| (e.index, e.error)),
+        scalar.map(|_| ()).map_err(|e| (Some(0), e))
+    );
+    assert_eq!(out.get(0).map(|x| x.to_bits()), Some(f64::NAN.to_bits()));
+    assert_eq!(out.get(1).map(|x| x.to_bits()), Some((-0.0_f64).to_bits()));
 }
