@@ -8,6 +8,7 @@ has only `f64` reals, `mode`, `reading` and one `f64` result. The `f32` form is 
 from __future__ import annotations
 
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -31,12 +32,16 @@ def listed() -> list[str]:
 
 def parameters(source: str, name: str) -> list[tuple[str, str]]:
     """Return the (name, type) pairs of the C function of the plain form."""
-    found = re.search(rf'extern "C" fn rm_rounding_{name}\((.*?)\) -> i32', source, re.DOTALL)
+    found = re.search(
+        rf'extern "C" fn rm_rounding_{name}\((.*?)\) -> i32', source, re.DOTALL
+    )
     if found is None:
         sys.exit(f"capi/src/lib.rs has no C function for {name}")
     pairs = [tuple(p.strip().split(": ", 1)) for p in found[1].split(",") if p.strip()]
     kinds = [kind for _, kind in pairs]
-    if kinds[-2:] != ["*mut f64", "*mut Detail"] or kinds.count("f64") + 4 != len(kinds):
+    if kinds[-2:] != ["*mut f64", "*mut Detail"] or kinds.count("f64") + 4 != len(
+        kinds
+    ):
         sys.exit(f"{name}: the C function has a signature that the forms do not carry")
     return [(n, k) for n, k in pairs[:-2]]
 
@@ -46,11 +51,13 @@ def function(name: str, form: str, pairs: list[tuple[str, str]]) -> str:
     real = "Ratio" if form == "ratio" else "i64"
     args = ", ".join(f"{n}: {real if k == 'f64' else k}" for n, k in pairs)
     call = ", ".join(
-        (f"({n}.num, {n}.den)" if form == "ratio" else n) if k == "f64" else n.replace("mode", "m").replace("reading", "r")
+        (f"({n}.num, {n}.den)" if form == "ratio" else n)
+        if k == "f64"
+        else n.replace("mode", "m").replace("reading", "r")
         for n, k in pairs
     )
     what = "ratios `{ num, den }`" if form == "ratio" else "integers of 64 bits"
-    return f'''/// `{name}` with {what} for each real. The result is an exact ratio.
+    return f"""/// `{name}` with {what} for each real. The result is an exact ratio.
 ///
 /// An integer that `f64` cannot hold (above 2^53) is an error, and so is a denominator of 0 and a
 /// result that does not fit in 64 bits. The status is the one of the plain function.
@@ -71,22 +78,33 @@ pub unsafe extern "C" fn rm_rounding_{name}_{form}(
     // SAFETY: The caller meets the output contract stated above.
     unsafe {{ scalar(out, info, value.and_then(exact_ratio)) }}
 }}
-'''
+"""
 
 
 def text() -> str:
     """Return the whole file."""
     source = (ROOT / "capi/src/lib.rs").read_text(encoding="utf-8")
-    parts = [HEAD, "//! The `_ratio` and `_i64` forms.\n\nuse super::{Detail, Ratio, error, exact_ratio, scalar};\n"]
+    parts = [
+        HEAD,
+        "//! The `_ratio` and `_i64` forms.\n",
+        "use super::{Detail, Ratio, error, exact_ratio, scalar};\n",
+    ]
     for name in listed():
         pairs = parameters(source, name)
         parts += [function(name, form, pairs) for form in ("ratio", "i64")]
     raw = "\n".join(parts)
     done = subprocess.run(
-        ["rustfmt", "--edition", "2024", "--emit", "stdout"],
-        input=raw, capture_output=True, text=True, check=True,
+        [shutil.which("rustfmt") or "rustfmt", "--edition", "2024", "--emit", "stdout"],
+        input=raw,
+        capture_output=True,
+        text=True,
+        check=True,
     )
-    return done.stdout.removeprefix("<stdin>:\n\n") if done.stdout.startswith("<stdin>") else done.stdout
+    return (
+        done.stdout.removeprefix("<stdin>:\n\n")
+        if done.stdout.startswith("<stdin>")
+        else done.stdout
+    )
 
 
 def main() -> int:
@@ -94,7 +112,9 @@ def main() -> int:
     wanted = text()
     if "--check" in sys.argv[1:]:
         if not OUTPUT.is_file() or OUTPUT.read_text(encoding="utf-8") != wanted:
-            sys.stderr.write("capi/src/forms.rs is out of date: run tools/gen_capi_forms.py\n")
+            sys.stderr.write(
+                "capi/src/forms.rs is out of date: run tools/gen_capi_forms.py\n"
+            )
             return 1
         return 0
     OUTPUT.write_text(wanted, encoding="utf-8")

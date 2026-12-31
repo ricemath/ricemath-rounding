@@ -62,7 +62,9 @@ def header() -> str:
         "",
     ]
     exports = re.findall(
-        r'pub unsafe extern "C" fn (rm_rounding_\w+)\((.*?)\) -> i32', source + forms, re.DOTALL,
+        r'pub unsafe extern "C" fn (rm_rounding_\w+)\((.*?)\) -> i32',
+        source + forms,
+        re.DOTALL,
     )
     if not exports:
         message = "no C exports found"
