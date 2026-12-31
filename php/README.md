@@ -11,7 +11,13 @@ The code runs on PHP 8.2 to 8.5 with `error_reporting(E_ALL)` and gives no messa
 
 ## Install
 
-The package is not on Packagist. Build it from the source
+Install the package:
+
+```sh
+composer require ricemath/rounding
+```
+
+If the registry does not have this version, build it from the source
 ([PHP source](https://github.com/ricemath/ricemath-rounding/tree/main/php)).
 You need Rust and PHP with the `ffi` extension.
 

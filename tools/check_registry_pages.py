@@ -6,7 +6,7 @@ import re
 import sys
 
 ROOT = Path(__file__).resolve().parent.parent
-PAGE_DIRS = ("docs", "csharp", "vb", "java", "kotlin", "perl", "wasm", "python", "excel")
+PAGE_DIRS = ("docs", "ada", "csharp", "vb", "java", "kotlin", "perl", "wasm", "python", "python-pure", "excel", "go", "php", "matlab", "r", "swift", "fortran", "cobol", "excel-xll")
 REGISTRY = r"(?:nuget(?:\.org)?|maven central|npm|cpan|pypi|crates\.io)"
 ABSENCE = re.compile(
     rf"\bnot\s+(?:yet\s+)?(?:on|in)\s+{REGISTRY}\b|"
