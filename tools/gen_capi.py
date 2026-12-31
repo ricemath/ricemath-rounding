@@ -31,6 +31,21 @@ def c_type(rust: str) -> str:
     return TYPES[rust]
 
 
+def slice_layouts(source: str) -> list[str]:
+    """Generate the C records used by the batch ABI."""
+    lines: list[str] = []
+    for name in ("DoubleSlice", "IntSlice", "UintSlice", "DoubleOutput"):
+        layout = re.search(rf"pub struct {name} \{{(.*?)\n\}}", source, re.DOTALL)
+        if layout is None:
+            message = f"missing {name} layout"
+            raise ValueError(message)
+        lines.append(f"typedef struct {c_type(name)} {{")
+        for field, rust in re.findall(r"pub (\w+): ([^,]+),", layout[1]):
+            lines.append(f"    {c_type(rust)} {field};")
+        lines.extend([f"}} {c_type(name)};", ""])
+    return lines
+
+
 def header() -> str:
     """Read export signatures and the detail layout from the Rust source."""
     source = (ROOT / "capi/src/lib.rs").read_text(encoding="utf-8")
@@ -60,14 +75,7 @@ def header() -> str:
         "} rm_rounding_detail;",
         "",
     ]
-    for name in ("DoubleSlice", "IntSlice", "UintSlice", "DoubleOutput"):
-        layout = re.search(rf"pub struct {name} \{{(.*?)\n\}}", source, re.DOTALL)
-        if layout is None:
-            raise ValueError(f"missing {name} layout")
-        lines.append(f"typedef struct {c_type(name)} {{")
-        for field, rust in re.findall(r"pub (\w+): ([^,]+),", layout[1]):
-            lines.append(f"    {c_type(rust)} {field};")
-        lines.extend([f"}} {c_type(name)};", ""])
+    lines.extend(slice_layouts(source))
     exports = re.findall(
         r'pub unsafe extern "C" fn (rm_rounding_\w+)\((.*?)\) -> i32', source, re.DOTALL,
     )

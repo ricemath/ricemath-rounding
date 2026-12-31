@@ -17,7 +17,7 @@ import ctypes
 
 import pyrmathrounding as r
 from pyrmathrounding._batch import DoubleSlice, IntSlice
-from pyrmathrounding._lib import Detail
+from pyrmathrounding._lib import LIB, Detail
 
 
 class BatchTests(unittest.TestCase):
@@ -52,7 +52,7 @@ class BatchTests(unittest.TestCase):
             batch = getattr(r, name + "_batch")
             for value, arg in ((math.nan, good), (math.inf, good), (1.25, bad)):
                 out = array("d", [42.0] * 3)
-                args = [good, arg, good]
+                args: list[int | float] | array[float] = [good, arg, good]
                 if name == "round_to_multiple":
                     args = array("d", args)
                 with self.assertRaises(r.RoundingError) as caught:
@@ -100,7 +100,7 @@ class BatchTests(unittest.TestCase):
             self.assertEqual(out.tolist(), [42.0])
 
     def test_c_null_length_and_invalid_codes(self) -> None:
-        function = r.LIB.rm_rounding_round_decimals_batch
+        function = LIB.rm_rounding_round_decimals_batch
         values = (ctypes.c_double * 3)(1.25, 2.5, -0.0)
         out = (ctypes.c_double * 3)(42.0, 42.0, 42.0)
         args = (ctypes.c_int32 * 3)(1, 1, 1)
