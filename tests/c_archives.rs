@@ -62,7 +62,7 @@ fn build_and_publish_lists_have_six_targets() {
     }
     assert!(build.contains("os: windows-11-arm"));
     assert!(build.contains("arm64"));
-    assert!(publish.contains("-eq 6"));
+    assert!(publish.contains("-eq 10"));
 }
 
 #[test]
@@ -81,4 +81,33 @@ fn c_api_page_names_download_checksum_and_platforms() {
     for t in TARGETS {
         assert!(text.contains(t), "page lacks {t}");
     }
+}
+
+#[test]
+fn matrix_has_levels_with_no_fused_multiply_add_and_unchanged_baseline_names() {
+    let text = read(".github/workflows/c-release.yml");
+    let (build, publish) = text.split_once("  release:").unwrap_or_default();
+    assert_eq!(build.matches("level: baseline").count(), 6);
+    for level in ["x86-64-v3", "x86-64-v4"] {
+        assert_eq!(build.matches(&format!("level: {level}\n")).count(), 2);
+        let flags = format!("rustflags: -C target-cpu={level} -C target-feature=-fma");
+        assert_eq!(build.matches(&flags).count(), 2, "flags for {level}");
+        assert!(publish.contains(level));
+    }
+    assert!(!text.contains("target-cpu=native"));
+    assert!(build.contains("package=\"${LIB_CAPI_PACKAGE}-${version}-${TARGET}\""));
+    assert!(build.contains("package=\"${package}-${LEVEL}\""));
+    assert!(build.contains("--test fixtures"));
+    assert!(build.contains("mkdir -p dist"));
+    assert!(publish.contains("-eq 10"));
+}
+
+#[test]
+fn c_api_page_lists_levels_and_the_normal_archive_first() {
+    let text = read("docs/c-api.md");
+    let normal = text.find("normal archive").unwrap_or(usize::MAX);
+    let v3 = text.find("-x86-64-v3").unwrap_or(0);
+    assert!(normal < v3);
+    assert!(text.contains("-x86-64-v4"));
+    assert!(text.contains("/proc/cpuinfo"));
 }
