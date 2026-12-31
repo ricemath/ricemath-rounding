@@ -17,7 +17,7 @@ require_tools python3 cargo rustc rustup gcc g++ cc node npm tsc eslint prettier
   rust-target:x86_64-pc-windows-gnu perl:FFI::Platypus=2.00 perl:Test2::V0 \
   javac java javadoc jar dotnet R Rscript gfortran fpm cobc kotlinc php swift \
   c++ gofmt golangci-lint perlcritic podchecker mh_lint mh_style git pkg-config \
-  python:setuptools python:pip R:testthat R:codetools aunit.gpr \
+  python:setuptools python:pip R:testthat R:codetools php:ffi aunit.gpr \
   node-module:typescript-eslint node-module:@types/node || exit 1
 export RICEMATH_REPO_TESTS=1
 

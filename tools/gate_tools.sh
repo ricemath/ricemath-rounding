@@ -8,6 +8,7 @@ require_tools() {
     case "$t" in
       perl:*) perl "-M${t#perl:}" -e1 >/dev/null 2>&1 && found=1 ;;
       python:*) python3 -c 'import importlib, sys; importlib.import_module(sys.argv[1])' "${t#python:}" >/dev/null 2>&1 && found=1 ;;
+      php:*) php -r 'exit(extension_loaded($argv[1]) ? 0 : 1);' "${t#php:}" >/dev/null 2>&1 && found=1 ;;
       R:*) Rscript --vanilla -e 'quit(status = !requireNamespace(commandArgs(TRUE)[1], quietly = TRUE))' "${t#R:}" >/dev/null 2>&1 && found=1 ;;
       rust-target:*)
         installed=$(rustup target list --installed 2>/dev/null) || installed=""
