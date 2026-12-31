@@ -1,2 +1,3 @@
 - Plan: add tools/check_assistant.py (given text, with a module filter in public()), docs/assistant/functions.json + questions.tsv for the 6 public functions, package data, a test, a gate step, a change-log part.
 - No tools/gate.d/ and no notice in README.md, so the gate step goes into tools/gate.sh before the last line.
+- 2026-12-31T05:15:26Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: CHANGELOG.d/assistant-descriptions-and-search-words.md, docs/assistant/functions.json, docs/assistant/questions.tsv, docs/worker-notes/demand-fceb389038804d16be1eb48ce8a22c8b.md, python/pyproject.toml, python/pyrmathrounding/assistant.json, python/tests/test_assistant.py, tools/check_assistant.py, tools/gate.sh.
