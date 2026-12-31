@@ -81,7 +81,10 @@ fn two_to_the_53_plus_1_is_an_error() {
     let (status, info, out) = by_ratio(ratio(TWO_53 + 1, 1), ratio(2, 1), FLOOR);
     assert_eq!((status, info.kind, out.num, out.den), (1, 1, -7, -7));
     assert_eq!(by_ratio(ratio(1, 1), ratio(TWO_53 + 1, 1), FLOOR).0, 1);
-    assert_eq!(by_ratio(ratio((TWO_53 + 1) * 2, 2), ratio(2, 1), FLOOR).0, 1);
+    assert_eq!(
+        by_ratio(ratio((TWO_53 + 1) * 2, 2), ratio(2, 1), FLOOR).0,
+        1
+    );
     assert_eq!(by_ratio(ratio(-TWO_53 - 1, 1), ratio(2, 1), FLOOR).0, 1);
     assert_eq!(by_ratio(ratio(TWO_53, 1), ratio(2, 1), FLOOR).0, 0);
     let (_, _, out) = by_ratio(ratio(TWO_53 + 1, TWO_53 + 1), ratio(1, 1), FLOOR);

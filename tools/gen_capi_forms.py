@@ -51,8 +51,7 @@ def function(name: str, form: str, pairs: list[tuple[str, str]]) -> str:
     real = "Ratio" if form == "ratio" else "i64"
     args = ", ".join(f"{n}: {real if k == 'f64' else k}" for n, k in pairs)
     call = ", ".join(
-        n if k == "f64"
-        else n.replace("mode", "m").replace("reading", "r")
+        n if k == "f64" else n.replace("mode", "m").replace("reading", "r")
         for n, k in pairs
     )
     checks = "\n            ".join(
