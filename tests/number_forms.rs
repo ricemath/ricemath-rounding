@@ -31,8 +31,9 @@ fn exact_ratios_follow_both_readings_and_every_mode() {
         Mode::Floor,
     ] {
         for reading in [Reading::Exact, Reading::Shortest] {
-            for numerator in [-7, 0, 7] {
-                let exact = round_to_multiple_ratio((numerator, 10), (1, 4), mode, reading);
+            for numerator in [-7_i32, 0, 7] {
+                let exact =
+                    round_to_multiple_ratio((i64::from(numerator), 10), (1, 4), mode, reading);
                 let plain = round_to_multiple(f64::from(numerator) / 10.0, 0.25, mode, reading);
                 assert_eq!(exact.map(f64::to_bits), plain.map(f64::to_bits));
             }
