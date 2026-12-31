@@ -46,7 +46,19 @@ fn plain_functions() -> BTreeSet<String> {
                 .is_some_and(|base| all.contains(base))
         })
     };
+    // Generated forms follow their plain function in separate language tasks.
+    let generated: String = fs::read_dir(Path::new(env!("CARGO_MANIFEST_DIR")).join("src/generated"))
+        .into_iter()
+        .flatten()
+        .filter_map(|file| fs::read_to_string(file.ok()?.path()).ok())
+        .collect();
+    let generated: BTreeSet<&str> = generated
+        .split("\npub fn ")
+        .skip(1)
+        .filter_map(|tail| tail.split(['<', '(']).next())
+        .collect();
     all.iter()
+        .filter(|name| !generated.contains(**name))
         .filter(|name| !second(name))
         .map(ToString::to_string)
         .collect()

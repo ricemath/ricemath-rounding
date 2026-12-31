@@ -187,6 +187,7 @@ text_replay!(
 
 #[test]
 fn every_public_function_has_exports() {
+    // Generated forms follow their plain function in separate language tasks.
     let sources = [
         include_str!("../../src/decimals.rs"),
         include_str!("../../src/figures.rs"),

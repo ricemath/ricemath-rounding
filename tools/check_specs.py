@@ -86,6 +86,7 @@ def public_functions() -> set[str]:
     for use in re.findall(r"pub use [a-z_]+::\{?([^;]*?)\}?;", (ROOT / "src/lib.rs").read_text()):
         exported.update(n.strip() for n in use.split(","))
     found: set[str] = set()
+    # Generated forms inherit the plain function specification.
     for path in sorted((ROOT / "src").glob("*.rs")):
         found.update(re.findall(r"^pub fn (\w+)", path.read_text(encoding="utf-8"), re.MULTILINE))
     return found & exported

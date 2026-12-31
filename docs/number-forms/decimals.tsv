@@ -1,2 +1,2 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-round_decimals	yes	native	-	rounded	yes		2.675, 2, Mode::HalfUp, Reading::Exact	uncertain: to do
+round_decimals	yes	native	-	-	-		2.675, 2, Mode::HalfUp, Reading::Exact	ratio: the generator does not import the final Reading parameter type; uncertain: to do

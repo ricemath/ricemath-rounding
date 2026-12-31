@@ -82,8 +82,3 @@ pub fn round_significant<T: Float>(
     let exponent = i32::try_from(point).map_err(|_| overflow)? - cut_exponent;
     digits.round(x, Some(cut), exponent, mode, "round_significant")
 }
-
-#[rustfmt::skip]
-#[path = "generated/figures.rs"]
-mod forms;
-pub use forms::*;

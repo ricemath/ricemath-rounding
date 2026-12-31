@@ -1,0 +1,1 @@
+- Add the rounded ratio and integer form of round_to_multiple. Record native f32 forms and generator limits for the four rounding modules.

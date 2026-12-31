@@ -23,9 +23,9 @@ mod mode;
 mod multiple;
 mod number;
 
-pub use decimals::{MAX_DECIMALS, round_decimals, round_decimals_ratio};
+pub use decimals::{MAX_DECIMALS, round_decimals};
 pub use error::Error;
-pub use figures::{round_significant, round_significant_ratio};
+pub use figures::round_significant;
 pub use float::Float;
 pub use format::{write_fixed, write_scientific};
 pub use mode::{Mode, Reading};
