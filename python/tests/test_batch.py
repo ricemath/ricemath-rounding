@@ -89,6 +89,10 @@ class BatchTests(unittest.TestCase):
             memoryview(values)[1::2],
         )
         self.assertEqual(values.tolist(), [1.25, 1.2, 2.5, 2.0])
+        native = (ctypes.c_double * 2)(1.25, -0.0)
+        native_out = (ctypes.c_double * 2)()
+        r.round_decimals_batch(native, [1, 0], ["half_even"] * 2, ["exact"] * 2, native_out)
+        self.assertEqual(bytes(native_out), array("d", [1.2, -0.0]).tobytes())
         out = array("d", [42.0])
         for value in (array("f", [1.25]), b"12345678"):
             with self.assertRaises(TypeError):

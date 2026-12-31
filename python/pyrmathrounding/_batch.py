@@ -1,8 +1,9 @@
-"""Batch calls over native double buffers, including read-only and strided inputs."""
+"""Batch calls over double buffers, including read-only and strided inputs."""
 
 from __future__ import annotations
 
 import ctypes
+import struct
 from typing import TYPE_CHECKING, Any
 
 from ._errors import RoundingError
@@ -31,10 +32,14 @@ class UintSlice(ctypes.Structure):
 
 
 def doubles(value: Any, *, writable: bool = False) -> memoryview:
-    """Validate a one-dimensional native double buffer without requiring NumPy."""
+    """Validate a one-dimensional double buffer without requiring NumPy."""
     view = memoryview(value)
-    if view.ndim != 1 or view.format not in ("d", "@d", "=d") or view.itemsize != 8:
-        raise TypeError("expected a one-dimensional buffer of native doubles")
+    if (
+        view.ndim != 1
+        or view.format not in ("d", "@d", "=d", "<d", ">d", "!d")
+        or view.itemsize != 8
+    ):
+        raise TypeError("expected a one-dimensional buffer of doubles")
     if writable and view.readonly:
         raise TypeError("output buffer must be writable")
     return view
@@ -73,9 +78,14 @@ def bind_batch(
         n = len(values)
         if any(len(v) != n for v in (second, modes, readings, dest)):
             raise ValueError("all batch slices must have the same length")
-        xs = (ctypes.c_double * n).from_buffer_copy(values.tobytes())
+        xs = (ctypes.c_double * n)(
+            *(v[0] for v in struct.iter_unpack(values.format, values.tobytes()))
+        )
         if second_type is ctypes.c_double:
-            args = (second_type * n).from_buffer_copy(doubles(second).tobytes())
+            steps = doubles(second)
+            args = (second_type * n)(
+                *(v[0] for v in struct.iter_unpack(steps.format, steps.tobytes()))
+            )
         else:
             args = (second_type * n)(*(convert(v) for v in second))
         ms = (ctypes.c_int32 * n)(*(mode_code(v) for v in modes))
@@ -92,7 +102,7 @@ def bind_batch(
             ctypes.byref(info),
         )
         for index, value in enumerate(result):
-            dest[index] = value
+            dest[index : index + 1].cast("B")[:] = struct.pack(dest.format, value)
         try:
             check(status, info)
         except RoundingError as error:

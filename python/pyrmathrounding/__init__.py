@@ -297,7 +297,7 @@ def round_decimals_batch(x: Any, decimals: Any, mode: Any, reading: Any, out: An
     """Round rows from a double buffer into a writable double buffer.
 
     All arguments have equal lengths. Mode and reading are sequences of names.
-    Precision counts are integer sequences. Native double buffers may be strided.
+    Precision counts are integer sequences. Double buffers may be strided and may state their byte order.
     Invalid rows get NaN. All rows are processed before RoundingError is raised.
     The exception has the first failing ``index`` and the scalar error fields.
     Length errors leave output unchanged. Example: use array('d', [1.25]) for x.
@@ -311,5 +311,5 @@ def round_significant_batch(x: Any, figures: Any, mode: Any, reading: Any, out: 
 
 
 def round_to_multiple_batch(x: Any, step: Any, mode: Any, reading: Any, out: Any) -> None:
-    """Batch form of round_to_multiple; x, step, and out are native double buffers."""
+    """Batch form of round_to_multiple; x, step, and out are double buffers."""
     _rm_batch(x, step, mode, reading, out)

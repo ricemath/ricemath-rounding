@@ -48,9 +48,10 @@ A length or null error leaves the result buffer unchanged.
 ## Python contract
 
 The Python calls have the Rust batch names and return `None`.
-Pass one-dimensional native double buffers for `x`, `step`, and `out`.
+Pass one-dimensional double buffers for `x`, `step`, and `out`.
 Any object with that buffer form is valid. It needs no NumPy dependency.
 Read-only and strided inputs are valid. Output must be writable; it may be strided.
+Native and explicit byte orders are valid, including ctypes double arrays.
 Integer counts are sequences. Mode and reading are sequences of scalar names.
 All sequences and buffers must have the same length.
 The adapter copies inputs before the C call. This permits overlapping Python views.
