@@ -10,6 +10,7 @@ from __future__ import annotations
 import ctypes
 from typing import TYPE_CHECKING, Any
 
+from ._batch import DoubleSlice, IntSlice, UintSlice, bind_batch
 from ._errors import KINDS, RoundingError, RoundingOverflowError, make_error
 from ._lib import LIB, Detail
 
@@ -20,6 +21,9 @@ __all__ = [
     "RoundingError",
     "RoundingOverflowError",
     "divide_rounded",
+    "round_decimals_batch",
+    "round_significant_batch",
+    "round_to_multiple_batch",
     "round_decimals",
     "round_decimals_f32",
     "round_significant",
@@ -235,3 +239,33 @@ def divide_rounded(a: int, b: int, mode: str = "half_even") -> int:
     info = Detail()
     _check(_divide(av, bv, m, ctypes.byref(out), ctypes.byref(info)), info)
     return int(out.value)
+
+
+_rd_batch = bind_batch(_bind, "rm_rounding_round_decimals_batch", ctypes.c_int32, IntSlice,
+                       lambda v: _int("decimals", v, _I32), _mode, _reading, _check)
+_rs_batch = bind_batch(_bind, "rm_rounding_round_significant_batch", ctypes.c_uint32, UintSlice,
+                       lambda v: _int("figures", v, _U32), _mode, _reading, _check)
+_rm_batch = bind_batch(_bind, "rm_rounding_round_to_multiple_batch", ctypes.c_double, DoubleSlice,
+                       lambda v: v, _mode, _reading, _check)
+
+
+def round_decimals_batch(x: Any, decimals: Any, mode: Any, reading: Any, out: Any) -> None:
+    """Round rows from a double buffer into a writable double buffer.
+
+    All arguments have equal lengths. Mode and reading are sequences of names.
+    Precision counts are integer sequences. Native double buffers may be strided.
+    Invalid rows get NaN. All rows are processed before RoundingError is raised.
+    The exception has the first failing ``index`` and the scalar error fields.
+    Length errors leave output unchanged. Example: use array('d', [1.25]) for x.
+    """
+    _rd_batch(x, decimals, mode, reading, out)
+
+
+def round_significant_batch(x: Any, figures: Any, mode: Any, reading: Any, out: Any) -> None:
+    """Batch form of round_significant; buffer and error rules match round_decimals_batch."""
+    _rs_batch(x, figures, mode, reading, out)
+
+
+def round_to_multiple_batch(x: Any, step: Any, mode: Any, reading: Any, out: Any) -> None:
+    """Batch form of round_to_multiple; x, step, and out are native double buffers."""
+    _rm_batch(x, step, mode, reading, out)

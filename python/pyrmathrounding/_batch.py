@@ -1,0 +1,75 @@
+"""Batch calls over native double buffers, including read-only and strided inputs."""
+
+from __future__ import annotations
+
+import ctypes
+from collections.abc import Callable, Sequence
+from typing import Any
+
+from ._lib import Detail
+
+
+class DoubleSlice(ctypes.Structure):
+    """C double input or output region."""
+
+    _fields_ = [("data", ctypes.POINTER(ctypes.c_double)), ("len", ctypes.c_size_t)]
+
+
+class IntSlice(ctypes.Structure):
+    """C signed code region."""
+
+    _fields_ = [("data", ctypes.POINTER(ctypes.c_int32)), ("len", ctypes.c_size_t)]
+
+
+class UintSlice(ctypes.Structure):
+    """C precision region."""
+
+    _fields_ = [("data", ctypes.POINTER(ctypes.c_uint32)), ("len", ctypes.c_size_t)]
+
+
+def doubles(value: Any, *, writable: bool = False) -> memoryview:
+    """Validate a one-dimensional native double buffer without requiring NumPy."""
+    view = memoryview(value)
+    if view.ndim != 1 or view.format not in ("d", "@d", "=d") or view.itemsize != 8:
+        raise TypeError("expected a one-dimensional buffer of native doubles")
+    if writable and view.readonly:
+        raise TypeError("output buffer must be writable")
+    return view
+
+
+def bind_batch(
+    bind: Callable[..., Any], name: str, second_type: Any, second_slice: Any,
+    convert: Callable[[Any], Any], mode_code: Callable[[str], int],
+    reading_code: Callable[[str], int], check: Callable[[int, Detail], None],
+) -> Callable[..., None]:
+    """Bind a batch ABI entry and retain each buffer for the duration of its call."""
+    function = bind(name, [DoubleSlice, second_slice, IntSlice, IntSlice, DoubleSlice,
+                           ctypes.POINTER(ctypes.c_size_t), ctypes.POINTER(Detail)])
+
+    def call(x: Any, second: Any, modes: Sequence[str], readings: Sequence[str], out: Any) -> None:
+        values = doubles(x)
+        dest = doubles(out, writable=True)
+        n = len(values)
+        if any(len(v) != n for v in (second, modes, readings, dest)):
+            raise ValueError("all batch slices must have the same length")
+        xs = (ctypes.c_double * n).from_buffer_copy(values.tobytes())
+        if second_type is ctypes.c_double:
+            args = (second_type * n).from_buffer_copy(doubles(second).tobytes())
+        else:
+            args = (second_type * n)(*(convert(v) for v in second))
+        ms = (ctypes.c_int32 * n)(*(mode_code(v) for v in modes))
+        rs = (ctypes.c_int32 * n)(*(reading_code(v) for v in readings))
+        result = (ctypes.c_double * n)()
+        failed, info = ctypes.c_size_t(), Detail()
+        status = function(DoubleSlice(xs, n), second_slice(args, n), IntSlice(ms, n),
+                          IntSlice(rs, n), DoubleSlice(result, n), ctypes.byref(failed),
+                          ctypes.byref(info))
+        for index, value in enumerate(result):
+            dest[index] = value
+        try:
+            check(status, info)
+        except ValueError as error:
+            error.index = failed.value  # type: ignore[attr-defined]
+            raise
+
+    return call
