@@ -1,0 +1,4 @@
+I will read the plan and repository rules, then reproduce the C page example failure.
+I will keep the existing number forms and repair the example or its check at the cause.
+I will run focused checks for coverage, integer rejection, fixtures, and documentation.
+The full gate is reserved for merge tests under the task execution rules.
