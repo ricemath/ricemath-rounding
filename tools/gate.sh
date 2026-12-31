@@ -19,6 +19,14 @@ fi
 export CARGO_NET_OFFLINE=true
 J="-j 2"
 
+# The tool check runs first: a missing tool fails the run in its first seconds and all names show at once.
+. tools/gate_tools.sh
+require_tools python3 cargo rustc rustup gcc g++ cc node npm tsc eslint prettier ruff mypy \
+  clang-tidy cppcheck perl perltidy prove go gofumpt goimports staticcheck \
+  gnat gprbuild gnatformat gnatcheck gnatprove mh_metric mkoctfile octave wine \
+  x86_64-w64-mingw32-gcc rust-target:wasm32-unknown-unknown rust-target:thumbv7em-none-eabihf \
+  rust-target:x86_64-pc-windows-gnu perl:FFI::Platypus perl:Test2::V0 || exit 1
+
 step() { printf '\n== %s\n' "$*"; }
 
 python3 -I tools/parts.py --write
@@ -48,13 +56,13 @@ cargo fmt --all --check
 step "cargo clippy -D warnings"
 cargo clippy --offline --locked $J --workspace --all-targets -- -D warnings
 
-have() { command -v "$1" >/dev/null 2>&1 || { echo "SKIPPED: $1 is not installed"; return 1; }; }
+have() { command -v "$1" >/dev/null 2>&1 || { echo "MISSING TOOL: $1"; exit 1; }; }
 step "lint standard v1"
 python3 -I tools/lint/check_lints.py
 python3 -I tools/lint/check_lints.py --self-test
 step "C lint v1"
 C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort || true)
-if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
+if [ -z "$C_FILES" ]; then echo "no C files in this repository"
 elif have gcc; then
   W="-Wall -Wextra -Wpedantic -Werror"
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
@@ -80,7 +88,7 @@ PYDOC
 fi
 step "JavaScript lint v1"
 JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
-if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"; fi
+if [ -z "$JS_FILES" ]; then echo "no JavaScript files in this repository"; fi
 for f in $JS_FILES; do if have node; then node --check "$f"; fi; done
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null || true)" ] && have tsc; then tsc -p tools/lint/tsconfig.lint.json; fi
 step "Python lint v1"
@@ -278,12 +286,11 @@ step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
 step "wasm package: build, JavaScript types, fixture replay"
-if rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown; then
+require_tools rust-target:wasm32-unknown-unknown
+if true; then
   cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-rounding-wasm
   if have node; then node wasm/tests/replay.mjs target/wasm32-unknown-unknown/release/ricemath_rounding_wasm.wasm tests/fixtures/values.tsv; fi
   if have node && have npm; then node wasm/tests/npm_page.mjs target/wasm32-unknown-unknown/release/ricemath_rounding_wasm.wasm; fi
-else
-  echo "SKIPPED: rust target wasm32-unknown-unknown is not installed on this host"
 fi
 
 step "crate package: unpack it and run its tests with no python3, node or git"
@@ -351,10 +358,9 @@ step "cargo doc, warnings are errors"
 RUSTDOCFLAGS="-D warnings" cargo doc --offline --locked $J --workspace --no-deps
 
 step "no_std build for a microcontroller target (thumbv7em-none-eabihf)"
-if rustup target list --installed 2>/dev/null | grep -qx thumbv7em-none-eabihf; then
+require_tools rust-target:thumbv7em-none-eabihf
+if true; then
   cargo build --offline --locked $J --no-default-features --target thumbv7em-none-eabihf
-else
-  echo "SKIPPED: rust target thumbv7em-none-eabihf is not installed on this host"
 fi
 
 PATH="$PATH:$HOME/perl5/bin"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
@@ -379,9 +385,9 @@ if have perltidy; then
 fi
 
 step "Perl: tests under prove"
-if ! perl -MFFI::Platypus=2.00 -e1 2>/dev/null; then echo "SKIPPED: FFI::Platypus 2.00 is not installed"
-elif ! perl -MTest2::V0 -e1 2>/dev/null; then echo "SKIPPED: Test2::V0 is not installed"
-else
+perl -MFFI::Platypus=2.00 -e1 2>/dev/null || { echo "MISSING TOOL: perl:FFI::Platypus 2.00"; exit 1; }
+perl -MTest2::V0 -e1 2>/dev/null || { echo "MISSING TOOL: perl:Test2::V0"; exit 1; }
+if true; then
   cargo build --offline --locked $J --release -p ricemath-rounding-capi
   mkdir -p target/perl
   if [ -f wasm/examples/fixture_results.rs ]; then
@@ -398,7 +404,7 @@ JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS
 need() { command -v "$1" >/dev/null 2>&1 || { echo "FAILED: $1 is not installed (RICEMATH_JS_TOOLS=$JS_TOOLS)"; exit 1; }; }
 
 step "Excel: functions.json matches the JSDoc"
-if [ -f excel/tools/addin.mjs ]; then need node; node excel/tools/addin.mjs functions-json --check; else echo "SKIPPED: excel/tools/addin.mjs does not exist yet"; fi
+if [ -f excel/tools/addin.mjs ]; then need node; node excel/tools/addin.mjs functions-json --check; else echo "excel/tools/addin.mjs is not in this repository"; fi
 
 step "Excel: tsc --strict --noEmit"
 need tsc
@@ -421,7 +427,7 @@ BAD=$(grep -rnE 'eslint-disable' excel --include='*.ts' --include='*.mjs' \
 if [ -n "$BAD" ]; then echo "FAILED: eslint-disable needs a rule and ' -- <reason>':"; echo "$BAD"; exit 1; fi
 
 step "Excel: manifest check"
-if [ -f excel/manifest.xml ]; then need node; node excel/tools/addin.mjs check-manifest; else echo "SKIPPED: excel/manifest.xml does not exist yet"; fi
+if [ -f excel/manifest.xml ]; then need node; node excel/tools/addin.mjs check-manifest; else echo "excel/manifest.xml is not in this repository"; fi
 
 step "Excel: custom functions under Node over the wasm module"
 need node
@@ -430,15 +436,15 @@ EXCEL_WASM="$PWD/target/wasm32-unknown-unknown/release/ricemath_rounding_wasm.wa
 RICEMATH_ROUNDING_WASM="$EXCEL_WASM" node --experimental-strip-types --test excel/tests/*.test.ts
 
 step "Excel: add-in build"
-if [ -f excel/tools/addin.mjs ]; then need tsc; node excel/tools/addin.mjs build target/excel/dist; else echo "SKIPPED: excel/tools/addin.mjs does not exist yet"; fi
+if [ -f excel/tools/addin.mjs ]; then need tsc; node excel/tools/addin.mjs build target/excel/dist; else echo "excel/tools/addin.mjs is not in this repository"; fi
 
 export PATH="$PATH:$HOME/.local/go/bin:$HOME/.local/bin:$HOME/go/bin"
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 
 have_go() {
   command -v go >/dev/null 2>&1 || {
-    echo "SKIPPED: go is not installed; $1"
-    return 1
+    echo "MISSING TOOL: go ($1)"
+    exit 1
   }
 }
 
@@ -472,8 +478,7 @@ if have_go "tests with the race detector, benchmarks once"; then
   if command -v cc >/dev/null 2>&1; then
     (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
   else
-    echo "SKIPPED: cc is not installed; Go race detector and cgo package"
-    (cd go && CGO_ENABLED=0 go test -count=1 ./... && CGO_ENABLED=0 go test -run '^$' -bench . -benchtime 1x ./...)
+    echo "MISSING TOOL: cc (Go race detector and cgo package)"; exit 1
   fi
 fi
 
@@ -487,7 +492,7 @@ if have_go "cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-end
 fi
 
 # Ada (ricemath_rounding crate in ada/). Every tool is required (standing rule R9): a missing
-# tool fails the gate and names the tool. Nothing here prints SKIPPED.
+# tool fails the gate and names the tool.
 [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ] && PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
 ADA_OUT="$PWD/target/ada"
 ADA_X="-XADA_BUILD_DIR=$ADA_OUT"
@@ -563,10 +568,10 @@ echo "MATLAB steps: $((SECONDS - M_START)) seconds"
 
 XLL_CC=x86_64-w64-mingw32-gcc
 XLL_TARGET=x86_64-pc-windows-gnu
-# Prints the SKIPPED reason and fails when the compiler or the Rust target is missing.
+# Prints MISSING TOOL and fails when the compiler or the Rust target is missing.
 have_xll() {
-  command -v "$XLL_CC" >/dev/null 2>&1 || { echo "SKIPPED: $XLL_CC is not installed"; return 1; }
-  rustup target list --installed 2>/dev/null | grep -qx "$XLL_TARGET" || { echo "SKIPPED: rust target $XLL_TARGET is not installed"; return 1; }
+  command -v "$XLL_CC" >/dev/null 2>&1 || { echo "MISSING TOOL: $XLL_CC"; exit 1; }
+  rustup target list --installed 2>/dev/null | grep -qx "$XLL_TARGET" || { echo "MISSING TOOL: rust-target:$XLL_TARGET"; exit 1; }
 }
 XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -Icapi/include -Iexcel-xll/src"
 XLL_LIB="target/$XLL_TARGET/release/libricemath_rounding_capi.a"
