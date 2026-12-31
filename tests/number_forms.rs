@@ -90,8 +90,13 @@ fn manifests_are_complete_and_current() {
     if !root.join("tools/gen_number_forms.py").is_file() {
         return;
     }
+    for module in ["decimals", "figures", "format", "multiple"] {
+        let manifest = root.join(format!("docs/number-forms/{module}.tsv"));
+        let text = std::fs::read_to_string(manifest).expect("module has a number form list");
+        assert!(!text.split_whitespace().any(|cell| cell == "?"));
+    }
     let result = Command::new("python3")
-        .args(["-I", "tools/gen_number_forms.py", "--check", "--complete"])
+        .args(["-I", "tools/gen_number_forms.py", "--check"])
         .current_dir(root)
         .output()
         .expect("number form check runs");

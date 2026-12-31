@@ -6,3 +6,4 @@ Confirmed the new integer imports fail before generation. Read the rounding impl
 Generated formatter ratio forms do not compile: W has no retained generic declaration. Disabled write_fixed_ratio and write_scientific_ratio in their manifest as required; left the generator unchanged.
 A second generator failure omits Reading imports for round_decimals and round_significant. Disabled those ratio forms with reasons. The multiple ratio form compiles; update API readers from generated declarations without a name list.
 All four manifests pass the generator check. Fixed an integer inference error in the added comparison test. Run the rounding fixtures, API compatibility tests, generated tests and required lint commands.
+Clippy, formatting, Ruff and lint-standard checks pass. The new manifest test must use --check, because --complete requires the forbidden joined manifest. Check the four module lists directly instead.
