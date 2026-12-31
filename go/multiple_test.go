@@ -2,10 +2,10 @@ package rounding
 
 import (
 	"errors"
+	"io/fs"
 	"math"
 	"math/big"
 	"os"
-	"path/filepath"
 	"reflect"
 	"regexp"
 	"runtime"
@@ -239,12 +239,13 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	}
 	// Generated forms follow their plain function in separate language tasks.
 	generated := map[string]bool{}
-	files, err := filepath.Glob("../src/generated/*.rs")
+	dir := os.DirFS("../src/generated")
+	files, err := fs.Glob(dir, "*.rs")
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, path := range files {
-		text, err := os.ReadFile(path)
+		text, err := fs.ReadFile(dir, path)
 		if err != nil {
 			t.Fatal(err)
 		}
