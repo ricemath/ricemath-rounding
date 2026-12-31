@@ -91,7 +91,7 @@ fn isolated_errors_and_first_index() {
             round_significant(1.25, 0, Mode::HalfEven, Reading::Exact),
         ),
         (
-            round_to_multiple_batch(&x, &[0.5, 0.0, 0.5, 0.0], &modes, &readings, &mut out),
+            round_to_multiple_batch(&x, &[0.5, 0.0, 0.5, 0.5], &modes, &readings, &mut out),
             round_to_multiple(1.25, 0.0, Mode::HalfEven, Reading::Exact),
         ),
     ] {
@@ -101,17 +101,27 @@ fn isolated_errors_and_first_index() {
         );
     }
     assert!(out.get(1).is_some_and(|v| v.is_nan()));
+    assert!(out.get(3).is_some_and(|v| v.is_finite()));
+    let first = round_decimals_batch(
+        &[1.0, f64::NAN, 2.0, f64::INFINITY],
+        &[1; 4],
+        &modes,
+        &readings,
+        &mut out,
+    );
+    assert_eq!(first.map_err(|e| e.index), Err(Some(1)));
+    assert!(out.get(1).is_some_and(|v| v.is_nan()));
     assert!(out.get(3).is_some_and(|v| v.is_nan()));
 }
 
 #[test]
 fn each_length_error_leaves_output_unchanged() {
     let x = [1.25; 2];
-    let modes = [Mode::HalfEven; 2];
-    let readings = [Reading::Exact; 2];
-    for mismatch in 0..4 {
-        let mut out = [42.0; 2];
-        let count = |at| if mismatch == at { 1 } else { 2 };
+    let modes = [Mode::HalfEven; 3];
+    let readings = [Reading::Exact; 3];
+    for (mismatch, found) in (0..4).flat_map(|i| [1, 3].map(|n| (i, n))) {
+        let mut out = [42.0; 3];
+        let count = |at| if mismatch == at { found } else { 2 };
         let check = |result: Result<(), BatchError>, name| {
             assert_eq!(
                 result,
@@ -120,7 +130,7 @@ fn each_length_error_leaves_output_unchanged() {
                     error: Error::Length {
                         name,
                         expected: 2,
-                        found: 1
+                        found
                     }
                 })
             );
@@ -164,7 +174,7 @@ fn each_length_error_leaves_output_unchanged() {
                 .copied()
                 .unwrap_or(""),
         );
-        assert_eq!(out.map(f64::to_bits), [42.0_f64.to_bits(); 2]);
+        assert_eq!(out.map(f64::to_bits), [42.0_f64.to_bits(); 3]);
     }
 }
 
