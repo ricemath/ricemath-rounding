@@ -6,3 +6,4 @@
 - 2026-12-31T08:02:38Z launcher: no commit for 61 s; 247 s elapsed. Files changed so far: docs/worker-notes/demand-fa7e4feccaa84aed837a24c88aec0882.md, go/NOTICE.
 - 2026-12-31T08:03:40Z launcher: no commit for 60 s; 309 s elapsed. Files changed so far: docs/worker-notes/demand-fa7e4feccaa84aed837a24c88aec0882.md, go/NOTICE.
 - 2026-12-31T08:04:43Z launcher: no commit for 62 s; 372 s elapsed. Files changed so far: docs/worker-notes/demand-fa7e4feccaa84aed837a24c88aec0882.md, go/NOTICE.
+- 08:04 go/NOTICE set equal to NOTICE (release_files test). gate run 3 in /tmp/rr_gate3.log
