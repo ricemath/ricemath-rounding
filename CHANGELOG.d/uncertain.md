@@ -1,0 +1,1 @@
+- Add `round_decimals_u`, `round_significant_u` and `round_to_multiple_u` for independent measured inputs. Preserve plain values and check numerical slopes.

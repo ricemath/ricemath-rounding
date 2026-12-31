@@ -57,6 +57,10 @@ fn propagate<const N: usize>(
 /// Returns [`PropagationError::Plain`] for a plain rounding error, or
 /// [`PropagationError::Uncertain`] when no single finite slope is found.
 ///
+/// # References
+/// Method: `docs/methods/uncertain.md#round_decimals_u`.
+/// Sources: none: same as `round_decimals`.
+///
 /// # Examples
 /// ```
 /// use ricemath_rounding::{Measured, Mode, Reading, round_decimals_u};
@@ -86,6 +90,10 @@ pub fn round_decimals_u(
 /// # Errors
 /// Returns [`PropagationError::Plain`] for a plain rounding error, or
 /// [`PropagationError::Uncertain`] when no single finite slope is found.
+///
+/// # References
+/// Method: `docs/methods/uncertain.md#round_significant_u`.
+/// Sources: none: same as `round_significant`.
 ///
 /// # Examples
 /// ```
@@ -118,6 +126,10 @@ pub fn round_significant_u(
 /// # Errors
 /// Returns [`PropagationError::Plain`] for a plain rounding error, or
 /// [`PropagationError::Uncertain`] when no single finite slope is found.
+///
+/// # References
+/// Method: `docs/methods/uncertain.md#round_to_multiple_u`.
+/// Sources: none: same as `round_to_multiple`.
 ///
 /// # Examples
 /// ```

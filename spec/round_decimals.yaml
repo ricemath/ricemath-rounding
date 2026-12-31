@@ -3,6 +3,7 @@ module: src/decimals.rs
 status: implemented
 functions:
   - round_decimals
+  - round_decimals_u
 signatures: |
   pub fn round_decimals<T: Float>(
       x: T,
@@ -21,6 +22,9 @@ citations:
     locator: "docs/methods/decimals.md#round_decimals"
     read: none
 validation:
+  - route: P
+    what: measured values preserve plain bits and match local analytic derivatives; jumps fail
+    test: tests/uncertain.rs
   - route: O
     what: all 6650 fixture rows of round_decimals (f64 and f32) match bit for bit or as the expected Overflow error
     test: tests/decimals.rs

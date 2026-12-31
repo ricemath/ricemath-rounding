@@ -222,3 +222,57 @@ Each language folder has each function of the C header. The gate checks this wit
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-rounding/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-rounding/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Functions with uncertainty
+
+### round_decimals_u
+
+**Sources:** none: same as `round_decimals`.
+
+Takes measured `f64` inputs and the plain settings. Returns an `Uncertain<f64>`.
+The value is the plain result. The standard deviation uses checked local slopes.
+A plain error or an unavailable slope returns `PropagationError`.
+A local constant region has zero standard deviation.
+This estimate does not model a distribution across a rounding boundary.
+
+```rust
+use ricemath_rounding::{Measured, Mode, Reading, round_decimals_u};
+let x = Measured::new(1.23, 0.001).unwrap();
+let result = round_decimals_u(x, 1, Mode::HalfEven, Reading::Exact).unwrap();
+assert_eq!(result.std_dev, 0.0);
+```
+
+### round_significant_u
+
+**Sources:** none: same as `round_significant`.
+
+Takes measured `f64` inputs and the plain settings. Returns an `Uncertain<f64>`.
+The value is the plain result. The standard deviation uses checked local slopes.
+A plain error or an unavailable slope returns `PropagationError`.
+A local constant region has zero standard deviation.
+This estimate does not model a distribution across a rounding boundary.
+
+```rust
+use ricemath_rounding::{Measured, Mode, Reading, round_significant_u};
+let x = Measured::new(1.23, 0.001).unwrap();
+let result = round_significant_u(x, 2, Mode::HalfEven, Reading::Exact).unwrap();
+assert_eq!(result.std_dev, 0.0);
+```
+
+### round_to_multiple_u
+
+**Sources:** none: same as `round_to_multiple`.
+
+Takes measured `f64` inputs and the plain settings. Returns an `Uncertain<f64>`.
+The value is the plain result. The standard deviation uses checked local slopes.
+A plain error or an unavailable slope returns `PropagationError`.
+A local constant region has zero standard deviation.
+This estimate does not model a distribution across a rounding boundary.
+
+```rust
+use ricemath_rounding::{Measured, Mode, Reading, round_to_multiple_u};
+let x = Measured::new(1.23, 0.001).unwrap();
+let result = round_to_multiple_u(x, Measured::exact(0.5), Mode::HalfEven, Reading::Exact).unwrap();
+assert_eq!(result.std_dev, 0.0);
+```
+
