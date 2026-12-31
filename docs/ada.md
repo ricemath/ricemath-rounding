@@ -14,17 +14,16 @@ It rounds to decimal places, to significant figures and to a multiple of a step.
 It divides whole numbers with a rounding mode.
 It writes a rounded number as fixed or scientific text.
 It uses Ada 2022 and the Ada standard library only.
-It is not published yet.
 
 ## Install
 
-With Alire:
+Install the crate:
 
 ```sh
 alr with ricemath_rounding
 ```
 
-From a clone of the repository:
+If the registry does not have this version, build it from the source:
 
 ```sh
 cd ada
@@ -412,7 +411,7 @@ The tests replay the fixtures of `tests/fixtures/`.
 
 ## Release notes
 
-Version 0.1.0: the first version. All six functions are ported. It is not published.
+Version 0.1.0: the first version. All six functions are ported.
 
 ## Help
 

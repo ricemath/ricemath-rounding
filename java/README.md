@@ -13,7 +13,23 @@ It has no third-party dependency. The Maven Central jar holds the C library for 
 
 ## Install
 
-The package is not on Maven Central yet. Until then, build it from the source
+Install with Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-rounding</artifactId>
+  <version>0.1.0</version>
+</dependency>
+```
+
+Or Gradle:
+
+```groovy
+implementation 'com.ricemath:ricemath-rounding:0.1.0'
+```
+
+If the registry does not have this version, build it from the source:
 ([Java source](https://github.com/ricemath/ricemath-rounding/tree/main/java)).
 Run these commands from the repository root. You need Rust, a JDK and its `jar` tool.
 
@@ -40,24 +56,6 @@ An explicit file takes precedence. If it cannot load, the call fails with a mess
 that names the property and expected file. A jar resource is copied to a temporary
 file for loading. The source jar built above has no native library inside it.
 Enable native access with `--enable-native-access=ALL-UNNAMED`.
-
-When the package is on Maven Central, this command installs it:
-
-Maven:
-
-```xml
-<dependency>
-  <groupId>com.ricemath</groupId>
-  <artifactId>ricemath-rounding</artifactId>
-  <version>0.1.0</version>
-</dependency>
-```
-
-Gradle:
-
-```groovy
-implementation 'com.ricemath:ricemath-rounding:0.1.0'
-```
 
 Platforms in the Maven Central jar: `linux-x86_64`, `linux-aarch64`, `macos-x86_64`, `macos-aarch64`,
 `windows-x86_64` and `windows-aarch64`. The loader copies the file at

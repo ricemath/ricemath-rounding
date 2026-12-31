@@ -13,9 +13,16 @@ It rounds to decimal places, to significant figures, and to a multiple of a step
 It writes fixed text and scientific text.
 It divides whole numbers and rounds the quotient.
 For the words that this page uses, see [the function guide](pages/functions.md).
-The package is not published. Use it from a clone of this repository.
 
 ## Install
+
+Install the Octave package:
+
+```matlab
+pkg install -forge ricemath-rounding
+```
+
+If the registry does not have this version, build it from the source:
 
 ### Build with Octave
 
@@ -381,7 +388,7 @@ The last line is the error case. Mode 9 does not exist.
 
 ## Release notes
 
-Nothing is published. The version is the version of `Cargo.toml`.
+The package version follows `Cargo.toml`.
 
 ## Help
 

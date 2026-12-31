@@ -21,8 +21,13 @@ It is pure Go. It does not use cgo.
 - Package name: `rounding`.
 - Go 1.24 or newer. Standard library only.
 
-The module is not published. Use it from a clone.
-Add a `replace` line to your `go.mod`:
+Install the module:
+
+```text
+go get ricemath.com/rounding@v0.1.0
+```
+
+If the registry does not have this version, build it from the source: add a `replace` line to your `go.mod`:
 
 ```text
 require ricemath.com/rounding v0.1.0
