@@ -288,7 +288,9 @@ fi
 
 step "crate package: unpack it and run its tests with no python3, node or git"
 rm -rf target/package
-cargo package --no-verify --allow-dirty --offline -p ricemath-rounding $J >/dev/null 2>&1 || cargo package --no-verify --allow-dirty --offline
+# The offline index does not list ricemath-core 0.1.3, so the path patch of the checked copy is given on the command line.
+NUM_CORE_PATCH="patch.crates-io.ricemath-core.path='$PWD/vendor/generated/num-core'"
+cargo package --no-verify --allow-dirty --offline --config "$NUM_CORE_PATCH" -p ricemath-rounding $J >/dev/null 2>&1 || cargo package --no-verify --allow-dirty --offline --config "$NUM_CORE_PATCH"
 python3 -I - <<'PYEOF'
 import glob, os, re, shutil, subprocess, sys, tarfile, tempfile
 crates = glob.glob("target/package/ricemath-rounding-*.crate")
@@ -321,7 +323,8 @@ try:
         os.chmod(path, 0o755)
     env = dict(os.environ, PATH=bin_dir, CARGO_TARGET_DIR=os.path.abspath("target/package-test"))
     env.setdefault("HOME", os.path.expanduser("~"))
-    run = subprocess.run(["cargo", "test", "--offline"], cwd=pkg, env=env,
+    patch = "patch.crates-io.ricemath-core.path='%s'" % os.path.abspath("vendor/generated/num-core")
+    run = subprocess.run(["cargo", "test", "--offline", "--config", patch], cwd=pkg, env=env,
                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     total = sum(int(n) for n in re.findall(r"test result: ok\. (\d+) passed", run.stdout))
     if run.returncode != 0:
