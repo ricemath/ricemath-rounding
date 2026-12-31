@@ -1,0 +1,1 @@
+- Add generated `f32` and exact ratio forms for public functions, with a consistency check in the gate.
