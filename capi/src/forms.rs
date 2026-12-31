@@ -22,8 +22,9 @@ pub unsafe extern "C" fn rm_rounding_round_to_multiple_ratio(
 ) -> i32 {
     let value = super::mode(mode).and_then(|m| {
         super::reading(reading).and_then(|r| {
-            ricemath_rounding::round_to_multiple_ratio((x.num, x.den), (step.num, step.den), m, r)
-                .map_err(error)
+            let x = super::ratio_input(x, "x")?;
+            let step = super::ratio_input(step, "step")?;
+            ricemath_rounding::round_to_multiple_ratio(x, step, m, r).map_err(error)
         })
     });
     // SAFETY: The caller meets the output contract stated above.

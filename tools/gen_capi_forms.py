@@ -51,10 +51,14 @@ def function(name: str, form: str, pairs: list[tuple[str, str]]) -> str:
     real = "Ratio" if form == "ratio" else "i64"
     args = ", ".join(f"{n}: {real if k == 'f64' else k}" for n, k in pairs)
     call = ", ".join(
-        (f"({n}.num, {n}.den)" if form == "ratio" else n)
-        if k == "f64"
+        n if k == "f64"
         else n.replace("mode", "m").replace("reading", "r")
         for n, k in pairs
+    )
+    checks = "\n            ".join(
+        f'let {n} = super::ratio_input({n}, "{n}")?;'
+        for n, k in pairs
+        if form == "ratio" and k == "f64"
     )
     what = "ratios `{ num, den }`" if form == "ratio" else "integers of 64 bits"
     return f"""/// `{name}` with {what} for each real. The result is an exact ratio.
@@ -72,6 +76,7 @@ pub unsafe extern "C" fn rm_rounding_{name}_{form}(
 ) -> i32 {{
     let value = super::mode(mode).and_then(|m| {{
         super::reading(reading).and_then(|r| {{
+            {checks}
             ricemath_rounding::{name}_ratio({call}).map_err(error)
         }})
     }});

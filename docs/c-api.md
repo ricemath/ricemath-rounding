@@ -128,6 +128,7 @@ rm_rounding_round_to_multiple_i64(7, 2, 6, 0, &r, NULL);                       /
 
 Functions with no such form: `divide_rounded` already takes `int64_t` and has no real number. `round_decimals`, `round_significant`, `write_fixed` and `write_scientific` have `_f32` only. Their `_ratio` and `_i64` forms are not written yet in the library, so the C library has none.
 The generator `tools/gen_capi_forms.py` writes the `_ratio` and `_i64` functions in `capi/src/forms.rs`. It reads the list.
+An integer ratio that `double` cannot hold without rounding is an input error, as with `_i64`.
 
 ## Functions
 

@@ -7,7 +7,7 @@ The C library of `ricemath-rounding`. The header is `include/ricemath_rounding.h
 Each function has the plain form with `double`. Some have more forms:
 
 - `_f32` takes and gives `float`.
-- `_ratio` takes `rm_ratio { int64_t num; int64_t den; }` for each real input and gives an `rm_ratio`. A result that does not fit is an error.
+- `_ratio` takes `rm_ratio { int64_t num; int64_t den; }` for each real input and gives an `rm_ratio`. A result that does not fit is an error. An integer ratio that `double` cannot hold without rounding is an input error.
 - `_i64` takes `int64_t` for each real input and gives an `rm_ratio`. C changes an `int64_t` to `double` with no message, also above 2^53. This form refuses 2^53 + 1 with an error. An `int32_t` goes in with no loss.
 
 ```c

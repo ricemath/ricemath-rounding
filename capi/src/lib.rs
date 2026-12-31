@@ -85,6 +85,22 @@ fn reading(value: i32) -> Result<Reading, Detail> {
     }
 }
 
+/// Check an integer ratio before the rounded ratio form converts it to `f64`.
+fn ratio_input(value: Ratio, name: &'static str) -> Result<(i64, i64), Detail> {
+    if value.den == 0 {
+        return Err(detail(1, name, "must have a nonzero denominator"));
+    }
+    if value.num.checked_rem(value.den) == Some(0)
+        && value
+            .num
+            .checked_div(value.den)
+            .is_some_and(|integer| ricemath_rounding::ExactNumber::to_f64(integer).is_none())
+    {
+        return Err(detail(1, name, "integer must fit in f64 without rounding"));
+    }
+    Ok((value.num, value.den))
+}
+
 /// The exact ratio of a finite `f64`. It is an overflow when the ratio does not fit in 64 bits.
 fn exact_ratio(value: f64) -> Result<Ratio, Detail> {
     let too_big = || detail(3, "out", "the exact result does not fit in an rm_ratio");
