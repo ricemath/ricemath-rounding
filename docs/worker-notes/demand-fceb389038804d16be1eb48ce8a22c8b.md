@@ -1,0 +1,2 @@
+- Plan: add tools/check_assistant.py (given text, with a module filter in public()), docs/assistant/functions.json + questions.tsv for the 6 public functions, package data, a test, a gate step, a change-log part.
+- No tools/gate.d/ and no notice in README.md, so the gate step goes into tools/gate.sh before the last line.
