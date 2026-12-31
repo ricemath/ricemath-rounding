@@ -14,8 +14,9 @@ For the list of tasks and rules, read [the function overview](pages/functions.md
 
 ## Install
 
-Nothing is published. There is no AppSource entry and no npm package.
-You build the add-in from this repository.
+Install the package with `npm install ricemath-rounding-excel`.
+If the registry does not have this version, build it from the source:
+Run the commands in [Build and sideload](#build-and-sideload).
 The XLL add-in (a native Excel add-in) is a separate add-in: see [Excel XLL](excel-xll.md).
 Do these steps by hand on your computer.
 Read [Build and sideload](#build-and-sideload).

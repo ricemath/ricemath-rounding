@@ -13,8 +13,13 @@ The module uses `iso_c_binding` to call the C library.
 
 ## Install and test
 
-Use a source checkout. You need Rust with Cargo, gfortran and fpm.
-The package has no fpm dependency. It is not published yet.
+Install the package with fpm:
+
+```sh
+fpm add ricemath-rounding
+```
+
+If the registry does not have this version, build it from the source. You need Rust with Cargo, gfortran and fpm.
 From the root of the checkout, run these Linux commands:
 
 ```sh

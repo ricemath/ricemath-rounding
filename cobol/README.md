@@ -14,7 +14,6 @@ A COBOL program calls the C library with `CALL`. You need GnuCOBOL 3 or later.
 ## Install and test
 
 Use a source checkout. You need Rust with Cargo and `cobc` (GnuCOBOL 3 or later).
-The package is not published yet.
 From the root of the checkout, run these Linux commands:
 
 ```sh
