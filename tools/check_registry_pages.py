@@ -6,7 +6,27 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PAGE_DIRS = ("docs", "ada", "csharp", "vb", "java", "kotlin", "perl", "wasm", "python", "python-pure", "excel", "go", "php", "matlab", "r", "swift", "fortran", "cobol", "excel-xll")
+PAGE_DIRS = (
+    "docs",
+    "ada",
+    "csharp",
+    "vb",
+    "java",
+    "kotlin",
+    "perl",
+    "wasm",
+    "python",
+    "python-pure",
+    "excel",
+    "go",
+    "php",
+    "matlab",
+    "r",
+    "swift",
+    "fortran",
+    "cobol",
+    "excel-xll",
+)
 REGISTRY = r"(?:nuget(?:\.org)?|maven central|npm|cpan|pypi|crates\.io)"
 ABSENCE = re.compile(
     rf"\bnot\s+(?:yet\s+)?(?:on|in)\s+{REGISTRY}\b|"
@@ -17,6 +37,7 @@ ABSENCE = re.compile(
 
 
 def page_paths() -> list[Path]:
+    """Return Markdown user pages checked for registry claims."""
     paths = [ROOT / "README.md"]
     for folder in PAGE_DIRS:
         base = ROOT / folder
@@ -26,10 +47,12 @@ def page_paths() -> list[Path]:
 
 
 def violations(text: str, name: str) -> list[str]:
+    """Return page name when text claims package is absent from registry."""
     return [name] if ABSENCE.search(text) else []
 
 
 def main() -> int:
+    """Check user pages, or run focused negative self-test."""
     if sys.argv[1:] == ["--self-test"]:
         bad = "The package is not on NuGet yet."
         found = violations(bad, "sample/README.md")
