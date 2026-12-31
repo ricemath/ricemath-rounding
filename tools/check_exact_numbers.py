@@ -1,4 +1,5 @@
-# Exact decimals are dyadic; cited marks name sources, exact-ok marks justify limits or tables.
+# Exact numbers use fractions; dyadic decimals pass; cited: source; exact-ok: limit or table.
+# Add -begin and -end for a cited region or an exact-ok constant table.
 """Check exact decimal literals in the hand-written Rust scope."""
 
 import re
