@@ -3,5 +3,5 @@ decimals	round_decimals	yes	native	yes	-	-		2.675, 2, Mode::HalfUp, Reading::Exa
 figures	round_significant	yes	native	yes	-	-		9.99, 2, Mode::HalfEven, Reading::Shortest	ratio: the generator does not import the final Reading parameter type
 format	write_fixed	yes	native	-	-	-		2.675, 2, Mode::HalfUp, Reading::Exact, &mut std::string::String::new()	ratio: the generator does not retain the generic writer W; uncertain: text has no measured-number result
 format	write_scientific	yes	native	-	-	-		1234.5, 2, Mode::HalfEven, Reading::Exact, &mut std::string::String::new()	ratio: the generator does not retain the generic writer W; uncertain: text has no measured-number result
-multiple	round_to_multiple	yes	native	yes	rounded	yes		7.5, 0.5, Mode::Floor, Reading::Exact	
+multiple	round_to_multiple	yes	native	yes	rounded	yes		7.5, 0.5, Mode::Floor, Reading::Exact	uncertain: available for independent measured x and step
 multiple	divide_rounded	-	-	-	-	-			no real number

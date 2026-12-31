@@ -275,4 +275,3 @@ let x = Measured::new(1.23, 0.001).unwrap();
 let result = round_to_multiple_u(x, Measured::exact(0.5), Mode::HalfEven, Reading::Exact).unwrap();
 assert_eq!(result.std_dev, 0.0);
 ```
-
