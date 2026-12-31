@@ -60,6 +60,7 @@ python3 -I tools/check_language_functions.py
 
 step "C header matches exports"
 python3 -I tools/gen_capi.py --check
+python3 -I tools/gen_capi_forms.py --check
 
 step "cargo fmt --check"
 cargo fmt --all --check
