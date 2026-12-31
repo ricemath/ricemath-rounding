@@ -2,7 +2,7 @@
 # Gate of the Visual Basic package: build the C library, build the tests and the page example, run both.
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")/.."
-command -v dotnet >/dev/null 2>&1 || { echo "SKIPPED: Visual Basic: dotnet is not installed, nothing was tested"; exit 0; }
+command -v dotnet >/dev/null 2>&1 || { echo "MISSING TOOL: dotnet"; exit 1; }
 cargo build --release --offline --locked -p ricemath-rounding-capi
 LIB="$PWD/target/release/libricemath_rounding_capi.so"
 OUT=target/vb

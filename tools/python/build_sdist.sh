@@ -6,7 +6,7 @@ set -euo pipefail
 cd "$(dirname "$0")/../.."
 [ $# -eq 1 ] || { echo "usage: $0 OUT_FOLDER" >&2; exit 2; }
 python3 -c 'import setuptools' 2>/dev/null \
-  || { echo "error: setuptools is not installed for python3: install it first (python3 -m pip install setuptools==82.0.1)" >&2; exit 1; }
+  || { echo "MISSING TOOL: python:setuptools" >&2; exit 1; }
 out=$(mkdir -p "$1" && cd "$1" && pwd)
 version=$(sed -n 's/^version = "\(.*\)"/\1/p' python/pyproject.toml | head -n 1)
 name="pyrmathrounding-$version"

@@ -5,6 +5,23 @@
 set -euo pipefail
 export PATH="$HOME/.local/rlang/bin:$HOME/.local/bin:$HOME/.cargo/bin:$PATH"
 cd "$(dirname "$0")/.."
+# The tool check runs first: a missing tool fails the run in its first seconds and all names show at once.
+. tools/gate_tools.sh
+PATH="$PATH:$HOME/perl5/bin"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+[ -d "$HOME/.local/opt/gnatcheck/gate-bin" ] && PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+require_tools python3 cargo rustc rustup gcc g++ cc node npm tsc eslint prettier ruff mypy \
+  clang-tidy cppcheck perl perltidy prove go gofumpt goimports staticcheck \
+  gnat gprbuild gnatformat gnatcheck gnatprove mh_metric mkoctfile octave wine \
+  x86_64-w64-mingw32-gcc rust-target:wasm32-unknown-unknown rust-target:thumbv7em-none-eabihf \
+  rust-target:x86_64-pc-windows-gnu perl:FFI::Platypus=2.00 perl:Test2::V0 \
+  javac java javadoc jar dotnet R Rscript gfortran fpm cobc kotlinc php swift \
+  c++ gofmt golangci-lint perlcritic podchecker mh_lint mh_style git pkg-config \
+  python:setuptools python:pip R:testthat R:codetools aunit.gpr \
+  node-module:typescript-eslint node-module:@types/node || exit 1
+export RICEMATH_REPO_TESTS=1
+
+
 # A review names the base commit of the change: the steps of the languages that the change does not
 # touch are left out first. When a step of this shorter gate fails, the whole gate decides.
 if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
@@ -19,16 +36,6 @@ fi
 export CARGO_NET_OFFLINE=true
 J="-j 2"
 
-# The tool check runs first: a missing tool fails the run in its first seconds and all names show at once.
-. tools/gate_tools.sh
-PATH="$PATH:$HOME/perl5/bin"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
-JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"
-[ -d "$HOME/.local/opt/gnatcheck/gate-bin" ] && PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
-require_tools python3 cargo rustc rustup gcc g++ cc node npm tsc eslint prettier ruff mypy \
-  clang-tidy cppcheck perl perltidy prove go gofumpt goimports staticcheck \
-  gnat gprbuild gnatformat gnatcheck gnatprove mh_metric mkoctfile octave wine \
-  x86_64-w64-mingw32-gcc rust-target:wasm32-unknown-unknown rust-target:thumbv7em-none-eabihf \
-  rust-target:x86_64-pc-windows-gnu perl:FFI::Platypus perl:Test2::V0 || exit 1
 
 step() { printf '\n== %s\n' "$*"; }
 
@@ -116,7 +123,7 @@ bash tools/python/sdist_install_check.sh
 
 step "Java binding: required tools, strict compile, replay, loader and user example"
 for tool in javac java javadoc jar gcc; do
-  command -v "$tool" >/dev/null 2>&1 || { echo "ERROR: required Java tool $tool is not installed"; exit 1; }
+  command -v "$tool" >/dev/null 2>&1 || { echo "MISSING TOOL: $tool"; exit 1; }
 done
 mkdir -p target/java target/java-tests target/java-example
 javac --release 22 -Xlint:all -Werror -d target/java java/src/main/java/com/ricemath/rounding/*.java
@@ -172,7 +179,7 @@ java --enable-native-access=ALL-UNNAMED -Djava.library.path="$PWD/target/release
 cmp target/java-example/expected target/java-example/actual
 
 step "C# binding: required tools, offline restore, strict build, format, replay and user example"
-command -v dotnet >/dev/null 2>&1 || { echo "ERROR: required C# tool dotnet is not installed"; exit 1; }
+command -v dotnet >/dev/null 2>&1 || { echo "MISSING TOOL: dotnet"; exit 1; }
 dotnet restore csharp/src/RiceMath.Rounding.csproj --nologo -v q
 dotnet restore csharp/tests/RiceMath.Rounding.Tests.csproj --nologo -v q
 dotnet build csharp/tests/RiceMath.Rounding.Tests.csproj --no-restore --nologo -v q -warnaserror
@@ -216,9 +223,9 @@ env -u RICEMATH_ROUNDING_LIB dotnet run --project csharp/package-test/RiceMath.R
 
 step "R package: install, fixture replay, C comparison and examples"
 for tool in R Rscript; do
-  command -v "$tool" >/dev/null 2>&1 || { echo "ERROR: required R tool $tool is not installed"; exit 1; }
+  command -v "$tool" >/dev/null 2>&1 || { echo "MISSING TOOL: $tool"; exit 1; }
 done
-Rscript --vanilla -e 'if (!requireNamespace("testthat", quietly = TRUE)) stop("testthat is required")'
+require_tools R:testthat
 mkdir -p target/r-library target/r-tests
 R CMD INSTALL --preclean --clean --library=target/r-library r
 cp r/tests/reference.c target/r-tests/reference.c
@@ -230,7 +237,7 @@ R_LIBS="$PWD/target/r-library" Rscript --vanilla -e 'tools::Rd2ex("r/man/roundin
 
 step "Fortran package: required tools, fixture replay, C comparison and user example"
 for tool in gfortran fpm; do
-  command -v "$tool" >/dev/null 2>&1 || { echo "ERROR: required Fortran tool $tool is not installed"; exit 1; }
+  command -v "$tool" >/dev/null 2>&1 || { echo "MISSING TOOL: $tool"; exit 1; }
 done
 (
   cd fortran
@@ -254,7 +261,7 @@ target/fortran-example/example > target/fortran-example/actual
 cmp target/fortran-example/expected target/fortran-example/actual
 
 step "COBOL: required tool, fixture replay, C comparison, error statuses and user example"
-command -v cobc >/dev/null 2>&1 || { echo "ERROR: required COBOL tool cobc is not installed"; exit 1; }
+command -v cobc >/dev/null 2>&1 || { echo "MISSING TOOL: cobc"; exit 1; }
 case "$(cobc --version | head -n 1)" in
   *"(GnuCOBOL) "[3-9].*|*"(GnuCOBOL) "[1-9][0-9].*) ;;
   *) echo "ERROR: cobc must be GnuCOBOL 3 or later"; exit 1 ;;
@@ -335,6 +342,7 @@ try:
             f.write("#!/bin/sh\necho '%s is not available in the package test' >&2\nexit 127\n" % name)
         os.chmod(path, 0o755)
     env = dict(os.environ, PATH=bin_dir, CARGO_TARGET_DIR=os.path.abspath("target/package-test"))
+    env.pop("RICEMATH_REPO_TESTS", None)
     env.setdefault("HOME", os.path.expanduser("~"))
     patch = "patch.crates-io.ricemath-core.path='%s'" % os.path.abspath("vendor/generated/num-core")
     run = subprocess.run(["cargo", "test", "--offline", "--config", patch], cwd=pkg, env=env,
@@ -410,7 +418,7 @@ fi
 
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"
 # Gate tools are required (owner 2026-12-04): a missing tool fails the step and names the tool.
-need() { command -v "$1" >/dev/null 2>&1 || { echo "FAILED: $1 is not installed (RICEMATH_JS_TOOLS=$JS_TOOLS)"; exit 1; }; }
+need() { command -v "$1" >/dev/null 2>&1 || { echo "MISSING TOOL: $1"; exit 1; }; }
 
 step "Excel: functions.json matches the JSDoc"
 if [ -f excel/tools/addin.mjs ]; then need node; node excel/tools/addin.mjs functions-json --check; else echo "excel/tools/addin.mjs is not in this repository"; fi
@@ -418,7 +426,8 @@ if [ -f excel/tools/addin.mjs ]; then need node; node excel/tools/addin.mjs func
 step "Excel: tsc --strict --noEmit"
 need tsc
 tsc -p excel/tsconfig.json --noEmit
-if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
+require_tools node-module:@types/node
+if true; then
   tsc --noEmit --strict --erasableSyntaxOnly --noUncheckedIndexedAccess --verbatimModuleSyntax \
     --module nodenext --moduleResolution nodenext --target es2022 --skipLibCheck \
     --types node --typeRoots "$JS_TOOLS/node_modules/@types" --allowImportingTsExtensions \
@@ -428,7 +437,7 @@ fi
 step "Excel: eslint (typescript-eslint strict) and prettier --check"
 need eslint
 need prettier
-[ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || { echo "FAILED: typescript-eslint is not installed"; exit 1; }
+[ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || { echo "MISSING TOOL: node-module:typescript-eslint"; exit 1; }
 eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
 prettier --config excel/package.json --check excel
 BAD=$(grep -rnE 'eslint-disable' excel --include='*.ts' --include='*.mjs' \
@@ -505,14 +514,14 @@ fi
 [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ] && PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
 ADA_OUT="$PWD/target/ada"
 ADA_X="-XADA_BUILD_DIR=$ADA_OUT"
-ada_need() { command -v "$1" >/dev/null 2>&1 || { echo "ERROR: required Ada tool $1 is not installed"; exit 1; }; }
+ada_need() { command -v "$1" >/dev/null 2>&1 || { echo "MISSING TOOL: $1"; exit 1; }; }
 for tool in gnat gprbuild gnatformat gnatcheck gnatprove; do ada_need "$tool"; done
 ADA_AUNIT=""
 GPR_DIRS="${GPR_PROJECT_PATH:-}"
 for d in ${GPR_DIRS//:/ } /usr/share/gpr /usr/local/share/gpr "$HOME/.local/share/gpr"; do
   [ -f "$d/aunit.gpr" ] && ADA_AUNIT="$d/aunit.gpr"
 done
-[ -n "$ADA_AUNIT" ] || { echo "ERROR: required Ada tool AUnit (aunit.gpr) is not installed"; exit 1; }
+[ -n "$ADA_AUNIT" ] || { echo "MISSING TOOL: AUnit (aunit.gpr)"; exit 1; }
 
 step "Ada: build with warnings as errors (library, then tests)"
 gprbuild -P ada/ricemath_rounding.gpr "$ADA_X" -p -q
@@ -537,7 +546,7 @@ fi
 
 # MATLAB/Octave over the C library (MATLAB `mex` and `checkcode` are documented, not run).
 # Gate tools are required (owner 2026-12-04): a missing tool fails the step and names the tool.
-mneed() { command -v "$1" >/dev/null 2>&1 || { echo "FAILED: $1 is not installed (MATLAB step)"; exit 1; }; }
+mneed() { command -v "$1" >/dev/null 2>&1 || { echo "MISSING TOOL: $1"; exit 1; }; }
 M_START=$SECONDS
 
 step "MATLAB: generated files match the C header"

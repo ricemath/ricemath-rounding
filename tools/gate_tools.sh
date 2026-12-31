@@ -1,18 +1,32 @@
 #!/usr/bin/env bash
-# require_tools NAME...: fail with exit code 1 and name every program that is not on PATH.
-# A name of the form perl:MODULE needs that Perl module. A name of the form rust-target:TRIPLE
-# needs that installed Rust target. All missing tools are named in one message.
+# require_tools NAME... reports all missing prerequisites before any check runs.
+# Prefixes select modules, Rust targets, JavaScript packages and the AUnit project.
 require_tools() {
-  local missing="" t
+  local missing=0 t installed d found project_dirs="${GPR_PROJECT_PATH:-}"
   for t in "$@"; do
+    found=0
     case "$t" in
-      perl:*) perl "-M${t#perl:}" -e1 >/dev/null 2>&1 || missing="$missing ${t}" ;;
-      rust-target:*) rustup target list --installed 2>/dev/null | grep -qx "${t#rust-target:}" || missing="$missing ${t}" ;;
-      *) command -v "$t" >/dev/null 2>&1 || missing="$missing ${t}" ;;
+      perl:*) perl "-M${t#perl:}" -e1 >/dev/null 2>&1 && found=1 ;;
+      python:*) python3 -c 'import importlib, sys; importlib.import_module(sys.argv[1])' "${t#python:}" >/dev/null 2>&1 && found=1 ;;
+      R:*) Rscript --vanilla -e 'quit(status = !requireNamespace(commandArgs(TRUE)[1], quietly = TRUE))' "${t#R:}" >/dev/null 2>&1 && found=1 ;;
+      rust-target:*)
+        installed=$(rustup target list --installed 2>/dev/null) || installed=""
+        [[ $'
+'"$installed"$'
+' == *$'
+'"${t#rust-target:}"$'
+'* ]] && found=1 ;;
+      node-module:*) [ -d "${JS_TOOLS}/node_modules/${t#node-module:}" ] && found=1 ;;
+      aunit.gpr)
+        for d in ${project_dirs//:/ } /usr/share/gpr /usr/local/share/gpr "$HOME/.local/share/gpr"; do
+          [ -f "$d/aunit.gpr" ] && found=1
+        done ;;
+      *) command -v "$t" >/dev/null 2>&1 && found=1 ;;
     esac
+    if [ "$found" -eq 0 ]; then
+      printf 'MISSING TOOL: %s\n' "$t" >&2
+      missing=1
+    fi
   done
-  if [ -n "$missing" ]; then
-    for t in $missing; do echo "MISSING TOOL: $t"; done >&2
-    return 1
-  fi
+  return "$missing"
 }

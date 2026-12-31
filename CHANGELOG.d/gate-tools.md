@@ -1,0 +1,2 @@
+- Stop the gate before checks run and name all missing tools and modules.
+- Keep repository gate tests out of standalone package checks when their scripts are absent.
