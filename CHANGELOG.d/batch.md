@@ -1,0 +1,2 @@
+- Add f64 batch calls for decimal places, significant figures, and multiples in Rust, C, and Python. Report the first failed row and process all rows.
+- Add the batch contract and the per-function SIMD decisions in docs/benchmarks.md. No speed is claimed.
