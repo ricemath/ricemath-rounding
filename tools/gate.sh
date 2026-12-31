@@ -23,6 +23,9 @@ step() { printf '\n== %s\n' "$*"; }
 
 python3 -I tools/parts.py --write
 python3 -I tools/parts.py --check
+step "user pages do not claim registry packages are absent"
+python3 -I tools/check_registry_pages.py --self-test
+python3 -I tools/check_registry_pages.py
 python3 -I tools/bibliography.py --write
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py

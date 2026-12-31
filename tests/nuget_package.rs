@@ -81,6 +81,6 @@ fn readme_tells_how_to_install_and_names_the_platforms() {
         !text.contains("win-arm64"),
         "workflow does not carry win-arm64"
     );
-    assert!(text.contains("not on nuget.org today"));
+    assert!(text.contains("If the registry does not have this version, build it from the source."));
     assert!(text.contains("Rounding.RoundDecimals(2.5, 0, RoundingMode.HalfEven, Reading.Exact)"));
 }
