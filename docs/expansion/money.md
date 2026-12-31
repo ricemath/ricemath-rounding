@@ -927,9 +927,10 @@ name the files it will change. The inventory below comes from this checkout.
   Never edit the header by hand. Preserve SAFETY comments at the C boundary.
 - Update the affected language implementations, their tests and their function
   lists. The current folders and public entry files are listed below. Every one
-  needs an explicit coverage decision; a missing implementation is visible in
-  tools/check_language_functions.py and tools/language_gaps.txt. Do not add a gap
-  as a substitute for a required implementation.
+  needs an explicit coverage decision. For its registered language folders,
+  tools/check_language_functions.py checks coverage and tools/language_gaps.txt
+  records current gaps. The other ports have their own gate scripts and tests.
+  Do not add a gap as a substitute for a required implementation.
 
 | Folder | Public entry or generated entry | Function list or page |
 |---|---|---|
