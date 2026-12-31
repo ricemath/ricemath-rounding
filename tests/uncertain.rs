@@ -83,3 +83,68 @@ fn exact_inputs_keep_signed_zero_and_plain_errors() {
         Err(PropagationError::Plain(_))
     ));
 }
+
+#[test]
+fn exact_forms_match_all_plain_modes_and_readings_bit_for_bit() {
+    for mode in [
+        Mode::HalfEven,
+        Mode::HalfUp,
+        Mode::HalfDown,
+        Mode::Up,
+        Mode::Down,
+        Mode::Ceiling,
+        Mode::Floor,
+    ] {
+        for reading in [Reading::Exact, Reading::Shortest] {
+            for x in [-7.1_f64, -1.25, -0.0, 0.0, 1.25, 7.1] {
+                for (result, plain) in [
+                    (
+                        round_decimals_u(Measured::exact(x), 1, mode, reading),
+                        round_decimals(x, 1, mode, reading),
+                    ),
+                    (
+                        round_significant_u(Measured::exact(x), 2, mode, reading),
+                        round_significant(x, 2, mode, reading),
+                    ),
+                    (
+                        round_to_multiple_u(
+                            Measured::exact(x),
+                            Measured::exact(0.5),
+                            mode,
+                            reading,
+                        ),
+                        round_to_multiple(x, 0.5, mode, reading),
+                    ),
+                ] {
+                    let result = result.unwrap();
+                    assert_eq!(result.value.to_bits(), plain.unwrap().to_bits());
+                    assert_eq!(result.std_dev, 0.0);
+                    assert_eq!(result.warning, None);
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn uncertain_step_at_a_jump_is_unavailable_and_near_domain_warns() {
+    let jump = round_to_multiple_u(
+        Measured::exact(3.0),
+        Measured::new(2.0, 0.01).unwrap(),
+        Mode::HalfEven,
+        Reading::Exact,
+    );
+    assert!(matches!(
+        jump,
+        Err(PropagationError::Uncertain(UncertainError::Unavailable(_)))
+    ));
+    let near = round_to_multiple_u(
+        Measured::exact(7.1),
+        Measured::new(2.0, 1.1).unwrap(),
+        Mode::HalfEven,
+        Reading::Exact,
+    )
+    .unwrap();
+    assert_eq!(near.warning.unwrap().input, "step");
+    assert!((near.std_dev - 4.4).abs() < 4.4e-6);
+}
