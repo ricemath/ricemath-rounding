@@ -38,15 +38,15 @@ mod tests {
 
     #[test]
     fn write_fixed_forms() {
-        assert_eq!(write_fixed_ratio((107, 40), 2, Mode::HalfUp, Reading::Exact, &mut text), super::super::write_fixed(2.675, 2, Mode::HalfUp, Reading::Exact, &mut text));
-        let big = write_fixed_ratio(9_007_199_254_740_993_i64, 2, Mode::HalfUp, Reading::Exact, &mut text);
+        assert_eq!(write_fixed_ratio((107, 40), 2, Mode::HalfUp, Reading::Exact, &mut std::string::String::new()), super::super::write_fixed(2.675, 2, Mode::HalfUp, Reading::Exact, &mut std::string::String::new()));
+        let big = write_fixed_ratio(9_007_199_254_740_993_i64, 2, Mode::HalfUp, Reading::Exact, &mut std::string::String::new());
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 
     #[test]
     fn write_scientific_forms() {
-        assert_eq!(write_scientific_ratio((2_469, 2), 2, Mode::HalfEven, Reading::Exact, &mut text), super::super::write_scientific(1_234.5, 2, Mode::HalfEven, Reading::Exact, &mut text));
-        let big = write_scientific_ratio(9_007_199_254_740_993_i64, 2, Mode::HalfEven, Reading::Exact, &mut text);
+        assert_eq!(write_scientific_ratio((2_469, 2), 2, Mode::HalfEven, Reading::Exact, &mut std::string::String::new()), super::super::write_scientific(1_234.5, 2, Mode::HalfEven, Reading::Exact, &mut std::string::String::new()));
+        let big = write_scientific_ratio(9_007_199_254_740_993_i64, 2, Mode::HalfEven, Reading::Exact, &mut std::string::String::new());
         assert_eq!(big.err(), Some(number::refused("x")));
     }
 }

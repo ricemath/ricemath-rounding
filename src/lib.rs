@@ -23,11 +23,11 @@ mod mode;
 mod multiple;
 mod number;
 
-pub use decimals::{MAX_DECIMALS, round_decimals};
+pub use decimals::{MAX_DECIMALS, round_decimals, round_decimals_ratio};
 pub use error::Error;
-pub use figures::round_significant;
+pub use figures::{round_significant, round_significant_ratio};
 pub use float::Float;
 pub use format::{write_fixed, write_scientific};
 pub use mode::{Mode, Reading};
-pub use multiple::{divide_rounded, round_to_multiple};
+pub use multiple::{divide_rounded, round_to_multiple, round_to_multiple_ratio};
 pub use number::{ExactNumber, Fraction};
