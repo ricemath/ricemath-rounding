@@ -180,6 +180,6 @@ fn overflow_is_the_scalar_error_and_later_rows_are_written() {
         result.map_err(|e| (e.index, e.error)),
         scalar.map(|_| ()).map_err(|e| (Some(0), e))
     );
-    assert_eq!(out.get(0).map(|x| x.to_bits()), Some(f64::NAN.to_bits()));
+    assert_eq!(out.first().map(|x| x.to_bits()), Some(f64::NAN.to_bits()));
     assert_eq!(out.get(1).map(|x| x.to_bits()), Some((-0.0_f64).to_bits()));
 }
