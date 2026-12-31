@@ -67,7 +67,9 @@ fn csproj_names_the_package_and_native_layout() {
 #[test]
 fn readme_tells_how_to_install_and_names_the_platforms() {
     let text = read("csharp/README.md");
-    assert!(text.contains("dotnet add package RiceMath.Rounding"));
+    let install = text
+        .find("dotnet add package RiceMath.Rounding")
+        .expect("package install command");
     for rid in [
         "linux-x64",
         "linux-arm64",
@@ -81,6 +83,9 @@ fn readme_tells_how_to_install_and_names_the_platforms() {
         !text.contains("win-arm64"),
         "workflow does not carry win-arm64"
     );
-    assert!(text.contains("dotnet add package RiceMath.Rounding"));
+    let source = text
+        .find("If the registry does not have this version")
+        .expect("source build steps");
+    assert!(install < source, "install command comes before source steps");
     assert!(text.contains("Rounding.RoundDecimals(2.5, 0, RoundingMode.HalfEven, Reading.Exact)"));
 }
