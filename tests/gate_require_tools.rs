@@ -58,12 +58,73 @@ fn gate_has_no_skipped_line_for_a_missing_tool() {
         return;
     }
     for path in [
-        "tools/gate.sh", "tools/gate_tools.sh", "tools/lint.sh",
-        "kotlin/gate.sh", "php/gate.sh", "swift/gate.sh", "vb/gate.sh",
+        "tools/gate.sh",
+        "tools/gate_tools.sh",
+        "tools/lint.sh",
+        "kotlin/gate.sh",
+        "php/gate.sh",
+        "swift/gate.sh",
+        "vb/gate.sh",
     ] {
-        let gate = std::fs::read_to_string(
-            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(path),
-        ).expect("gate script");
+        let gate =
+            std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(path))
+                .expect("gate script");
         assert!(!gate.contains("SKIPPED"), "{path}");
     }
+}
+
+#[test]
+fn missing_modules_and_targets_are_named_together() {
+    if !repository_checks_available() {
+        return;
+    }
+    let (code, err) = run(
+        "/bin:/usr/bin",
+        "perl:Definitely::Missing::GateTool python:definitely_missing_gate_tool rust-target:definitely-missing-target",
+    );
+    assert_eq!(code, Some(1));
+    for name in [
+        "perl:Definitely::Missing::GateTool",
+        "python:definitely_missing_gate_tool",
+        "rust-target:definitely-missing-target",
+    ] {
+        assert!(err.contains(&format!("MISSING TOOL: {name}")), "{err}");
+    }
+}
+
+#[test]
+fn gate_startup_reports_missing_tools_before_any_step() {
+    if !repository_checks_available() {
+        return;
+    }
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let gate = std::fs::read_to_string(root.join("tools/gate.sh")).expect("gate.sh");
+    // Run only the startup code. The complete gate belongs to the merge checks.
+    let (startup, _) = gate.split_once("\nstep() {").expect("step function");
+    let out = Command::new("/bin/bash")
+        .args(["-c", startup, "tools/gate.sh"])
+        .current_dir(root)
+        .env("PATH", "/bin:/usr/bin")
+        .env("HOME", root.join("target/absent-gate-home"))
+        .env("RICEMATH_JS_TOOLS", root.join("target/absent-js-tools"))
+        .env_remove("SKYBUILD_REVIEW_BASE")
+        .output()
+        .expect("bash runs startup");
+    assert_eq!(out.status.code(), Some(1));
+    let err = String::from_utf8_lossy(&out.stderr);
+    assert!(err.contains("MISSING TOOL: tsc"), "{err}");
+    assert!(
+        err.contains("MISSING TOOL: node-module:typescript-eslint"),
+        "{err}"
+    );
+    assert!(!String::from_utf8_lossy(&out.stdout).contains("== "));
+}
+
+#[test]
+fn present_modules_pass() {
+    if !repository_checks_available() {
+        return;
+    }
+    let (code, err) = run("/bin:/usr/bin", "perl:strict python:sys");
+    assert_eq!(code, Some(0), "{err}");
 }
