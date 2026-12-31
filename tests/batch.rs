@@ -9,29 +9,41 @@ fn scalar_bits_at_all_lengths() -> Result<(), BatchError> {
     for len in [0, 1, 63, 64, 65, 200] {
         let values: Vec<_> = (0..len).map(|i| f64::from(i) / 8.0 - 12.5).collect();
         let n = values.len();
-        let modes = vec![Mode::HalfEven; n];
+        let modes: Vec<_> = [
+            Mode::HalfEven,
+            Mode::HalfUp,
+            Mode::HalfDown,
+            Mode::Up,
+            Mode::Down,
+            Mode::Ceiling,
+            Mode::Floor,
+        ]
+        .into_iter()
+        .cycle()
+        .take(n)
+        .collect();
         for reading in [Reading::Exact, Reading::Shortest] {
             let readings = vec![reading; n];
             let mut out = vec![0.0; n];
             round_decimals_batch(&values, &vec![1; n], &modes, &readings, &mut out)?;
-            for (&x, &actual) in values.iter().zip(&out) {
+            for ((&x, &actual), &mode) in values.iter().zip(&out).zip(&modes) {
                 assert_eq!(
                     Ok(actual.to_bits()),
-                    round_decimals(x, 1, Mode::HalfEven, reading).map(f64::to_bits)
+                    round_decimals(x, 1, mode, reading).map(f64::to_bits)
                 );
             }
             round_significant_batch(&values, &vec![2; n], &modes, &readings, &mut out)?;
-            for (&x, &actual) in values.iter().zip(&out) {
+            for ((&x, &actual), &mode) in values.iter().zip(&out).zip(&modes) {
                 assert_eq!(
                     Ok(actual.to_bits()),
-                    round_significant(x, 2, Mode::HalfEven, reading).map(f64::to_bits)
+                    round_significant(x, 2, mode, reading).map(f64::to_bits)
                 );
             }
             round_to_multiple_batch(&values, &vec![0.25; n], &modes, &readings, &mut out)?;
-            for (&x, &actual) in values.iter().zip(&out) {
+            for ((&x, &actual), &mode) in values.iter().zip(&out).zip(&modes) {
                 assert_eq!(
                     Ok(actual.to_bits()),
-                    round_to_multiple(x, 0.25, Mode::HalfEven, reading).map(f64::to_bits)
+                    round_to_multiple(x, 0.25, mode, reading).map(f64::to_bits)
                 );
             }
         }
