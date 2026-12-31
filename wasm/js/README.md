@@ -9,6 +9,7 @@
 
 
 
+
 Decimal rounding of numbers with a stated rule. It runs in Node and in web pages through WebAssembly.
 It has seven modes, including banker's rounding. It reads the exact binary value of a number, or its shortest decimal text.
 
@@ -91,6 +92,9 @@ MIT OR Apache-2.0.
 ## Release notes
 
 Version 0.1.0 adds all the rounding functions for Node and web pages, with both float sizes and `bigint` division.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

@@ -9,6 +9,7 @@
 
 
 
+
 The Perl module `Math::RiceMath::Rounding` rounds a number with a rule that you choose.
 It calls the C library of this project, so a Perl result has the same bits as the Rust result.
 It rounds to decimal places, to significant figures, and to a multiple of a step.
@@ -375,6 +376,9 @@ Open an issue in the repository. Give the call, the result, and the result that 
 - `perl/t/20-docs.t` runs the example and compares its output with the block above.
   `perl/t/21-dist.t` runs `perl Makefile.PL`, `make distcheck` and `make dist` in a copy outside the tree.
 - The C interface is in [c-api.md](c-api.md).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

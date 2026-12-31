@@ -8,6 +8,7 @@
 
 
 
+
 The Go package `rounding` rounds a decimal number in the way you choose.
 It is pure Go and uses only the standard library. It needs Go 1.24 or newer.
 
@@ -29,6 +30,9 @@ The full guide, with each function, each error and a checked example, is in [doc
 
 Version 0.1.0 adds all the rounding functions in pure Go.
 It also has an optional cgo package over the C library.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

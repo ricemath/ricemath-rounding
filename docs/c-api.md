@@ -9,6 +9,7 @@
 
 
 
+
 The C library uses the same rounding rules as the Rust library.
 It does not allocate. It has no shared mutable state or thread-local state.
 Each thread supplies its own output regions.
@@ -250,6 +251,9 @@ The gate rejects a header that differs from the generator output.
 
 The gate builds the complete example block exactly as shown and checks its output.
 
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

@@ -4,6 +4,7 @@
 
 
 
+
 Each example below is a program in the folder `examples/`. The gate runs each program and compares its output with the text on this page.
 
 ## A price with tax
@@ -96,6 +97,9 @@ It prints:
 board: 7.25 metres
 share: 333 cents
 ```
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
