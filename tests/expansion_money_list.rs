@@ -200,3 +200,16 @@ fn money_list_rejects_other_bad_blocks() {
     }
     assert!(check_list(&oversized, &BTreeSet::new()).is_err());
 }
+
+#[test]
+fn money_list_detects_public_source_collision() -> Result<(), Box<dyn core::error::Error>> {
+    let existing = public_names(&root().join("src"))?;
+    assert!(
+        existing.contains("divide_rounded"),
+        "source scan missed divide_rounded"
+    );
+    let collision = sample().replace("example_amount", "divide_rounded");
+    let error = check_list(&collision, &existing).expect_err("existing public function must fail");
+    assert!(error.contains("divide_rounded"), "{error}");
+    Ok(())
+}
