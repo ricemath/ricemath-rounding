@@ -3,6 +3,18 @@
 use core::fmt::{self, Write};
 use ricemath_rounding::{Error, Float, Mode, Reading};
 
+mod forms;
+
+/// An exact ratio: `num / den`. A result has `den` above 0 and is in lowest terms.
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
+pub struct Ratio {
+    /// The numerator.
+    pub num: i64,
+    /// The denominator. A input of 0 is an error.
+    pub den: i64,
+}
+
 /// Error detail. Text fields contain UTF-8 followed by a zero byte.
 #[repr(C)]
 #[derive(Debug, Clone, Copy)]
