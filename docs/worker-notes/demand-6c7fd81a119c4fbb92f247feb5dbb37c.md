@@ -3,3 +3,4 @@ Read the generator and plain functions before completing each manifest.
 Keep existing signatures and fixtures unchanged. Exclude generated forms from plain API readers.
 Run focused tests and lint checks. Whole-gate execution is reserved for merge tests.
 Confirmed the new integer imports fail before generation. Read the rounding implementations; all need rounded ratio results, not algebraic formulas. Native generic functions already accept f32.
+Generated formatter ratio forms do not compile: W has no retained generic declaration. Disabled write_fixed_ratio and write_scientific_ratio in their manifest as required; left the generator unchanged.
