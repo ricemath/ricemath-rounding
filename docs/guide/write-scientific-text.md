@@ -42,7 +42,8 @@ assert write_scientific(9.99, 1, "half_up", "exact") == "1.0e1"
 ## Errors
 
 Rust returns `InvalidInput` for invalid input; fix the named argument.
-`Overflow` means digits do not fit the internal buffer; reduce requested precision.
+`Overflow` means digits do not fit the internal buffer.
+If this occurs, report the input and requested precision.
 These errors leave `out` unchanged.
 `Write` can leave partial text; discard it and fix the output destination.
 Python returns a string or raises `RoundingError` or `RoundingOverflowError`.
