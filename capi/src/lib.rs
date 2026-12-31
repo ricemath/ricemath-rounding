@@ -3,7 +3,7 @@
 use core::fmt::{self, Write};
 use ricemath_rounding::{Error, Float, Mode, Reading};
 
-mod forms;
+pub mod forms;
 
 /// An exact ratio: `num / den`. A result has `den` above 0 and is in lowest terms.
 #[repr(C)]
@@ -110,13 +110,24 @@ fn exact_ratio(value: f64) -> Result<Ratio, Detail> {
     let sign = if value.is_sign_negative() { -1 } else { 1 };
     if power >= 0 {
         let shift = u32::try_from(power).map_err(|_| too_big())?;
-        let num = mantissa.checked_shl(shift).filter(|n| n >> shift == mantissa);
+        let num = mantissa
+            .checked_shl(shift)
+            .filter(|n| n >> shift == mantissa);
         let num = num.ok_or_else(too_big)?;
-        Ok(Ratio { num: sign * num, den: 1 })
+        Ok(Ratio {
+            num: sign * num,
+            den: 1,
+        })
     } else {
         let shift = power.unsigned_abs();
-        let den = 1_i64.checked_shl(shift).filter(|d| *d > 0).ok_or_else(too_big)?;
-        Ok(Ratio { num: sign * mantissa, den })
+        let den = 1_i64
+            .checked_shl(shift)
+            .filter(|d| *d > 0)
+            .ok_or_else(too_big)?;
+        Ok(Ratio {
+            num: sign * mantissa,
+            den,
+        })
     }
 }
 

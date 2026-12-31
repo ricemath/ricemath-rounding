@@ -8,6 +8,7 @@ has only `f64` reals, `mode`, `reading` and one `f64` result. The `f32` form is 
 from __future__ import annotations
 
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -80,7 +81,12 @@ def text() -> str:
     for name in listed():
         pairs = parameters(source, name)
         parts += [function(name, form, pairs) for form in ("ratio", "i64")]
-    return "\n".join(parts)
+    raw = "\n".join(parts)
+    done = subprocess.run(  # noqa: S603
+        ["rustfmt", "--edition", "2024", "--emit", "stdout"],  # noqa: S607
+        input=raw, capture_output=True, text=True, check=True,
+    )
+    return done.stdout.removeprefix("<stdin>:\n\n") if done.stdout.startswith("<stdin>") else done.stdout
 
 
 def main() -> int:

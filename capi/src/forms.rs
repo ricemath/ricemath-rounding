@@ -22,7 +22,8 @@ pub unsafe extern "C" fn rm_rounding_round_to_multiple_ratio(
 ) -> i32 {
     let value = super::mode(mode).and_then(|m| {
         super::reading(reading).and_then(|r| {
-            ricemath_rounding::round_to_multiple_ratio((x.num, x.den), (step.num, step.den), m, r).map_err(error)
+            ricemath_rounding::round_to_multiple_ratio((x.num, x.den), (step.num, step.den), m, r)
+                .map_err(error)
         })
     });
     // SAFETY: The caller meets the output contract stated above.
@@ -46,9 +47,8 @@ pub unsafe extern "C" fn rm_rounding_round_to_multiple_i64(
     info: *mut Detail,
 ) -> i32 {
     let value = super::mode(mode).and_then(|m| {
-        super::reading(reading).and_then(|r| {
-            ricemath_rounding::round_to_multiple_ratio(x, step, m, r).map_err(error)
-        })
+        super::reading(reading)
+            .and_then(|r| ricemath_rounding::round_to_multiple_ratio(x, step, m, r).map_err(error))
     });
     // SAFETY: The caller meets the output contract stated above.
     unsafe { scalar(out, info, value.and_then(exact_ratio)) }
