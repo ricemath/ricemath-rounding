@@ -128,3 +128,41 @@ fn present_modules_pass() {
     let (code, err) = run("/bin:/usr/bin", "perl:strict python:sys");
     assert_eq!(code, Some(0), "{err}");
 }
+
+#[test]
+fn standalone_package_checks_pass_and_repository_checks_are_required() {
+    if !repository_checks_available() {
+        return;
+    }
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let dir = std::env::temp_dir().join(format!("gate-package-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).expect("temporary package directory");
+    let binary = dir.join("gate-tests");
+    let compile = Command::new("rustc")
+        .args(["--edition=2024", "--test"])
+        .arg(root.join("tests/gate_require_tools.rs"))
+        .arg("-o")
+        .arg(&binary)
+        .env("CARGO_MANIFEST_DIR", &dir)
+        .output()
+        .expect("compile standalone tests");
+    assert!(compile.status.success(), "{compile:?}");
+    let standalone = Command::new(&binary)
+        .env_remove("RICEMATH_REPO_TESTS")
+        .output()
+        .expect("standalone checks run");
+    assert!(standalone.status.success(), "{standalone:?}");
+    let required = Command::new(&binary)
+        .args(["--exact", "present_tools_pass"])
+        .env("RICEMATH_REPO_TESTS", "1")
+        .output()
+        .expect("repository checks run");
+    assert!(
+        !required.status.success(),
+        "missing scripts must fail in the gate"
+    );
+    assert!(
+        String::from_utf8_lossy(&required.stdout).contains("repository gate checks are required")
+    );
+    std::fs::remove_dir_all(dir).expect("remove temporary package directory");
+}
