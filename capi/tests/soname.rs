@@ -6,17 +6,47 @@ use std::path::PathBuf;
 use std::process::Command;
 
 #[cfg(test)]
-fn built_library() -> PathBuf {
-    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("..")
-        .join("target");
-    for profile in ["release", "debug"] {
-        let path = root.join(profile).join("libricemath_rounding_capi.so");
-        if path.is_file() {
-            return path;
+fn built_library() -> Option<PathBuf> {
+    let workspace = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..");
+    let target_dir = std::env::var_os("CARGO_TARGET_DIR")
+        .map_or_else(|| workspace.join("target"), PathBuf::from);
+    let mut roots = vec![target_dir];
+    if let Some(configured) = std::env::var_os("CARGO_TARGET_DIR") {
+        let configured = PathBuf::from(configured);
+        if configured != workspace.join("target") {
+            roots.push(workspace.join("target"));
         }
     }
-    panic!("build the cdylib first: cargo build --release -p ricemath-rounding-capi");
+    for root in roots {
+        for profile in ["release", "debug"] {
+            for directory in [root.clone(), root.join(env!("RM_BUILD_TARGET"))] {
+                let path = directory.join(profile).join("libricemath_rounding_capi.so");
+                if path.is_file() {
+                    return Some(path);
+                }
+            }
+        }
+    }
+    let fallback = workspace
+        .join("release")
+        .join("libricemath_rounding_capi.so");
+    fallback.is_file().then_some(fallback)
+}
+
+#[cfg(test)]
+fn library_or_skip() -> Option<PathBuf> {
+    let library = built_library();
+    if library.is_none()
+        && (cfg!(target_env = "musl") || env!("RM_BUILD_HOST") != env!("RM_BUILD_TARGET"))
+    {
+        println!("shared C library absent; SONAME check skipped on musl or cross target");
+        return None;
+    }
+    assert!(
+        library.is_some(),
+        "build the cdylib first: cargo build --release -p ricemath-rounding-capi"
+    );
+    library
 }
 
 #[cfg(test)]
@@ -42,14 +72,18 @@ fn dynamic_values(lib: &str, tag: &str) -> Vec<String> {
 
 #[test]
 fn soname_is_short_name() {
-    let lib = built_library();
+    let Some(lib) = library_or_skip() else {
+        return;
+    };
     let soname = dynamic_values(lib.to_str().expect("utf-8 path"), "(SONAME)");
     assert_eq!(soname, vec!["libricemath_rounding_capi.so".to_owned()]);
 }
 
 #[test]
 fn program_needs_only_short_name() {
-    let lib = built_library();
+    let Some(lib) = library_or_skip() else {
+        return;
+    };
     let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("soname-check");
     std::fs::create_dir_all(&dir).expect("create folder");
     let source = dir.join("prog.c");

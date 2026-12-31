@@ -1,9 +1,9 @@
-//! Names the shared library so that a program finds it where it is installed, not in the build folder.
+//! Name the shared library and export build triples to the SONAME integration test.
+
 use std::env;
 
-fn main() {
-    // Given a Linux build, when the library is linked, then it has the SONAME lib<name>.so;
-    // given a macOS build, then its install name is @rpath/lib<name>.dylib.
+fn main() -> Result<(), env::VarError> {
+    // Linux needs a stable SONAME, and macOS needs a relocatable install name.
     let name = env::var("CARGO_PKG_NAME")
         .unwrap_or_default()
         .replace('-', "_");
@@ -12,5 +12,10 @@ fn main() {
         "linux" => println!("cargo:rustc-cdylib-link-arg=-Wl,-soname,lib{name}.so"),
         _ => {}
     }
+    let host = env::var("HOST")?;
+    let target = env::var("TARGET")?;
+    println!("cargo:rustc-env=RM_BUILD_HOST={host}");
+    println!("cargo:rustc-env=RM_BUILD_TARGET={target}");
     println!("cargo:rerun-if-changed=build.rs");
+    Ok(())
 }
