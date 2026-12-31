@@ -11,7 +11,7 @@ mod forms;
 pub struct Ratio {
     /// The numerator.
     pub num: i64,
-    /// The denominator. A input of 0 is an error.
+    /// The denominator. An input with 0 is an error.
     pub den: i64,
 }
 
@@ -82,6 +82,41 @@ fn reading(value: i32) -> Result<Reading, Detail> {
         0 => Ok(Reading::Exact),
         1 => Ok(Reading::Shortest),
         _ => Err(detail(1, "reading", "must be 0 or 1")),
+    }
+}
+
+/// The exact ratio of a finite `f64`. It is an overflow when the ratio does not fit in 64 bits.
+fn exact_ratio(value: f64) -> Result<Ratio, Detail> {
+    let too_big = || detail(3, "out", "the exact result does not fit in an rm_ratio");
+    if !value.is_finite() {
+        return Err(too_big());
+    }
+    let bits = value.to_bits();
+    let exponent = i32::try_from((bits >> 52) & 0x7ff).map_err(|_| too_big())?;
+    let fraction = i64::try_from(bits & ((1 << 52) - 1)).map_err(|_| too_big())?;
+    let (mut mantissa, mut power) = if exponent == 0 {
+        (fraction, -1074)
+    } else {
+        (fraction | (1 << 52), exponent - 1075)
+    };
+    if mantissa == 0 {
+        return Ok(Ratio { num: 0, den: 1 });
+    }
+    let zeros = mantissa.trailing_zeros().min(power.unsigned_abs());
+    if power < 0 {
+        mantissa >>= zeros;
+        power += i32::try_from(zeros).map_err(|_| too_big())?;
+    }
+    let sign = if value.is_sign_negative() { -1 } else { 1 };
+    if power >= 0 {
+        let shift = u32::try_from(power).map_err(|_| too_big())?;
+        let num = mantissa.checked_shl(shift).filter(|n| n >> shift == mantissa);
+        let num = num.ok_or_else(too_big)?;
+        Ok(Ratio { num: sign * num, den: 1 })
+    } else {
+        let shift = power.unsigned_abs();
+        let den = 1_i64.checked_shl(shift).filter(|d| *d > 0).ok_or_else(too_big)?;
+        Ok(Ratio { num: sign * mantissa, den })
     }
 }
 
