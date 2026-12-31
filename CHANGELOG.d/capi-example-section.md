@@ -1,0 +1,1 @@
+- Select the Complete example section for the C page build check. Test earlier C and output snippets so they cannot replace the complete program.

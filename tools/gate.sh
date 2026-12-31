@@ -89,6 +89,7 @@ elif have gcc; then
   python3 -I - <<'PYDOC'
 from pathlib import Path
 text = Path("docs/c-api.md").read_text(encoding="utf-8")
+text = text.split("## Complete example\n", 1)[1].split("\n## ", 1)[0]
 source = text.split("```c\n", 1)[1].split("```", 1)[0]
 expected = text.split("```text\n", 1)[1].split("```", 1)[0]
 Path("target/release/capi-example.c").write_text(source, encoding="utf-8")
