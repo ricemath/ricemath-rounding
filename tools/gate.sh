@@ -21,6 +21,9 @@ J="-j 2"
 
 # The tool check runs first: a missing tool fails the run in its first seconds and all names show at once.
 . tools/gate_tools.sh
+PATH="$PATH:$HOME/perl5/bin"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+[ -d "$HOME/.local/opt/gnatcheck/gate-bin" ] && PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
 require_tools python3 cargo rustc rustup gcc g++ cc node npm tsc eslint prettier ruff mypy \
   clang-tidy cppcheck perl perltidy prove go gofumpt goimports staticcheck \
   gnat gprbuild gnatformat gnatcheck gnatprove mh_metric mkoctfile octave wine \
