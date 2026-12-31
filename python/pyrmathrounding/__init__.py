@@ -21,14 +21,14 @@ __all__ = [
     "RoundingError",
     "RoundingOverflowError",
     "divide_rounded",
-    "round_decimals_batch",
-    "round_significant_batch",
-    "round_to_multiple_batch",
     "round_decimals",
+    "round_decimals_batch",
     "round_decimals_f32",
     "round_significant",
+    "round_significant_batch",
     "round_significant_f32",
     "round_to_multiple",
+    "round_to_multiple_batch",
     "round_to_multiple_f32",
     "write_fixed",
     "write_fixed_f32",
@@ -102,7 +102,14 @@ def _rounder(
 ) -> Callable[[float, Any, str, str], float]:
     function = _bind(
         symbol,
-        [ctype, ctype2, ctypes.c_int32, ctypes.c_int32, ctypes.POINTER(ctype), ctypes.POINTER(Detail)],
+        [
+            ctype,
+            ctype2,
+            ctypes.c_int32,
+            ctypes.c_int32,
+            ctypes.POINTER(ctype),
+            ctypes.POINTER(Detail),
+        ],
     )
 
     def call(x: float, a: Any, mode: str, reading: str) -> float:
@@ -141,7 +148,9 @@ def _writer(symbol: str, ctype: Any) -> Callable[[float, int, str, str], str]:
         _check(function(xv, d, m, r, None, 0, ctypes.byref(needed), ctypes.byref(info)), info)
         size = needed.value
         buffer = ctypes.create_string_buffer(size + 1)
-        _check(function(xv, d, m, r, buffer, size + 1, ctypes.byref(needed), ctypes.byref(info)), info)
+        _check(
+            function(xv, d, m, r, buffer, size + 1, ctypes.byref(needed), ctypes.byref(info)), info
+        )
         return buffer.raw[: needed.value].decode("ascii")
 
     return call
@@ -150,7 +159,9 @@ def _writer(symbol: str, ctype: Any) -> Callable[[float, int, str, str], str]:
 _rd = _rounder("rm_rounding_round_decimals", ctypes.c_double, "decimals", _I32, ctypes.c_int32)
 _rd32 = _rounder("rm_rounding_round_decimals_f32", ctypes.c_float, "decimals", _I32, ctypes.c_int32)
 _rs = _rounder("rm_rounding_round_significant", ctypes.c_double, "figures", _U32, ctypes.c_uint32)
-_rs32 = _rounder("rm_rounding_round_significant_f32", ctypes.c_float, "figures", _U32, ctypes.c_uint32)
+_rs32 = _rounder(
+    "rm_rounding_round_significant_f32", ctypes.c_float, "figures", _U32, ctypes.c_uint32
+)
 _rm = _rounder("rm_rounding_round_to_multiple", ctypes.c_double, "step", None, ctypes.c_double)
 _rm32 = _rounder("rm_rounding_round_to_multiple_f32", ctypes.c_float, "step", None, ctypes.c_float)
 _wf = _writer("rm_rounding_write_fixed", ctypes.c_double)
@@ -159,11 +170,19 @@ _ws = _writer("rm_rounding_write_scientific", ctypes.c_double)
 _ws32 = _writer("rm_rounding_write_scientific_f32", ctypes.c_float)
 _divide = _bind(
     "rm_rounding_divide_rounded",
-    [ctypes.c_int64, ctypes.c_int64, ctypes.c_int32, ctypes.POINTER(ctypes.c_int64), ctypes.POINTER(Detail)],
+    [
+        ctypes.c_int64,
+        ctypes.c_int64,
+        ctypes.c_int32,
+        ctypes.POINTER(ctypes.c_int64),
+        ctypes.POINTER(Detail),
+    ],
 )
 
 
-def round_decimals(x: float, decimals: int, mode: str = "half_even", reading: str = "exact") -> float:
+def round_decimals(
+    x: float, decimals: int, mode: str = "half_even", reading: str = "exact"
+) -> float:
     """Round ``x`` to ``decimals`` decimal places (a negative count rounds left of the point).
 
     Units: ``decimals`` is a count of digits. Example: ``round_decimals(2.675, 2, "half_even", "shortest")`` gives ``2.68``.
@@ -172,12 +191,16 @@ def round_decimals(x: float, decimals: int, mode: str = "half_even", reading: st
     return _rd(x, decimals, mode, reading)
 
 
-def round_decimals_f32(x: float, decimals: int, mode: str = "half_even", reading: str = "exact") -> float:
+def round_decimals_f32(
+    x: float, decimals: int, mode: str = "half_even", reading: str = "exact"
+) -> float:
     """The 32-bit form of ``round_decimals``. Units: digits. Example: ``round_decimals_f32(0.5, 0)`` gives ``0.0``."""
     return _rd32(x, decimals, mode, reading)
 
 
-def round_significant(x: float, figures: int, mode: str = "half_even", reading: str = "exact") -> float:
+def round_significant(
+    x: float, figures: int, mode: str = "half_even", reading: str = "exact"
+) -> float:
     """Round ``x`` to ``figures`` significant figures.
 
     Units: ``figures`` is a count of digits. Example: ``round_significant(1234.5, 2)`` gives ``1200.0``.
@@ -185,12 +208,16 @@ def round_significant(x: float, figures: int, mode: str = "half_even", reading: 
     return _rs(x, figures, mode, reading)
 
 
-def round_significant_f32(x: float, figures: int, mode: str = "half_even", reading: str = "exact") -> float:
+def round_significant_f32(
+    x: float, figures: int, mode: str = "half_even", reading: str = "exact"
+) -> float:
     """The 32-bit form of ``round_significant``. Example: ``round_significant_f32(1234.5, 2)`` gives ``1200.0``."""
     return _rs32(x, figures, mode, reading)
 
 
-def round_to_multiple(x: float, step: float, mode: str = "half_even", reading: str = "exact") -> float:
+def round_to_multiple(
+    x: float, step: float, mode: str = "half_even", reading: str = "exact"
+) -> float:
     """Round ``x`` to a multiple of ``step`` (same unit as ``x``).
 
     Example: ``round_to_multiple(7.0, 5.0)`` gives ``5.0``.
@@ -198,7 +225,9 @@ def round_to_multiple(x: float, step: float, mode: str = "half_even", reading: s
     return _rm(x, step, mode, reading)
 
 
-def round_to_multiple_f32(x: float, step: float, mode: str = "half_even", reading: str = "exact") -> float:
+def round_to_multiple_f32(
+    x: float, step: float, mode: str = "half_even", reading: str = "exact"
+) -> float:
     """The 32-bit form of ``round_to_multiple``. Example: ``round_to_multiple_f32(7.0, 5.0)`` gives ``5.0``."""
     return _rm32(x, step, mode, reading)
 
@@ -211,12 +240,16 @@ def write_fixed(x: float, decimals: int, mode: str = "half_even", reading: str =
     return _wf(x, decimals, mode, reading)
 
 
-def write_fixed_f32(x: float, decimals: int, mode: str = "half_even", reading: str = "exact") -> str:
+def write_fixed_f32(
+    x: float, decimals: int, mode: str = "half_even", reading: str = "exact"
+) -> str:
     """The 32-bit form of ``write_fixed``. Example: ``write_fixed_f32(2.5, 0)`` gives ``"2"``."""
     return _wf32(x, decimals, mode, reading)
 
 
-def write_scientific(x: float, decimals: int, mode: str = "half_even", reading: str = "exact") -> str:
+def write_scientific(
+    x: float, decimals: int, mode: str = "half_even", reading: str = "exact"
+) -> str:
     """Write ``x`` as scientific decimal text with ``decimals`` places (digits).
 
     Example: ``write_scientific(0.5, 0)`` gives ``"5e-1"``.
@@ -224,7 +257,9 @@ def write_scientific(x: float, decimals: int, mode: str = "half_even", reading: 
     return _ws(x, decimals, mode, reading)
 
 
-def write_scientific_f32(x: float, decimals: int, mode: str = "half_even", reading: str = "exact") -> str:
+def write_scientific_f32(
+    x: float, decimals: int, mode: str = "half_even", reading: str = "exact"
+) -> str:
     """The 32-bit form of ``write_scientific``. Example: ``write_scientific_f32(0.5, 0)`` gives ``"5e-1"``."""
     return _ws32(x, decimals, mode, reading)
 
@@ -241,12 +276,21 @@ def divide_rounded(a: int, b: int, mode: str = "half_even") -> int:
     return int(out.value)
 
 
-_rd_batch = bind_batch("rm_rounding_round_decimals_batch", (ctypes.c_int32, IntSlice),
-                       (_bind, lambda v: _int("decimals", v, _I32), _mode, _reading, _check))
-_rs_batch = bind_batch("rm_rounding_round_significant_batch", (ctypes.c_uint32, UintSlice),
-                       (_bind, lambda v: _int("figures", v, _U32), _mode, _reading, _check))
-_rm_batch = bind_batch("rm_rounding_round_to_multiple_batch", (ctypes.c_double, DoubleSlice),
-                       (_bind, lambda v: v, _mode, _reading, _check))
+_rd_batch = bind_batch(
+    "rm_rounding_round_decimals_batch",
+    (ctypes.c_int32, IntSlice),
+    (_bind, lambda v: _int("decimals", v, _I32), _mode, _reading, _check),
+)
+_rs_batch = bind_batch(
+    "rm_rounding_round_significant_batch",
+    (ctypes.c_uint32, UintSlice),
+    (_bind, lambda v: _int("figures", v, _U32), _mode, _reading, _check),
+)
+_rm_batch = bind_batch(
+    "rm_rounding_round_to_multiple_batch",
+    (ctypes.c_double, DoubleSlice),
+    (_bind, lambda v: v, _mode, _reading, _check),
+)
 
 
 def round_decimals_batch(x: Any, decimals: Any, mode: Any, reading: Any, out: Any) -> None:

@@ -720,16 +720,16 @@ unsafe fn batch_finish(
     unsafe { report(detail, info) }
 }
 
-/// Calls the scalar round_decimals for every row. Input and output lengths must be equal.
+/// Calls the scalar `round_decimals` for every row. Input and output lengths must be equal.
 ///
 /// # Errors
 /// Length or null errors leave output unchanged. Invalid rows become NaN.
 /// Returns the first row's status and detail; all rows are processed.
-/// `failed` gets that row index, or SIZE_MAX for success or a slice error.
+/// `failed` gets that row index, or `SIZE_MAX` for success or a slice error.
 /// Mode and reading values use the scalar ABI codes and may differ by row.
 ///
 /// # Safety
-/// Each slice must hold its stated number of aligned elements within isize::MAX bytes.
+/// Each slice must hold its stated number of aligned elements within `isize::MAX` bytes.
 /// Output must be writable and disjoint from inputs, failed, and info.
 /// The optional failed and info pointers must be aligned and writable when nonnull.
 ///
@@ -787,16 +787,16 @@ pub unsafe extern "C" fn rm_rounding_round_decimals_batch(
     unsafe { batch_finish(value, failed, info) }
 }
 
-/// Calls the scalar round_significant for every row. Input and output lengths must be equal.
+/// Calls the scalar `round_significant` for every row. Input and output lengths must be equal.
 ///
 /// # Errors
 /// Length or null errors leave output unchanged. Invalid rows become NaN.
 /// Returns the first row's status and detail; all rows are processed.
-/// `failed` gets that row index, or SIZE_MAX for success or a slice error.
+/// `failed` gets that row index, or `SIZE_MAX` for success or a slice error.
 /// Mode and reading values use the scalar ABI codes and may differ by row.
 ///
 /// # Safety
-/// Each slice must hold its stated number of aligned elements within isize::MAX bytes.
+/// Each slice must hold its stated number of aligned elements within `isize::MAX` bytes.
 /// Output must be writable and disjoint from inputs, failed, and info.
 /// The optional failed and info pointers must be aligned and writable when nonnull.
 ///
@@ -854,16 +854,16 @@ pub unsafe extern "C" fn rm_rounding_round_significant_batch(
     unsafe { batch_finish(value, failed, info) }
 }
 
-/// Calls the scalar round_to_multiple for every row. Input and output lengths must be equal.
+/// Calls the scalar `round_to_multiple` for every row. Input and output lengths must be equal.
 ///
 /// # Errors
 /// Length or null errors leave output unchanged. Invalid rows become NaN.
 /// Returns the first row's status and detail; all rows are processed.
-/// `failed` gets that row index, or SIZE_MAX for success or a slice error.
+/// `failed` gets that row index, or `SIZE_MAX` for success or a slice error.
 /// Mode and reading values use the scalar ABI codes and may differ by row.
 ///
 /// # Safety
-/// Each slice must hold its stated number of aligned elements within isize::MAX bytes.
+/// Each slice must hold its stated number of aligned elements within `isize::MAX` bytes.
 /// Output must be writable and disjoint from inputs, failed, and info.
 /// The optional failed and info pointers must be aligned and writable when nonnull.
 ///

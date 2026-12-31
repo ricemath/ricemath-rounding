@@ -71,15 +71,15 @@ fn isolated_errors_and_first_index() {
     for (result, scalar) in [
         (
             round_decimals_batch(&x, &[1, 1101, 1, 1], &modes, &readings, &mut out),
-            round_decimals(1.25, 1101, modes[0], readings[0]),
+            round_decimals(1.25, 1101, Mode::HalfEven, Reading::Exact),
         ),
         (
             round_significant_batch(&x, &[2, 0, 2, 2], &modes, &readings, &mut out),
-            round_significant(1.25, 0, modes[0], readings[0]),
+            round_significant(1.25, 0, Mode::HalfEven, Reading::Exact),
         ),
         (
             round_to_multiple_batch(&x, &[0.5, 0.0, 0.5, 0.0], &modes, &readings, &mut out),
-            round_to_multiple(1.25, 0.0, modes[0], readings[0]),
+            round_to_multiple(1.25, 0.0, Mode::HalfEven, Reading::Exact),
         ),
     ] {
         assert_eq!(
@@ -116,31 +116,40 @@ fn each_length_error_leaves_output_unchanged() {
             round_decimals_batch(
                 &x,
                 &vec![1; count(0)],
-                &modes[..count(1)],
-                &readings[..count(2)],
-                &mut out[..count(3)],
+                modes.get(..count(1)).unwrap_or(&[]),
+                readings.get(..count(2)).unwrap_or(&[]),
+                out.get_mut(..count(3)).unwrap_or(&mut []),
             ),
-            ["decimals", "mode", "reading", "out"][mismatch],
+            ["decimals", "mode", "reading", "out"]
+                .get(mismatch)
+                .copied()
+                .unwrap_or(""),
         );
         check(
             round_significant_batch(
                 &x,
                 &vec![2; count(0)],
-                &modes[..count(1)],
-                &readings[..count(2)],
-                &mut out[..count(3)],
+                modes.get(..count(1)).unwrap_or(&[]),
+                readings.get(..count(2)).unwrap_or(&[]),
+                out.get_mut(..count(3)).unwrap_or(&mut []),
             ),
-            ["figures", "mode", "reading", "out"][mismatch],
+            ["figures", "mode", "reading", "out"]
+                .get(mismatch)
+                .copied()
+                .unwrap_or(""),
         );
         check(
             round_to_multiple_batch(
                 &x,
                 &vec![0.5; count(0)],
-                &modes[..count(1)],
-                &readings[..count(2)],
-                &mut out[..count(3)],
+                modes.get(..count(1)).unwrap_or(&[]),
+                readings.get(..count(2)).unwrap_or(&[]),
+                out.get_mut(..count(3)).unwrap_or(&mut []),
             ),
-            ["step", "mode", "reading", "out"][mismatch],
+            ["step", "mode", "reading", "out"]
+                .get(mismatch)
+                .copied()
+                .unwrap_or(""),
         );
         assert_eq!(out.map(f64::to_bits), [42.0_f64.to_bits(); 2]);
     }

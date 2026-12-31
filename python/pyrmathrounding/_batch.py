@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import ctypes
-from collections.abc import Callable, Sequence
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from ._lib import Detail
 from ._errors import RoundingError
+from ._lib import Detail
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Sequence
 
 
 class DoubleSlice(ctypes.Structure):
@@ -39,14 +41,31 @@ def doubles(value: Any, *, writable: bool = False) -> memoryview:
 
 
 def bind_batch(
-    name: str, types: tuple[Any, Any],
-    callbacks: tuple[Callable[..., Any], Callable[..., Any], Callable[..., Any], Callable[..., Any], Callable[..., Any]],
+    name: str,
+    types: tuple[Any, Any],
+    callbacks: tuple[
+        Callable[..., Any],
+        Callable[..., Any],
+        Callable[..., Any],
+        Callable[..., Any],
+        Callable[..., Any],
+    ],
 ) -> Callable[..., None]:
     """Bind a batch ABI entry and retain each buffer for the duration of its call."""
     second_type, second_slice = types
     bind, convert, mode_code, reading_code, check = callbacks
-    function = bind(name, [DoubleSlice, second_slice, IntSlice, IntSlice, DoubleSlice,
-                           ctypes.POINTER(ctypes.c_size_t), ctypes.POINTER(Detail)])
+    function = bind(
+        name,
+        [
+            DoubleSlice,
+            second_slice,
+            IntSlice,
+            IntSlice,
+            DoubleSlice,
+            ctypes.POINTER(ctypes.c_size_t),
+            ctypes.POINTER(Detail),
+        ],
+    )
 
     def call(x: Any, second: Any, modes: Sequence[str], readings: Sequence[str], out: Any) -> None:
         values = doubles(x)
@@ -63,9 +82,15 @@ def bind_batch(
         rs = (ctypes.c_int32 * n)(*(reading_code(v) for v in readings))
         result = (ctypes.c_double * n)()
         failed, info = ctypes.c_size_t(), Detail()
-        status = function(DoubleSlice(xs, n), second_slice(args, n), IntSlice(ms, n),
-                          IntSlice(rs, n), DoubleSlice(result, n), ctypes.byref(failed),
-                          ctypes.byref(info))
+        status = function(
+            DoubleSlice(xs, n),
+            second_slice(args, n),
+            IntSlice(ms, n),
+            IntSlice(rs, n),
+            DoubleSlice(result, n),
+            ctypes.byref(failed),
+            ctypes.byref(info),
+        )
         for index, value in enumerate(result):
             dest[index] = value
         try:

@@ -69,6 +69,10 @@ fn store(
 /// Each scalar error writes NaN at that row. All rows are processed.
 /// The returned error has the first failed index and the unchanged scalar error.
 ///
+/// # References
+/// Method: `docs/methods/batch.md#round_decimals_batch`.
+/// Sources: none: same as `round_decimals`.
+///
 /// # Examples
 /// ```
 /// use ricemath_rounding::{round_decimals_batch, Mode, Reading};
@@ -111,6 +115,10 @@ pub fn round_decimals_batch(
 /// Each scalar error writes NaN at that row. All rows are processed.
 /// The returned error has the first failed index and the unchanged scalar error.
 ///
+/// # References
+/// Method: `docs/methods/batch.md#round_significant_batch`.
+/// Sources: none: same as `round_significant`.
+///
 /// # Examples
 /// ```
 /// use ricemath_rounding::{round_significant_batch, Mode, Reading};
@@ -152,6 +160,10 @@ pub fn round_significant_batch(
 /// A length error leaves `out` unchanged and has no row index.
 /// Each scalar error writes NaN at that row. All rows are processed.
 /// The returned error has the first failed index and the unchanged scalar error.
+///
+/// # References
+/// Method: `docs/methods/batch.md#round_to_multiple_batch`.
+/// Sources: none: same as `round_to_multiple`.
 ///
 /// # Examples
 /// ```
