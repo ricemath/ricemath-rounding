@@ -1,0 +1,2 @@
+- 07:58 start: read AGENTS.md; fix NOTICE scope finding (restore base NOTICE, keep libm entry out unless allowed); then number.rs, deps, gate.
+- 07:58 trimmed NOTICE and go/NOTICE to base + libm MIT block only (owner: only libm MIT entry). Next: run gate in background.
