@@ -2,8 +2,6 @@
 //! none or two such files, then the script exits 0, 1 and 1. Also, the emulator step of the
 //! emulated job runs before the cross test step.
 
-#![cfg(test)]
-
 use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
@@ -90,6 +88,7 @@ fn emulator_step_runs_before_cross_test_step() {
 
 // The emulator-version step text is taken from the workflow, so the test runs the lines that CI runs.
 // Justification: a copy of the step could pass while the workflow stays broken.
+#[cfg(unix)]
 #[cfg(test)]
 fn emulator_step_block() -> String {
     let text = workflow();
@@ -113,6 +112,7 @@ fn emulator_step_block() -> String {
 // Runs the step with a docker stand-in on PATH. The stand-in writes `stderr_text` to standard
 // error and nothing to standard output, as the real binfmt image does.
 // Justification: the bug was a step that read only standard output, so the stand-in must use stderr.
+#[cfg(unix)]
 #[cfg(test)]
 fn run_emulator_step(case: &str, stderr_text: &str) -> i32 {
     use std::os::unix::fs::PermissionsExt;
@@ -142,16 +142,19 @@ fn run_emulator_step(case: &str, stderr_text: &str) -> i32 {
 }
 
 #[test]
+#[cfg(unix)]
 fn emulator_version_is_read_from_standard_error() {
     assert_eq!(run_emulator_step("stderr", "binfmt version 9.0.1"), 0);
 }
 
 #[test]
+#[cfg(unix)]
 fn emulator_step_fails_when_no_version_is_printed() {
     assert_eq!(run_emulator_step("silent", ""), 1);
 }
 
 #[test]
+#[cfg(unix)]
 fn emulator_step_fails_below_major_version_eight() {
     assert_eq!(run_emulator_step("old", "binfmt version 7.0.0"), 1);
 }

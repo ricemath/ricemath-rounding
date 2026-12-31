@@ -57,6 +57,10 @@ jobs:
         with:
           toolchain: 1.100.1
       - run: cargo fetch --locked
+      - name: Build C library
+        run: cargo build --release --locked -j 2 -p "$C_LIBRARY_PACKAGE"
+      - name: Test C SONAME
+        run: cargo test --release --locked -j 2 -p "$C_LIBRARY_PACKAGE" --test soname
       - name: Test host workspace
         run: |
           read -r -a extra <<< "$EXTRA_ARGS"
@@ -71,8 +75,6 @@ jobs:
           mkdir -p "$pkg_dir"
           tar -xzf "${crates[0]}" -C "$pkg_dir"
           (cd "$pkg_dir"/"$CRATE_NAME"-* && CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target/package-test" cargo test --release)
-      - name: Build C library
-        run: cargo build --release --locked -j 2 -p "$C_LIBRARY_PACKAGE"
       - name: C smoke on Linux and macOS
         if: runner.os != 'Windows'
         run: |
@@ -137,6 +139,7 @@ jobs:
               set +f
               (cd /tmp/unpacked/"$CRATE_NAME"-* && CARGO_TARGET_DIR="$PWD_WORK/target/package-test" cargo test --release)
               cargo build --release --locked -j 2 -p "$C_LIBRARY_PACKAGE"
+              cargo test --release --locked -j 2 -p "$C_LIBRARY_PACKAGE" --test soname
               library="target/release/lib$(printf "%s" "$C_LIBRARY_PACKAGE" | tr - _).a"
               cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c "$library" -ldl -lpthread -lm -o target/capi-smoke
               target/capi-smoke
@@ -183,4 +186,6 @@ jobs:
           mkdir -p "$pkg_dir"
           tar -xzf "${crates[0]}" -C "$pkg_dir"
           export CROSS_CONFIG="$GITHUB_WORKSPACE/.github/cross.toml"
+          cross build --release --locked -j 2 --target "$TARGET" -p "$C_LIBRARY_PACKAGE"
+          cross test --release --locked -j 2 --target "$TARGET" -p "$C_LIBRARY_PACKAGE" --test soname
           (cd "$pkg_dir"/"$CRATE_NAME"-* && CARGO_TARGET_DIR="$GITHUB_WORKSPACE/target/package-test" cross test --release --target "$TARGET" "${extra[@]}")
