@@ -136,7 +136,7 @@ mod tests {
         );
         near(
             slope(
-                &|x| (x >= 0.0).then(|| num_core::Scalar::pow(x, 1.5)),
+                &|x| (x >= 0.0).then(|| num_core::Scalar::powf(x, 1.5)),
                 4.0,
                 9.0,
             ),
