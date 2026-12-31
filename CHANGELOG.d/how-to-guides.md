@@ -1,0 +1,2 @@
+- Add six task guides with a question index and checked Rust and Python examples.
+- Build guide checks with offline Cargo dependencies and find libraries in both Cargo build layouts.
