@@ -6,9 +6,6 @@
 
 
 
-
-
-
 This library rounds a decimal number in the way you choose, and it tells you the rule. It works on `f32` and `f64` numbers and on whole numbers (`i64`).
 
 **What you can do with it:**
@@ -102,15 +99,6 @@ See [CHANGELOG.md](CHANGELOG.d/) for the full list.
 ## Licence
 
 MIT OR Apache-2.0.
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

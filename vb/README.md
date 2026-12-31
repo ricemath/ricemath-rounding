@@ -4,9 +4,6 @@
 
 
 
-
-
-
 Round decimal numbers with a rule you choose, from Visual Basic (VB.NET).
 Visual Basic calls the C# assembly `RiceMath.Rounding`, which calls the C library.
 It needs .NET 10 or later. It has no third-party package.
@@ -102,15 +99,6 @@ All float inputs must be finite.
 ## Release notes
 
 First Visual Basic example and tests over the C# assembly. Install with `dotnet add package RiceMath.Rounding`.
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
