@@ -74,7 +74,7 @@ def build(kind: object, value: object) -> object:
 def simple(value: object) -> object:
     """Return a result as JSON data: a record is an object of names."""
     if hasattr(value, "_asdict"):
-        record: dict[str, object] = typing.cast(typing.Any, value)._asdict()
+        record: dict[str, object] = typing.cast("typing.Any", value)._asdict()
         return {k: simple(v) for k, v in record.items()}
     if isinstance(value, list | tuple):
         return [simple(x) for x in value]
