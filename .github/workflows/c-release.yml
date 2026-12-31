@@ -103,7 +103,7 @@ jobs:
         run: cargo fetch --locked --target "$TARGET"
       - name: Replay the fixtures on this build
         run: |
-          mkdir -p notes
+          mkdir -p dist
           ok=yes
           if [[ "$LEVEL" == x86-64-v3 ]]; then
             for f in avx2 bmi2 fma; do grep -qw "$f" /proc/cpuinfo || ok=no; done
@@ -113,7 +113,7 @@ jobs:
           if [[ "$ok" == yes ]]; then
             cargo test --offline --locked --release --target "$TARGET" -p "$LIB_CAPI_PACKAGE" --test fixtures
           else
-            echo "The ${TARGET} ${LEVEL} archive was built but not run: the build machine has no such processor level." > "notes/${TARGET}-${LEVEL}.txt"
+            echo "The ${TARGET} ${LEVEL} archive was built but not run: the build machine has no such processor level." > "dist/${TARGET}-${LEVEL}.txt"
           fi
       - name: Build the C libraries
         run: cargo build --offline --locked --release --target "$TARGET" -p "$LIB_CAPI_PACKAGE"
@@ -228,7 +228,8 @@ jobs:
       - name: Test the archive and check its size
         run: |
           limit=$((2 * 1024 * 1024 * 1024))
-          for f in dist/*; do
+          for f in dist/*.tar.gz dist/*.zip; do
+            [ -f "$f" ] || continue
             size=$(wc -c < "$f")
             [ "$size" -lt "$limit" ] || { echo "ERROR: $f is 2 GiB or more" >&2; exit 1; }
             case "$f" in
@@ -243,9 +244,7 @@ jobs:
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: c-archive-${{ matrix.target }}-${{ matrix.level }}
-          path: |
-            dist/*
-            notes/*
+          path: dist/*
           if-no-files-found: error
 
   release:
