@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Reject user pages that say a package is absent from a registry."""
 
-from pathlib import Path
 import re
+from pathlib import Path
 import sys
 
 ROOT = Path(__file__).resolve().parent.parent
