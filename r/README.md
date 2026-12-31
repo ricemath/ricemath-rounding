@@ -13,7 +13,13 @@ It calls the C library of `ricemath-rounding`.
 
 ## Install
 
-Use a source checkout. You need R, a C compiler and Rust with Cargo.
+Install the package:
+
+```r
+install.packages("ricemathrounding")
+```
+
+If the registry does not have this version, build it from the source. You need R, a C compiler and Rust with Cargo.
 From the root of the checkout, run:
 
 ```sh
@@ -25,7 +31,7 @@ The R package links the C static library. The installed package needs no Rust to
 For a source archive or a separate C build, set `RICEMATH_ROUNDING_INCLUDE` to the
 absolute path of the C header folder. Set `RICEMATH_ROUNDING_ARCHIVE` to the
 absolute path of `libricemath_rounding_capi.a` before you run `R CMD INSTALL`.
-The supplied link flags support Unix systems. The package is not published yet.
+The supplied link flags support Unix systems.
 
 ## Example
 
