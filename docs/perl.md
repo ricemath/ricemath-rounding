@@ -16,7 +16,13 @@ For the words that this page uses, see [the function guide](pages/functions.md).
 
 ## Install
 
-The module is not on CPAN. Use it from a clone of this repository.
+Install the module:
+
+```sh
+cpanm Math::RiceMath::Rounding
+```
+
+If the registry does not have this version, build it from the source: Run these commands from the repository root.
 
 1. Install Perl 5.20 or newer and the module `FFI::Platypus` 2.00 or newer.
 2. Build the C library: `cargo build --release -p ricemath-rounding-capi`.
@@ -353,7 +359,7 @@ The tests replay every fixture row and compare the bits, the status and the deta
 
 ## Release notes
 
-The version is 0.1.0. The module is not on CPAN.
+The version is 0.1.0.
 
 ## Help
 

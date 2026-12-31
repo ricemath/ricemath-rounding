@@ -16,7 +16,12 @@ foreach (['Maven Central', 'Packagist', 'NuGet'] as $word) {
         check(!str_contains($line, $word) || str_contains($line, 'not on'), "claim of $word: $line");
     }
 }
-check(!str_contains($page, 'composer require'), 'no composer require command');
+// The install command comes first; the build steps come after the registry sentence.
+$install = strpos($page, 'composer require ricemath/rounding');
+$fallback = strpos($page, 'If the registry does not have this version');
+$steps = strpos($page, '1. Copy the `php/` folder');
+check($install !== false, 'no composer require command');
+check($fallback !== false && $install < $fallback && $fallback < $steps, 'install command is not before the build steps');
 
 $parts = explode("```php\n", $page, 2);
 check(count($parts) === 2, 'no php example');
