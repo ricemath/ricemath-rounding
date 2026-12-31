@@ -4,3 +4,4 @@ I will run focused checks for coverage, integer rejection, fixtures, and documen
 The full gate is reserved for merge tests under the task execution rules.
 The gate selects the first C fence, which is now a number type snippet. I will scope extraction to Complete example and test an earlier snippet.
 The old extraction reproduced the compiler errors. Added a Rust regression that executes the gate extraction with earlier C and output fences. mw-test misdetects Cargo arguments; a direct focused Cargo test is running.
+The regression failed before the extraction change and passed after it. mw-test --full ran 25 C tests successfully, including form coverage, invalid exact inputs, fixtures, and contracts. Generator and shared language coverage checks passed.
