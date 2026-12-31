@@ -25,4 +25,4 @@ class AssistantFile(unittest.TestCase):
 
 
 if __name__ == "__main__":
-    unittest.main()
+    unittest.TextTestRunner().run(unittest.defaultTestLoader.loadTestsFromTestCase(AssistantFile))
