@@ -2,6 +2,7 @@ package rounding
 
 import (
 	"errors"
+	"io/fs"
 	"math"
 	"math/big"
 	"os"
@@ -236,11 +237,27 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// Generated forms follow their plain function in separate language tasks.
+	generated := map[string]bool{}
+	dir := os.DirFS("../src/generated")
+	files, err := fs.Glob(dir, "*.rs")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, path := range files {
+		text, err := fs.ReadFile(dir, path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, match := range regexp.MustCompile(`(?m)^pub (?:const )?fn (\w+)`).FindAllStringSubmatch(string(text), -1) {
+			generated[match[1]] = true
+		}
+	}
 	var names []string
 	for _, line := range regexp.MustCompile(`(?m)^pub use [a-z_]+::\{?([^};]*)\}?;`).FindAllStringSubmatch(string(src), -1) {
 		for _, name := range strings.Split(line[1], ",") {
 			name = strings.TrimSpace(name)
-			if name == "" || name[0] < 'a' || name[0] > 'z' {
+			if generated[name] || name == "" || name[0] < 'a' || name[0] > 'z' {
 				continue // a type or a constant
 			}
 			names = append(names, name)

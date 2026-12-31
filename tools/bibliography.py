@@ -22,6 +22,7 @@ MADE = ("docs/bibliography/works.bib", "docs/pages/bibliography.md")
 def public_functions(root: Path) -> set[str]:
     """Return the names of the public functions in src/: `name` or `Type::method`."""
     names: set[str] = set()
+    # Generated forms inherit the plain function documentation.
     for path in sorted((root / "src").glob("*.rs")):
         owner = None
         for line in path.read_text().split("\n"):

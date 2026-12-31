@@ -433,3 +433,8 @@ pub fn divide_rounded(a: i64, b: i64, mode: Mode) -> Result<i64, Error> {
     let signed = i128::from(quotient);
     i64::try_from(if negative { -signed } else { signed }).map_err(|_| overflow)
 }
+
+#[rustfmt::skip]
+#[path = "generated/multiple.rs"]
+mod forms;
+pub use forms::*;

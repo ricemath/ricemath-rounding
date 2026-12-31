@@ -29,5 +29,5 @@ pub use figures::round_significant;
 pub use float::Float;
 pub use format::{write_fixed, write_scientific};
 pub use mode::{Mode, Reading};
-pub use multiple::{divide_rounded, round_to_multiple};
+pub use multiple::{divide_rounded, round_to_multiple, round_to_multiple_ratio};
 pub use number::{ExactNumber, Fraction};
