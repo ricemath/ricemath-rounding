@@ -8,6 +8,7 @@
 
 
 
+
 The C library uses the same rounding rules as the Rust library.
 It does not allocate. It has no shared mutable state or thread-local state.
 Each thread supplies its own output regions.
@@ -110,6 +111,25 @@ No 128-bit C type is needed.
 For example, `2.675` with mode 1 and two places gives `2.67` with reading 0.
 It gives `2.68` with reading 1.
 All float inputs must be finite. A zero result keeps the input sign.
+
+## Number types
+
+Each function has the plain form with `double`. The list `docs/number-forms.tsv` says which other forms a function has.
+
+- `_f32` takes and gives `float`.
+- `_ratio` takes the struct `rm_ratio { int64_t num; int64_t den; }` for each real input. An exact result is an `rm_ratio` in lowest terms. A result that does not fit in 64 bits is an overflow error (status 3). A denominator of 0 is an input error (status 1).
+- `_i64` takes `int64_t` for each real input and gives what `_ratio` gives. It is necessary because C changes an `int64_t` to `double` with no message, also above 2^53. An integer that `double` cannot hold, such as 2^53 + 1, is an input error. An `int32_t` goes into `_i64` with no loss.
+
+```c
+float f;
+rm_ratio r;
+rm_rounding_round_to_multiple_f32(7.5F, 0.5F, 6, 0, &f, NULL);                 /* f = 7.5 */
+rm_rounding_round_to_multiple_ratio((rm_ratio){15, 2}, (rm_ratio){1, 2}, 6, 0, &r, NULL); /* r = 15/2 */
+rm_rounding_round_to_multiple_i64(7, 2, 6, 0, &r, NULL);                       /* r = 6/1 */
+```
+
+Functions with no such form: `divide_rounded` already takes `int64_t` and has no real number. `round_decimals`, `round_significant`, `write_fixed` and `write_scientific` have `_f32` only. Their `_ratio` and `_i64` forms are not written yet in the library, so the C library has none.
+The generator `tools/gen_capi_forms.py` writes the `_ratio` and `_i64` functions in `capi/src/forms.rs`. It reads the list.
 
 ## Functions
 
@@ -230,6 +250,9 @@ The gate rejects a header that differs from the generator output.
 
 The gate builds the complete example block exactly as shown and checks its output.
 
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

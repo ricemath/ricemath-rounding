@@ -5,6 +5,7 @@
 
 
 
+
 Round decimal numbers with a rule you choose. Use `Float`, `Double` or whole `Long` numbers.
 The package `com.ricemath.rounding.kotlin` is a thin layer over the Java package. It has named and default arguments. It does no calculation of its own.
 It runs on the desktop and server JVM, Java 22 or later. It does not run on Android.
@@ -99,6 +100,9 @@ Invalid inputs raise `INPUT`. A numeric result that does not fit raises `OVERFLO
 ## Release notes
 
 - First Kotlin package over the Java package: all C functions, `Double` and `Float`, named and default arguments.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

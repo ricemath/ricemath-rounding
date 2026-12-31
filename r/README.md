@@ -8,6 +8,7 @@
 
 
 
+
 This library rounds a decimal number in the way you choose, and it tells you the rule.
 It works on 32-bit and 64-bit floats and on signed 64-bit whole numbers.
 It calls the C library of `ricemath-rounding`.
@@ -140,6 +141,9 @@ Version 0.1.0 adds the eleven C functions as R functions.
 It includes the 32-bit forms, decimal text output and exact 64-bit integer division.
 
 [Source folder](https://github.com/ricemath/ricemath-rounding/tree/main/r).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
