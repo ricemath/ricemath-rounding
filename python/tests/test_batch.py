@@ -1,7 +1,6 @@
 """Check batch buffers through the C ABI against scalar result bits."""
 
 import math
-import os
 import struct
 import sys
 import unittest
@@ -10,9 +9,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "python"))
-os.environ.setdefault(
-    "RICEMATH_ROUNDING_LIB", str(ROOT / "target/debug/libricemath_rounding_capi.so")
-)
 import ctypes
 
 import pyrmathrounding as r
