@@ -2,8 +2,8 @@
 """Reject user pages that say a package is absent from a registry."""
 
 import re
-from pathlib import Path
 import sys
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGE_DIRS = ("docs", "ada", "csharp", "vb", "java", "kotlin", "perl", "wasm", "python", "python-pure", "excel", "go", "php", "matlab", "r", "swift", "fortran", "cobol", "excel-xll")
