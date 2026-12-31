@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 IGNORED = re.compile(
-    r'//[^\n]*|/\*|(?:br|cr|r)(?P<hashes>\#*)"|(?:b|c)?"(?:\\.|[^"\\])*"'
+    r'//[^\n]*|/\*|(?:br|cr|r)(?P<hashes>\#*)"|(?:b|c)?"(?:\\[\s\S]|[^"\\])*"'
     r"|(?:b)?'(?:\\(?:u\{[0-9a-fA-F_]+\}|x[0-9a-fA-F]{2}|.)|[^'\\\n])'"
 )
 NUMBER = re.compile(
@@ -126,6 +126,7 @@ def passing_cases() -> tuple[str, ...]:
         "// cited-begin: source\n0.1\n0.2",
         "// exact-ok-begin: formula pi\n3.1415926535897932",
         "pair . 0 + pair . 1.0",
+        '"continued \\\n0.1"',
         "0.5 + 1.5 + 0.125 + 1e3 + 1e0 + 2.0e1",
         "0.1; // cited: Smith 1990",
         "// cited-begin: Smith 1990\n0.1\n0.2\n// cited-end",
