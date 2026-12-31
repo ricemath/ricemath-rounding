@@ -61,6 +61,9 @@ def parse() -> list[dict]:
     funcs: dict[str, dict] = {}
     for match in PROTO.finditer(text):
         full = match.group(1)[len(PREFIX) :]
+        # The MEX gateway accepts scalar ABI arguments, not C slice records.
+        if full.endswith("_batch"):
+            continue
         single = full.endswith("_f32")
         name = full[:-4] if single else full
         params = [p.strip() for p in match.group(2).split(",")]

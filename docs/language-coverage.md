@@ -29,3 +29,15 @@ A reason such as "later" fails the check. A row for a function that the folder h
 | matlab | round_to_multiple_f32 | The one function `round_to_multiple` takes `single` and `double` and calls the `_f32` C function for `single`. |
 | matlab | write_fixed_f32 | The one function `write_fixed` takes `single` and `double` and calls the `_f32` C function for `single`. |
 | matlab | write_scientific_f32 | The one function `write_scientific` takes `single` and `double` and calls the `_f32` C function for `single`. |
+| ada | round_*_batch | This binding has a scalar call interface. The batch ABI takes C slice records and caller-owned output. Use the C or Python buffer interface for table calls. |
+| cobol | round_*_batch | This binding has a scalar call interface. The batch ABI takes C slice records and caller-owned output. Use the C or Python buffer interface for table calls. |
+| csharp | round_*_batch | This binding has a scalar call interface. The batch ABI takes C slice records and caller-owned output. Use the C or Python buffer interface for table calls. |
+| excel | round_*_batch | This binding has a scalar call interface. The batch ABI takes C slice records and caller-owned output. Use the C or Python buffer interface for table calls. |
+| excel-xll | round_*_batch | This binding has a scalar call interface. The batch ABI takes C slice records and caller-owned output. Use the C or Python buffer interface for table calls. |
+| fortran | round_*_batch | This binding has a scalar call interface. The batch ABI takes C slice records and caller-owned output. Use the C or Python buffer interface for table calls. |
+| go | round_*_batch | This binding has a scalar call interface. The batch ABI takes C slice records and caller-owned output. Use the C or Python buffer interface for table calls. |
+| java | round_*_batch | This binding has a scalar call interface. The batch ABI takes C slice records and caller-owned output. Use the C or Python buffer interface for table calls. |
+| matlab | round_*_batch | This binding has a scalar call interface. The batch ABI takes C slice records and caller-owned output. Use the C or Python buffer interface for table calls. |
+| perl | round_*_batch | This binding has a scalar call interface. The batch ABI takes C slice records and caller-owned output. Use the C or Python buffer interface for table calls. |
+| r | round_*_batch | This binding has a scalar call interface. The batch ABI takes C slice records and caller-owned output. Use the C or Python buffer interface for table calls. |
+| wasm | round_*_batch | This binding has a scalar call interface. The batch ABI takes C slice records and caller-owned output. Use the C or Python buffer interface for table calls. |
