@@ -11,7 +11,13 @@ VBA in Office is not covered. For Excel, use the page [Excel](https://github.com
 
 ## Install
 
-The package is not on NuGet. Build it from the source. Run these commands from the repository root.
+Install the package:
+
+```sh
+dotnet add package RiceMath.Rounding
+```
+
+If the registry does not have this version, build it from the source. Run these commands from the repository root.
 You need Rust and the .NET 10 SDK.
 
 1. Build the C library:

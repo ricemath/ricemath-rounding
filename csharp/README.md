@@ -13,7 +13,13 @@ It has no third-party package.
 
 ## Install
 
-The package is not on NuGet yet. Until then, build it from the source. Run these commands from the repository root.
+Install the package:
+
+```sh
+dotnet add package RiceMath.Rounding
+```
+
+If the registry does not have this version, build it from the source. Run these commands from the repository root.
 You need Rust and the .NET 10 SDK.
 
 1. Build the C library:
@@ -37,13 +43,7 @@ You need Rust and the .NET 10 SDK.
 4. Set the environment variable `RICEMATH_ROUNDING_LIB` to the full path of the C library,
    for example `target/release/libricemath_rounding_capi.so` on Linux.
 
-The package is built and tested by `bash csharp/pack.sh`. It is not on nuget.org today.
-When it is, this command installs it:
-
-```sh
-dotnet add package RiceMath.Rounding
-```
-
+The package is built and tested by `bash csharp/pack.sh`.
 The package then holds the C library in `runtimes/<rid>/native/` for these platforms:
 `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64` and `win-x64`.
 No other install is needed.

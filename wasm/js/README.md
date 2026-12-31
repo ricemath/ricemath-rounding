@@ -12,14 +12,19 @@ It has seven modes, including banker's rounding. It reads the exact binary value
 
 ## Install
 
-The package is not published yet. Build it from the repository:
+Install the package:
+
+```text
+npm install @ricemath/rounding
+```
+
+If the registry does not have this version, build it from the repository:
 
 ```text
 cargo build --release --target wasm32-unknown-unknown -p ricemath-rounding-wasm
 cp target/wasm32-unknown-unknown/release/ricemath_rounding_wasm.wasm wasm/js/ricemath_rounding.wasm
 ```
 
-When it is published, use `npm install @ricemath/rounding`.
 
 ## Example
 
