@@ -11,3 +11,4 @@
 - 2026-12-31T08:07:23Z launcher: no commit for 60 s; 532 s elapsed. Files changed so far: docs/worker-notes/demand-fa7e4feccaa84aed837a24c88aec0882.md.
 - 2026-12-31T08:08:24Z launcher: no commit for 60 s; 593 s elapsed. Files changed so far: docs/worker-notes/demand-fa7e4feccaa84aed837a24c88aec0882.md.
 - 2026-12-31T08:09:35Z launcher: no commit for 70 s; 664 s elapsed. Files changed so far: docs/worker-notes/demand-fa7e4feccaa84aed837a24c88aec0882.md.
+- 08:10 gate3 failed at package test plain_api.tsv NotFound (stale package-test build). cargo clean target/package-test; gate4 /tmp/rr_gate4.log
