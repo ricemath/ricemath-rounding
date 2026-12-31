@@ -25,7 +25,7 @@ fn check_block(name: &str, lines: &[&str]) -> Result<(), String> {
         .iter()
         .filter(|line| line.starts_with("- ") && line.contains(" -> "))
         .count();
-    let valid_name = !name.is_empty()
+    let valid_name = name.as_bytes().first().is_some_and(u8::is_ascii_lowercase)
         && name
             .bytes()
             .all(|c| c.is_ascii_lowercase() || c == b'_' || c.is_ascii_digit());
@@ -95,7 +95,7 @@ fn check_list(text: &str, existing: &BTreeSet<String>) -> Result<BTreeSet<String
 }
 
 #[cfg(test)]
-fn public_names(directory: &Path) -> Result<BTreeSet<String>, Box<dyn std::error::Error>> {
+fn public_names(directory: &Path) -> Result<BTreeSet<String>, Box<dyn core::error::Error>> {
     let mut names = BTreeSet::new();
     for entry in fs::read_dir(directory)? {
         let path = entry?.path();
@@ -141,9 +141,9 @@ fn sample() -> &'static str {
 }
 
 #[test]
-fn money_list_has_complete_blocks() -> Result<(), Box<dyn std::error::Error>> {
+fn money_list_has_complete_blocks() -> Result<(), Box<dyn core::error::Error>> {
     let path = root().join("docs/expansion/money.md");
-    if !path.exists() {
+    if !path.exists() && !root().join(".git").exists() {
         eprintln!("money list is absent from the unpacked package; repository check skipped");
         return Ok(());
     }
@@ -152,9 +152,9 @@ fn money_list_has_complete_blocks() -> Result<(), Box<dyn std::error::Error>> {
 }
 
 #[test]
-fn money_list_has_no_existing_public_function() -> Result<(), Box<dyn std::error::Error>> {
+fn money_list_has_no_existing_public_function() -> Result<(), Box<dyn core::error::Error>> {
     let path = root().join("docs/expansion/money.md");
-    if !path.exists() {
+    if !path.exists() && !root().join(".git").exists() {
         eprintln!("money list is absent from the unpacked package; repository check skipped");
         return Ok(());
     }

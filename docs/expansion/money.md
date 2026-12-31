@@ -951,12 +951,13 @@ name the files it will change. The inventory below comes from this checkout.
 | kotlin/ | src/main/kotlin/com/ricemath/rounding/kotlin/Rounding.kt | kotlin/README.md |
 | php/ | src/Rounding.php | php/README.md |
 | swift/ | Sources/RiceMathRounding/Rounding.swift | swift/README.md |
-| vb/ | public wrapper sources under vb/ | vb/README.md |
+| vb/ | wrapper project and public declarations under vb/ | vb/README.md |
 
 - Run python3 -I tools/matlab/gen_mex.py after a C header change to refresh
   matlab/generated/. Run node excel/tools/addin.mjs functions-json to refresh
   excel/generated/functions.json when the custom function declarations change.
-  Use tools/gen_php.py for files it owns. Read each generator before its next use.
+  Run python3 -I tools/gen_php.py to refresh php/src/declarations.h.
+  Read each generator before its next use.
 - Extend docs/pages/functions.md with the name, inputs, result, errors and method.
   Update README.md only in a task that names it. Preserve generated sections.
 - Write docs/methods/<module>.md with a section per function. Register each
