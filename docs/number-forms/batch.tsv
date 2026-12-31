@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+round_decimals_batch	yes	-	-	-	-			?
+round_significant_batch	yes	-	-	-	-			?
+round_to_multiple_batch	yes	-	-	-	-			?

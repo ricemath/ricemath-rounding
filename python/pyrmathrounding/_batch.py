@@ -7,6 +7,7 @@ from collections.abc import Callable, Sequence
 from typing import Any
 
 from ._lib import Detail
+from ._errors import RoundingError
 
 
 class DoubleSlice(ctypes.Structure):
@@ -38,11 +39,12 @@ def doubles(value: Any, *, writable: bool = False) -> memoryview:
 
 
 def bind_batch(
-    bind: Callable[..., Any], name: str, second_type: Any, second_slice: Any,
-    convert: Callable[[Any], Any], mode_code: Callable[[str], int],
-    reading_code: Callable[[str], int], check: Callable[[int, Detail], None],
+    name: str, types: tuple[Any, Any],
+    callbacks: tuple[Callable[..., Any], Callable[..., Any], Callable[..., Any], Callable[..., Any], Callable[..., Any]],
 ) -> Callable[..., None]:
     """Bind a batch ABI entry and retain each buffer for the duration of its call."""
+    second_type, second_slice = types
+    bind, convert, mode_code, reading_code, check = callbacks
     function = bind(name, [DoubleSlice, second_slice, IntSlice, IntSlice, DoubleSlice,
                            ctypes.POINTER(ctypes.c_size_t), ctypes.POINTER(Detail)])
 
@@ -68,8 +70,8 @@ def bind_batch(
             dest[index] = value
         try:
             check(status, info)
-        except ValueError as error:
-            error.index = failed.value  # type: ignore[attr-defined]
+        except RoundingError as error:
+            error.index = failed.value
             raise
 
     return call

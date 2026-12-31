@@ -241,12 +241,12 @@ def divide_rounded(a: int, b: int, mode: str = "half_even") -> int:
     return int(out.value)
 
 
-_rd_batch = bind_batch(_bind, "rm_rounding_round_decimals_batch", ctypes.c_int32, IntSlice,
-                       lambda v: _int("decimals", v, _I32), _mode, _reading, _check)
-_rs_batch = bind_batch(_bind, "rm_rounding_round_significant_batch", ctypes.c_uint32, UintSlice,
-                       lambda v: _int("figures", v, _U32), _mode, _reading, _check)
-_rm_batch = bind_batch(_bind, "rm_rounding_round_to_multiple_batch", ctypes.c_double, DoubleSlice,
-                       lambda v: v, _mode, _reading, _check)
+_rd_batch = bind_batch("rm_rounding_round_decimals_batch", (ctypes.c_int32, IntSlice),
+                       (_bind, lambda v: _int("decimals", v, _I32), _mode, _reading, _check))
+_rs_batch = bind_batch("rm_rounding_round_significant_batch", (ctypes.c_uint32, UintSlice),
+                       (_bind, lambda v: _int("figures", v, _U32), _mode, _reading, _check))
+_rm_batch = bind_batch("rm_rounding_round_to_multiple_batch", (ctypes.c_double, DoubleSlice),
+                       (_bind, lambda v: v, _mode, _reading, _check))
 
 
 def round_decimals_batch(x: Any, decimals: Any, mode: Any, reading: Any, out: Any) -> None:

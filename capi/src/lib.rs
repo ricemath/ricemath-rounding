@@ -651,7 +651,7 @@ unsafe fn batch_input<'a, T>(data: *const T, len: usize, name: &str) -> Result<&
     if data.is_null() {
         return Err(detail(4, name, "must not be null for nonempty input"));
     }
-    if len > isize::MAX as usize / core::mem::size_of::<T>() {
+    if len > isize::MAX as usize / size_of::<T>() {
         return Err(detail(2, name, "slice byte size exceeds isize::MAX"));
     }
     // SAFETY: The caller provides len aligned, initialized elements with a valid lifetime.
@@ -665,7 +665,7 @@ unsafe fn batch_output<'a>(out: DoubleOutput) -> Result<&'a mut [f64], Detail> {
     if out.data.is_null() {
         return Err(detail(4, "out", "must not be null for nonempty output"));
     }
-    if out.len > isize::MAX as usize / core::mem::size_of::<f64>() {
+    if out.len > isize::MAX as usize / size_of::<f64>() {
         return Err(detail(2, "out", "slice byte size exceeds isize::MAX"));
     }
     // SAFETY: The caller provides a disjoint, aligned, writable region of out.len doubles.
