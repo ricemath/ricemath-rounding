@@ -86,6 +86,9 @@ fn readme_tells_how_to_install_and_names_the_platforms() {
     let source = text
         .find("If the registry does not have this version")
         .expect("source build steps");
-    assert!(install < source, "install command comes before source steps");
+    assert!(
+        install < source,
+        "install command comes before source steps"
+    );
     assert!(text.contains("Rounding.RoundDecimals(2.5, 0, RoundingMode.HalfEven, Reading.Exact)"));
 }
