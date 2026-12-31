@@ -1,0 +1,1 @@
+- C archives: Windows on ARM and the x86-64 v3 and v4 levels (no fused multiply-add), with a fixture replay before packing.

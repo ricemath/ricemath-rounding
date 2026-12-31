@@ -42,6 +42,26 @@ Platforms:
 - `x86_64-pc-windows-msvc` (`.zip`)
 - `aarch64-pc-windows-msvc` (`.zip`)
 
+Each platform also has a normal archive, built for the baseline processor. Use the normal archive
+unless you know your processor level. Linux and Windows on x86-64 have two more archives, with
+`-x86-64-v3` or `-x86-64-v4` at the end of the name. All of them give the same result bits: the
+build turns off fused multiply-add, and the release replays the fixtures before it packs an archive.
+When the build machine has no v4 processor, the archive is built but not run. The release text says so.
+
+| Archive | Processor | Advice |
+| --- | --- | --- |
+| normal archive (no level in the name) | any x86-64, ARM | recommended |
+| `...-x86-64-v3` | AVX2, BMI2 and FMA | optional |
+| `...-x86-64-v4` | AVX-512 (F, BW, DQ, VL) | optional |
+
+To see the level on Linux, look for `avx2` (v3) or `avx512f` (v4) in `/proc/cpuinfo`:
+
+```sh
+grep -o -w -e avx2 -e avx512f /proc/cpuinfo | sort -u
+```
+
+On Windows, use a tool that lists processor features, for example `coreinfo`.
+
 Download and link on Linux (replace `VERSION` and `TARGET`):
 
 ```sh

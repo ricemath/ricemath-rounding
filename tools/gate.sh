@@ -368,10 +368,7 @@ for f in $PERL_PM; do
   if printf '%s\n' "$out" | grep -qE '^\*\*\* (ERROR|WARNING)'; then echo "$out"; exit 1; fi
 done
 
-step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
-if have perlcritic; then
-  perlcritic --profile perl/.perlcriticrc $PERL_FILES
-fi
+step "Perl: no critic lines need a policy and a reason (perlcritic runs in tools/lint.sh)"
 if grep -rnE '##[[:space:]]*no critic' $PERL_FILES | grep -vE '## no critic \([A-Za-z]+::[A-Za-z:]+\) -- .+'; then
   echo "a ## no critic line needs a named policy and a reason"; exit 1
 fi
@@ -468,7 +465,6 @@ fi
 step "Go: staticcheck and golangci-lint"
 if have_go "staticcheck and golangci-lint"; then
   if have staticcheck; then (cd go && staticcheck ./...); fi
-  if have golangci-lint; then (cd go && golangci-lint run ./...); fi
 fi
 
 step "Go: tests with the race detector, benchmarks once"
@@ -533,10 +529,8 @@ M_START=$SECONDS
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
 
-step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
-for tool in mh_style mh_lint mh_metric; do mneed "$tool"; done
-mh_style matlab
-mh_lint matlab
+step "MATLAB: miss_hit mh_metric --ci (matlab/); mh_style and mh_lint run in tools/lint.sh"
+mneed mh_metric
 mh_metric --ci matlab
 if grep -rnE 'mh:ignore_style' matlab --include='*.m' | grep -vE 'mh:ignore_style -- [^ ]'; then
   echo "FAILED: mh:ignore_style without a reason"; exit 1
@@ -654,5 +648,11 @@ export PKG_CONFIG_PATH="$SBOM_DIR/pkg/lib/pkgconfig"
 gcc -std=c99 capi/tests/smoke.c $(pkg-config --cflags --libs ricemath_rounding_capi) -Wl,-rpath,"$SBOM_DIR/pkg/lib" -o "$SBOM_DIR/smoke"
 "$SBOM_DIR/smoke" > /dev/null
 unset PKG_CONFIG_PATH
+
+step "lint of the other languages (tools/lint.sh --all)"
+sh tools/lint.sh --all
+
+step "tools/lint.sh: tests with a temporary repository and a false linter"
+sh tests/lint_script.sh
 
 printf '\nGATE GREEN\n'
