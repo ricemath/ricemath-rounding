@@ -69,6 +69,8 @@ assert_eq!(round_decimals(1250.0, -2, Mode::HalfEven, Reading::Exact), Ok(1200.0
 - **Sealed trait**: <abbr title="A Rust trait that other crates cannot implement">sealed trait</abbr>. `Float` is sealed, so only `f32` and `f64` can use it.
 - **`MAX_DECIMALS`**: the constant 1100. A number of decimal places must be from -1100 to 1100.
 
+Each function `name` takes `f64`. `name_f32` takes `f32` and rounds one time. `name_u` takes measured numbers. `name_ratio` takes integers and exact ratios. A ratio result is exact when its calculation fits the exact integer fraction; otherwise the function returns an overflow error. A 64-bit integer that `f64` cannot hold is an error. The complete list is in `docs/number-forms.tsv`. For example, `round_decimals(1.25, 1, Mode::HalfEven, Reading::Exact)` gives `1.2`; `round_decimals_f32(1.25_f32, 1, Mode::HalfEven, Reading::Exact)` gives `1.2_f32`; `round_to_multiple_u(7.0, 2.0, Mode::HalfEven, Reading::Exact)` gives `8.0`; and `round_to_multiple_ratio((7, 1), (2, 1), Mode::HalfEven, Reading::Exact)` gives `8.0`.
+
 ## How the parts fit together
 
 ![A map of the functions. A float and a rule (Mode plus Reading) feed round_decimals, round_significant and round_to_multiple, which return a float, and write_fixed and write_scientific, which write text. Two integers and a Mode feed divide_rounded, which returns an i64.](../images/rounding-call-map.svg)

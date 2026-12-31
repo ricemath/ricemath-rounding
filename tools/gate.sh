@@ -72,7 +72,7 @@ step "lint standard v1"
 python3 -I tools/lint/check_lints.py
 python3 -I tools/lint/check_lints.py --self-test
 step "Number forms: f64, f32, uncertain, ratio and integer"
-python3 -I tools/gen_number_forms.py --check
+python3 -I tools/gen_number_forms.py --check --complete
 step "C lint v1"
 C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort || true)
 if [ -z "$C_FILES" ]; then echo "no C files in this repository"
