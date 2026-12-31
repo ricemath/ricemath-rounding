@@ -29,7 +29,7 @@ Or Gradle:
 implementation 'com.ricemath:ricemath-rounding:0.1.0'
 ```
 
-If the registry does not have this version, build it from the source
+If the registry does not have this version, build it from the source:
 ([Java source](https://github.com/ricemath/ricemath-rounding/tree/main/java)).
 Run these commands from the repository root. You need Rust, a JDK and its `jar` tool.
 

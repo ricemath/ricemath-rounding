@@ -27,7 +27,7 @@ Install the module:
 go get ricemath.com/rounding@v0.1.0
 ```
 
-If the registry does not have this version, use it from a clone. Add a `replace` line to your `go.mod`:
+If the registry does not have this version, build it from the source: add a `replace` line to your `go.mod`:
 
 ```text
 require ricemath.com/rounding v0.1.0

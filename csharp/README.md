@@ -19,7 +19,7 @@ Install the package:
 dotnet add package RiceMath.Rounding
 ```
 
-If the registry does not have this version, build it from the source. Run these commands from the repository root.
+If the registry does not have this version, build it from the source: Run these commands from the repository root.
 You need Rust and the .NET 10 SDK.
 
 1. Build the C library:

@@ -22,7 +22,7 @@ Install the module:
 cpanm Math::RiceMath::Rounding
 ```
 
-If the registry does not have this version, build it from the source. Run these commands from the repository root.
+If the registry does not have this version, build it from the source: Run these commands from the repository root.
 
 1. Install Perl 5.20 or newer and the module `FFI::Platypus` 2.00 or newer.
 2. Build the C library: `cargo build --release -p ricemath-rounding-capi`.

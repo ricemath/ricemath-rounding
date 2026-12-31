@@ -22,7 +22,7 @@ Install the Octave package:
 pkg install -forge ricemath-rounding
 ```
 
-If the registry does not have this version, build it from the source.
+If the registry does not have this version, build it from the source:
 
 ### Build with Octave
 
@@ -388,7 +388,7 @@ The last line is the error case. Mode 9 does not exist.
 
 ## Release notes
 
-Nothing is published. The version is the version of `Cargo.toml`.
+The package version follows `Cargo.toml`.
 
 ## Help
 
