@@ -31,10 +31,16 @@ namespace example
 
 pub fn main() fails { std.sys.IoError } {
     provide { std.sys.Host } {
-        let a = ricemath_rounding.round_decimals(2.5, 0, .HalfEven, .Exact) catch { _ => { 0.0 } }
+        let a = ricemath_rounding.round_decimals(2.5, 0, .HalfEven, .Exact) catch { e => {
+            std.sys.Stdio.write_out("error: ${std.text.show(e)}\n")?
+            return
+        } }
         std.sys.Stdio.write_out("${a}\n")?
         let text = ""
-        ricemath_rounding.write_fixed(2.675, 2, .HalfUp, .Shortest, mut text) catch { _ => { return } }
+        ricemath_rounding.write_fixed(2.675, 2, .HalfUp, .Shortest, mut text) catch { e => {
+            std.sys.Stdio.write_out("error: ${std.text.show(e)}\n")?
+            return
+        } }
         std.sys.Stdio.write_out("${text}\n")?
         let _ = ricemath_rounding.divide_rounded(1, 0, .HalfEven) catch { e => {
             std.sys.Stdio.write_out("error: ${std.text.show(e)}\n")?
