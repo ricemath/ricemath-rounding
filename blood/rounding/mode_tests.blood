@@ -10,3 +10,21 @@ test "rounding mode tie rules" {
     assert increments(Mode.Ceiling, false, false, .Less, false)
     assert increments(Mode.Floor, true, false, .Less, false)
 }
+
+test "mode decisions over all signs and dropped categories" {
+    for negative in [false, true] {
+        for odd in [false, true] {
+            for half in [std.Ordering.Less, std.Ordering.Equal, std.Ordering.Greater] {
+                for zero in [false, true] {
+                    assert increments(.HalfEven, negative, odd, half, zero) == (half == .Greater || (half == .Equal && odd))
+                    assert increments(.HalfUp, negative, odd, half, zero) == (half != .Less)
+                    assert increments(.HalfDown, negative, odd, half, zero) == (half == .Greater)
+                    assert increments(.Up, negative, odd, half, zero) == !zero
+                    assert !increments(.Down, negative, odd, half, zero)
+                    assert increments(.Ceiling, negative, odd, half, zero) == (!zero && !negative)
+                    assert increments(.Floor, negative, odd, half, zero) == (!zero && negative)
+                }
+            }
+        }
+    }
+}

@@ -50,3 +50,10 @@ priv fn figure_edges_f32() fails { Error } {
     assert (try round_significant_f32(std.f32.MAX, 1, .Up, .Exact)).err() == .Some(Error.Overflow { function: "round_significant" })
 }
 test "significant edge and error cases f32" { assert (try figure_edges_f32()).is_ok() }
+
+priv fn repeated_exact() fails { Error } {
+    let first = round_significant(1.25, 2, .Down, .Exact)?
+    assert first == 1.2
+    assert round_significant(first, 2, .Down, .Exact)? == 1.1
+}
+test "exact directed result is read again" { assert (try repeated_exact()).is_ok() }

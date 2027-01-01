@@ -110,3 +110,16 @@ priv struct Failing {}
 impl Write for Failing {
     fn write_str(mut out: Failing, text: str) fails { Error } { fail .Write }
 }
+
+priv fn format_shortest_extremes() fails { Error } {
+    let out = ""
+    write_fixed(1e21, 0, .Down, .Shortest, mut out)?
+    assert out == "1000000000000000000000"
+    out.clear()
+    write_scientific(std.f64.MAX, 3, .Down, .Shortest, mut out)?
+    assert out == "1.797e308"
+    out.clear()
+    write_scientific(std.f64.from_bits(1), 2, .Down, .Exact, mut out)?
+    assert out.ends_with("e-324")
+}
+test "format shortest extreme layouts" { assert (try format_shortest_extremes()).is_ok() }
