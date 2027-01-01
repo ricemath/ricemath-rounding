@@ -8,3 +8,4 @@ First fresh Blood run passed: 21/21 executed tests, zero lint findings, 87616 co
 Second fresh Blood run passed with the same 21 executed tests and 87616 compared rows. All name, page, fixture, bibliography and lint-rule checks passed.
 Workspace run found environment prerequisites: archive tests used the output-shortening find shim, and SONAME tests need the release C ABI library. Rerun with raw system tools and build that prerequisite.
 Crate package check passed with 278 tests. Blood scope selection keeps exactly one Blood step for Blood changes and excludes it for Perl changes. Corrected the stale 18-place note to the implemented Rust limit of 1100.
+Workspace tests now pass after using raw system tools and building the release C ABI prerequisite. Validation report, full Python lint, all generator check modes and crate package tests pass. mw-test wrapper reports zero tests for Rust filters; direct cargo runs execute them.
