@@ -1,0 +1,1 @@
+- Keep the pure Python API count in sync with the three batch calls. Store its buffer validator as regular Python source so source checks do not parse a link target as code.
