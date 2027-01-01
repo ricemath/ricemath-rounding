@@ -8,3 +8,6 @@ Java now accepts only explicitly documented unsupported exports; the existing wr
 Focused test launcher selection rewrote Cargo arguments; retrying with --full and explicit test files.
 C documentation and Java coverage tests pass in 2.49 seconds. Added negative checks for both exclusions and the plain method page entry.
 All 26 focused C tests pass, including fixtures, forms, pointer contracts and Java exclusion negative cases. Lint checks are running.
+Workspace clippy with -D warnings, formatting, lint standard self-test, Ruff and generator checks all pass. No new lint exceptions.
+Final: all 34 focused tests pass through mw-test; C fixtures and public contracts remain unchanged. Required lints and generator checks pass.
+Java exclusions and regression checks are complete. The whole gate was not run, as required; merge tests must confirm GATE GREEN.
