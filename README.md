@@ -72,7 +72,6 @@ The binary value of 2.675 is a little below 2.675, so `Reading::Exact` gives 2.6
 - `round_significant`
 - `round_to_multiple`, `divide_rounded`
 - `write_fixed`, `write_scientific`
-- `round_decimals_u`, `round_significant_u`, `round_to_multiple_u`: measured values with a standard deviation
 
 See [docs/pages/functions.md](docs/pages/functions.md) for each function, with pictures.
 See [docs/pages/examples.md](docs/pages/examples.md) for three examples from daily work, with output.
