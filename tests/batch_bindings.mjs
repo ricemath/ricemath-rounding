@@ -23,7 +23,8 @@ test('Java coverage accepts documented batch and exact-form omissions', { timeou
   run('javac', [
     '--release', '22', '-Xlint:all', '-Werror', '-d', output,
     'java/src/main/java/com/ricemath/rounding/Rounding.java',
-    'java/src/main/java/com/ricemath/rounding/Native.java',
+    'java/src/main/java/com/ricemath/rounding/NativeLibrary.java',
+    'java/src/main/java/com/ricemath/rounding/RoundingException.java',
     'java/src/test/java/com/ricemath/rounding/ReplayTest.java',
   ]);
   run('java', [
