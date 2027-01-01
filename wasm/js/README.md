@@ -72,6 +72,55 @@ The memory of a call is given back after the call, also after an error.
 - An integer that can be above 2^53 is a `bigint`.
 - A rounding function takes a `number`, a `number[]`, a `Float64Array` or a `Float32Array` as `x`. The result has the same shape.
 
+## Number types
+
+The plain functions take JavaScript `number` values (64-bit floats).
+An `F32` ending rounds each real input with `Math.fround` and returns a
+single-precision number. The text writers return text from a single-precision input.
+The rounding functions keep the shape of arrays and typed arrays.
+These arrays are mapped by JavaScript. They need no array allocation in the Rust library.
+
+`roundToMultipleRatio` takes a `bigint` or `{ num, den }` for each real input.
+You can mix the two input types. Each part must be a `bigint` in the signed
+64-bit range. A denominator of zero is an error.
+A bare integer that a 64-bit float cannot hold exactly is an error.
+Thus `2n ** 53n + 1n` is an error, rather than a rounded integer.
+A ratio is converted once to the nearest 64-bit float, then the plain rule runs.
+Its result is a `number`, because the table marks this form as rounded.
+No exact-result ratio form is in the table for this package.
+`Ratio` and `RatioInput` are the TypeScript types for these inputs.
+
+`roundToMultipleI64` takes two signed 64-bit `bigint` inputs and returns a
+`number` under the same rules. Use the Ratio ending to mix integers and ratios.
+
+```js
+import { readFileSync } from "node:fs";
+import { init, roundToMultiple, roundToMultipleF32, roundToMultipleRatio, roundToMultipleI64 } from "@ricemath/rounding";
+
+await init(readFileSync(new URL(import.meta.resolve("@ricemath/rounding/ricemath_rounding.wasm"))));
+console.log(roundToMultiple(7.5, 0.5, "floor", "exact"));
+console.log(roundToMultipleF32(7.5, 0.5, "floor", "exact"));
+console.log(roundToMultipleRatio({ num: 15n, den: 2n }, { num: 1n, den: 2n }, "floor", "exact"));
+console.log(roundToMultipleI64(15n, 2n, "floor", "exact"));
+```
+
+Output:
+
+```text
+7.5
+7.5
+7.5
+14
+```
+
+The shared table has no Ratio or I64 forms for `roundDecimals`,
+`roundSignificant`, `writeFixed` or `writeScientific`. The rounding forms
+cannot retain the final Reading parameter in the source generator.
+The writer forms cannot retain its generic writer parameter.
+`divideRounded` already takes integers. It has no real input, so it has no
+F32 or Ratio form. Ratio and I64 inputs to `roundToMultiple` are scalar;
+its present wasm binding takes scalar inputs only.
+
 ## Functions
 
 - `init(source?)`: load the wasm file. Call it once first.
