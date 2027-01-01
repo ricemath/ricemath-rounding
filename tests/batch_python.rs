@@ -37,7 +37,8 @@ fn pure_python_batch_contracts() -> Result<(), Box<dyn core::error::Error>> {
 }
 
 #[test]
-fn pure_buffer_source_survives_source_archive_and_wheel() -> Result<(), Box<dyn core::error::Error>> {
+fn pure_buffer_source_survives_source_archive_and_wheel() -> Result<(), Box<dyn core::error::Error>>
+{
     let script = r#"
 import pathlib, shutil, subprocess, sys, tarfile, tempfile, zipfile
 root = pathlib.Path.cwd()
