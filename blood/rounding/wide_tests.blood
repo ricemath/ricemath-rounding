@@ -68,3 +68,36 @@ test "signed magnitude conversion at Rust i64 bounds" {
     assert wide_signed(18446744073709551615, false) is .None
     assert wide_signed(18446744073709551615, true) is .None
 }
+
+test "wide products agree with bounded native products" {
+    for a in [0u64, 1, 2, 2147483648, 4294967295] {
+        for b in [0u64, 1, 2, 2147483648, 4294967295] {
+            let product = wide_product(a, b)
+            assert product.hi == 0 && product.lo == a * b
+        }
+    }
+    let cross = wide_product(4294967296, 4294967296)
+    assert cross.hi == 1 && cross.lo == 0
+    let shifted = wide_shr32(Wide { hi: 18446744073709551615, lo: 18446744073709551615 })
+    assert shifted.hi == 4294967295 && shifted.lo == 18446744073709551615
+    let zero = wide_shr32(Wide {})
+    assert zero.hi == 0 && zero.lo == 0
+}
+
+test "wide division identities across word boundaries" {
+    for divisor in [1u64, 2, 3, 4294967296, 9223372036854775808, 18446744073709551615] {
+        for quotient in [0u64, 1, 2, 4294967295, 9223372036854775808, 18446744073709551615] {
+            let product = wide_product(divisor, quotient)
+            let exact = wide_div_rem(product, divisor)
+            assert exact is .Some(value) && value.0.hi == 0 && value.0.lo == quotient && value.1 == 0
+            let dividend = wide_add(product, Wide { lo: divisor - 1 })
+            assert dividend is .Some(_)
+            if dividend is .Some(number) {
+                let result = wide_div_rem(number, divisor)
+                assert result is .Some(value) && value.0.hi == 0 && value.0.lo == quotient && value.1 == divisor - 1
+                let restored = wide_sub(number, product)
+                assert restored is .Some(value) && value.hi == 0 && value.lo == divisor - 1
+            }
+        }
+    }
+}
