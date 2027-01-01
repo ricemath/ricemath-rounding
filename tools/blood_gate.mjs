@@ -59,7 +59,8 @@ export function validate(root) {
       throw new Error(`${file}: native package contract differs from ${expected}`);
     }
   };
-  exact(workspace, 'Workspace { members: ["rounding", "check", "example"], toolchain: "0.0.25" }');
+  exact(workspace, 'Workspace { members: ["rounding", "check", "example", "bench"], toolchain: "0.0.25" }');
+  exact('blood/bench/package.blood', 'Package { name: "bench", deps: [Dep { name: "ricemath_rounding" }], caps: [] }');
   exact(library, `Package { name: "ricemath_rounding", version: "${version}", caps: [] }`);
   let count = 0;
   for (const path of files(join(root, 'blood'))) {
@@ -161,6 +162,7 @@ function run(root) {
   const version = requireSuccess(limited('blood', '--version'));
   if (!/^blood 0\.0\.25(?:\s|$)/m.test(version)) throw new Error('Blood requires blood 0.0.25');
   requireSuccess(limited('blood', 'check'));
+  requireSuccess(limited('blood', 'check', 'bench'));
   testSummary(requireSuccess(limited('blood', 'test')), count);
   requireSuccess(limited('blood', 'lint'));
   const demo = join(target, 'example');
