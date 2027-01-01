@@ -11,3 +11,76 @@ priv fn multiple_normal() fails { Error } {
     assert divide_rounded(15, -2, .Ceiling)? == -7
 }
 test "multiple normal and reading cases" { assert (try multiple_normal()).is_ok() }
+
+priv fn multiple_edges_f64() fails { Error } {
+    for reading in [Reading.Exact, Reading.Shortest] {
+        for x in [0.0f64, -0.0] {
+            let v: f64 = x
+            assert round_to_multiple(v, 0.5, .Up, reading)?.to_bits() == v.to_bits()
+        }
+        assert round_to_multiple(-0.3, 5.0, .Down, reading)?.to_bits() == (-0.0f64).to_bits()
+        assert round_to_multiple(std.f64.MAX, std.f64.MAX, .Up, reading)? == std.f64.MAX
+        assert (try round_to_multiple(std.f64.MAX, 1.0e308, .Up, reading)).err() == .Some(Error.Overflow { function: "round_to_multiple" })
+        let tiny = std.f64.from_bits(1)
+        assert round_to_multiple(tiny, tiny, .Up, reading)? == tiny
+        assert round_to_multiple(std.f64.MAX, tiny, .Down, reading)? == std.f64.MAX
+        assert round_to_multiple(tiny, std.f64.MAX, .Down, reading)? == 0.0
+        for x in [std.f64.NAN, std.f64.INFINITY, std.f64.NEG_INFINITY] {
+            assert (try round_to_multiple(x, 0.0, .HalfEven, reading)).err() == .Some(Error.InvalidInput { name: "x", reason: "must be finite" })
+        }
+        for step in [0.0f64, -0.0, -1.0, std.f64.NAN, std.f64.INFINITY, std.f64.NEG_INFINITY] {
+            for x in [0.0f64, 1.0] {
+                assert (try round_to_multiple(x, step, .HalfEven, reading)).err() == .Some(Error.InvalidInput { name: "step", reason: "must be finite and greater than zero" })
+            }
+        }
+    }
+}
+test "multiple f64 edge values and errors" { assert (try multiple_edges_f64()).is_ok() }
+
+priv fn multiple_edges_f32() fails { Error } {
+    for reading in [Reading.Exact, Reading.Shortest] {
+        for x in [0.0f32, -0.0] {
+            let v: f32 = x
+            assert round_to_multiple_f32(v, 0.5, .Up, reading)?.to_bits() == v.to_bits()
+        }
+        assert round_to_multiple_f32(-0.3, 5.0, .Down, reading)?.to_bits() == (-0.0f32).to_bits()
+        assert round_to_multiple_f32(std.f32.MAX, std.f32.MAX, .Up, reading)? == std.f32.MAX
+        assert (try round_to_multiple_f32(std.f32.MAX, 3.0e38, .Up, reading)).err() == .Some(Error.Overflow { function: "round_to_multiple" })
+        let tiny = std.f32.from_bits(1)
+        assert round_to_multiple_f32(tiny, tiny, .Up, reading)? == tiny
+        assert round_to_multiple_f32(std.f32.MAX, tiny, .Down, reading)? == std.f32.MAX
+        assert round_to_multiple_f32(tiny, std.f32.MAX, .Down, reading)? == 0.0
+        assert round_to_multiple_f32(1.5, 0.5, .Down, reading)? == 1.5
+        for x in [std.f32.NAN, std.f32.INFINITY, std.f32.NEG_INFINITY] {
+            assert (try round_to_multiple_f32(x, 0.0, .HalfEven, reading)).err() == .Some(Error.InvalidInput { name: "x", reason: "must be finite" })
+        }
+        for step in [0.0f32, -0.0, -1.0, std.f32.NAN, std.f32.INFINITY, std.f32.NEG_INFINITY] {
+            for x in [0.0f32, 1.0] {
+                assert (try round_to_multiple_f32(x, step, .HalfEven, reading)).err() == .Some(Error.InvalidInput { name: "step", reason: "must be finite and greater than zero" })
+            }
+        }
+    }
+}
+test "multiple f32 edge values and errors" { assert (try multiple_edges_f32()).is_ok() }
+
+priv fn division_edges() fails { Error } {
+    let low: i64 = -9223372036854775807 - 1
+    let high: i64 = 9223372036854775807
+    for mode in [Mode.HalfEven, Mode.HalfUp, Mode.HalfDown, Mode.Up, Mode.Down, Mode.Ceiling, Mode.Floor] {
+        assert (try divide_rounded(5, 0, mode)).err() == .Some(Error.InvalidInput { name: "b", reason: "must not be zero" })
+        assert divide_rounded(low, 1, mode)? == low
+        assert divide_rounded(high, 1, mode)? == high
+        assert divide_rounded(low, low, mode)? == 1
+        assert (try divide_rounded(high, low, mode)).is_ok()
+        assert (try divide_rounded(low, -1, mode)).err() == .Some(Error.Overflow { function: "divide_rounded" })
+        assert divide_rounded(0, -1, mode)? == 0
+    }
+    assert divide_rounded(5, 2, .HalfEven)? == 2
+    assert divide_rounded(5, 2, .HalfUp)? == 3
+    assert divide_rounded(5, 2, .HalfDown)? == 2
+    assert divide_rounded(-5, 2, .Up)? == -3
+    assert divide_rounded(-5, 2, .Down)? == -2
+    assert divide_rounded(-5, 2, .Ceiling)? == -2
+    assert divide_rounded(-5, 2, .Floor)? == -3
+}
+test "division modes signed limits and errors" { assert (try division_edges()).is_ok() }

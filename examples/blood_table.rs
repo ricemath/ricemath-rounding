@@ -9,7 +9,8 @@ use std::collections::BTreeSet;
 use std::io::{self, Write};
 
 use ricemath_rounding::{
-    Error, Float, Mode, Reading, round_decimals, round_significant, round_to_multiple, divide_rounded, write_fixed, write_scientific,
+    Error, Float, Mode, Reading, divide_rounded, round_decimals, round_significant,
+    round_to_multiple, write_fixed, write_scientific,
 };
 
 type Failure = Box<dyn core::error::Error>;
@@ -65,19 +66,41 @@ impl Table {
         Ok(())
     }
 
-
-    fn multiple<T: Bits>(&mut self, out: &mut impl Write, x: T, step: T, mode: Mode, reading: Reading) -> Result<(), Failure> {
+    fn multiple<T: Bits>(
+        &mut self,
+        out: &mut impl Write,
+        x: T,
+        step: T,
+        mode: Mode,
+        reading: Reading,
+    ) -> Result<(), Failure> {
         let mode_number = MODES.iter().position(|m| *m == mode).ok_or("mode")?;
-        let key = format!("round_to_multiple{}\t{}\t{}\t{mode_number}\t{}\t0", T::SUFFIX, x.encoded(), step.encoded(), u8::from(reading == Reading::Shortest));
-        let result = round_to_multiple(x, step, mode, reading).map(Bits::encoded).unwrap_or_else(error_name);
+        let key = format!(
+            "round_to_multiple{}\t{}\t{}\t{mode_number}\t{}\t0",
+            T::SUFFIX,
+            x.encoded(),
+            step.encoded(),
+            u8::from(reading == Reading::Shortest)
+        );
+        let result = round_to_multiple(x, step, mode, reading)
+            .map(Bits::encoded)
+            .unwrap_or_else(error_name);
         self.row(out, &key, &result)?;
         Ok(())
     }
 
-    fn division(&mut self, out: &mut impl Write, a: i64, b: i64, mode: Mode) -> Result<(), Failure> {
+    fn division(
+        &mut self,
+        out: &mut impl Write,
+        a: i64,
+        b: i64,
+        mode: Mode,
+    ) -> Result<(), Failure> {
         let mode_number = MODES.iter().position(|m| *m == mode).ok_or("mode")?;
         let key = format!("divide_rounded\t{a}\t{b}\t{mode_number}\t0\t0");
-        let result = divide_rounded(a, b, mode).map(|v| v.to_string()).unwrap_or_else(error_name);
+        let result = divide_rounded(a, b, mode)
+            .map(|v| v.to_string())
+            .unwrap_or_else(error_name);
         self.row(out, &key, &result)?;
         Ok(())
     }
@@ -172,7 +195,6 @@ fn cases<T: Bits>(table: &mut Table, out: &mut impl Write) -> Result<(), Failure
     }
     Ok(())
 }
-
 
 fn multiple_cases<T: Bits>(table: &mut Table, out: &mut impl Write) -> Result<(), Failure> {
     for (a, b) in [
@@ -276,7 +298,13 @@ fn multiple_cases<T: Bits>(table: &mut Table, out: &mut impl Write) -> Result<()
     ] {
         for mode in MODES {
             for reading in [Reading::Exact, Reading::Shortest] {
-                table.multiple(out, T::parse(a).ok_or("x")?, T::parse(b).ok_or("step")?, mode, reading)?;
+                table.multiple(
+                    out,
+                    T::parse(a).ok_or("x")?,
+                    T::parse(b).ok_or("step")?,
+                    mode,
+                    reading,
+                )?;
             }
         }
     }
@@ -420,11 +448,23 @@ fn emit(out: &mut impl Write) -> Result<usize, Failure> {
         (9223372036854775807, 2),
         (9223372036854775807, 3),
         (9223372036854775807, 7),
-        (5, 0), (0, 0), (0, 1), (7, 2), (-25, 3), (15, -2),
-        (i64::MIN, 1), (i64::MIN, -1), (i64::MIN, i64::MIN), (i64::MAX, i64::MIN),
-        (i64::MAX, 1), (1, i64::MIN), (-1, i64::MIN),
+        (5, 0),
+        (0, 0),
+        (0, 1),
+        (7, 2),
+        (-25, 3),
+        (15, -2),
+        (i64::MIN, 1),
+        (i64::MIN, -1),
+        (i64::MIN, i64::MIN),
+        (i64::MAX, i64::MIN),
+        (i64::MAX, 1),
+        (1, i64::MIN),
+        (-1, i64::MIN),
     ] {
-        for mode in MODES { table.division(out, a, b, mode)?; }
+        for mode in MODES {
+            table.division(out, a, b, mode)?;
+        }
     }
     for (key, error) in [
         (
