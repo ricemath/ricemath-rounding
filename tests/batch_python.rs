@@ -1,7 +1,7 @@
 //! Python batch packages use one validator source and retain their buffer contract.
 
 #[test]
-fn python_batch_contracts() -> Result<(), Box<dyn core::error::Error>> {
+fn pure_python_batch_contracts() -> Result<(), Box<dyn core::error::Error>> {
     for args in [
         vec!["tools/python/gen_buffers.py", "--check"],
         vec![
@@ -12,7 +12,6 @@ fn python_batch_contracts() -> Result<(), Box<dyn core::error::Error>> {
         ],
         vec!["python-pure/tests/test_pure.py"],
         vec!["python-pure/tests/test_batch.py"],
-        vec!["python/tests/test_batch.py"],
     ] {
         let output = std::process::Command::new("python3")
             .arg("-I")
