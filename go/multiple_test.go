@@ -2,6 +2,7 @@ package rounding
 
 import (
 	"errors"
+	"fmt"
 	"io/fs"
 	"math"
 	"math/big"
@@ -263,6 +264,15 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 			names = append(names, name)
 		}
 	}
+	page, err := os.ReadFile("../docs/go.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	deferred, err := documentedUncertainForms(string(page), ports, names)
+	if err != nil {
+		t.Fatal(err)
+	}
+	names = slices.DeleteFunc(names, func(name string) bool { return deferred[name] })
 	keys := make([]string, 0, len(ports))
 	for k, f := range ports {
 		keys = append(keys, k)
@@ -277,6 +287,66 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	}
 	if len(names) != 6 {
 		t.Errorf("want 6 functions, got %d", len(names))
+	}
+}
+
+// documentedUncertainForms accepts only absent uncertainty ports with an existing plain port.
+func documentedUncertainForms(page string, ports map[string]any, names []string) (map[string]bool, error) {
+	deferred := map[string]bool{}
+	_, section, found := strings.Cut(page, "## Forms with uncertainty that are not in this language yet\n")
+	if !found {
+		return deferred, nil
+	}
+	section, _, _ = strings.Cut(section, "\n## ")
+	for _, line := range strings.Split(section, "\n") {
+		if !strings.HasPrefix(line, "| `") {
+			continue
+		}
+		fields := strings.Split(line, "|")
+		if len(fields) != 4 {
+			return nil, fmt.Errorf("invalid uncertainty table row: %s", line)
+		}
+		name := strings.Trim(strings.TrimSpace(fields[1]), "`")
+		plain := strings.TrimSuffix(name, "_propagate")
+		if plain == name {
+			plain = strings.TrimSuffix(name, "_u")
+		}
+		if plain == name || ports[plain] == nil || ports[name] != nil || !slices.Contains(names, name) {
+			return nil, fmt.Errorf("invalid deferred uncertainty form: %s", name)
+		}
+		if strings.TrimSpace(fields[2]) == "" || deferred[name] {
+			return nil, fmt.Errorf("missing reason or duplicate uncertainty form: %s", name)
+		}
+		deferred[name] = true
+	}
+	return deferred, nil
+}
+
+func TestDocumentedUncertainFormsRejectInvalidDeferrals(t *testing.T) {
+	ports := map[string]any{"round_decimals": RoundDecimals[float64]}
+	names := []string{"round_decimals", "round_decimals_u", "round_decimals_propagate"}
+	heading := "## Forms with uncertainty that are not in this language yet\n\n| Rust | Reason |\n| --- | --- |\n"
+	for _, name := range []string{"round_decimals_u", "round_decimals_propagate"} {
+		got, err := documentedUncertainForms(heading+"| `"+name+"` | Separate task. |\n", ports, names)
+		if err != nil || !got[name] || len(got) != 1 {
+			t.Fatalf("valid form %s: %v, %v", name, got, err)
+		}
+	}
+	for _, row := range []string{
+		"| `round_decimals` | Already ported. |",
+		"| `unknown_u` | No plain port. |",
+		"| `round_decimals_measured` | Wrong suffix. |",
+		"| `round_decimals_u` | |",
+		"| `round_decimals_u` | Separate task. | extra |",
+		"| `round_decimals_u` | Separate task. |\n| `round_decimals_u` | Duplicate. |",
+	} {
+		if _, err := documentedUncertainForms(heading+row+"\n", ports, names); err == nil {
+			t.Errorf("accepted invalid row: %s", row)
+		}
+	}
+	ports["round_decimals_u"] = RoundDecimals[float64]
+	if _, err := documentedUncertainForms(heading+"| `round_decimals_u` | Already ported. |\n", ports, names); err == nil {
+		t.Error("accepted a form with a Go port")
 	}
 }
 

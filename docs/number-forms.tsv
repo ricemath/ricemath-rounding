@@ -1,10 +1,15 @@
 module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
+<<<<<<< HEAD
 batch	round_decimals_batch	yes	-	-	-	-			Batch f64 output with row errors; use the scalar forms for other number types.
 batch	round_significant_batch	yes	-	-	-	-			Batch f64 output with row errors; use the scalar forms for other number types.
 batch	round_to_multiple_batch	yes	-	-	-	-			Batch f64 output with row errors; use the scalar forms for other number types.
 decimals	round_decimals	yes	native	-	-	-		2.675, 2, Mode::HalfUp, Reading::Exact	ratio: the generator does not import the final Reading parameter type; uncertain: to do
 figures	round_significant	yes	native	-	-	-		9.99, 2, Mode::HalfEven, Reading::Shortest	ratio: the generator does not import the final Reading parameter type; uncertain: to do
+=======
+decimals	round_decimals	yes	native	yes	-	-		2.675, 2, Mode::HalfUp, Reading::Exact	ratio: the generator does not import the final Reading parameter type
+figures	round_significant	yes	native	yes	-	-		9.99, 2, Mode::HalfEven, Reading::Shortest	ratio: the generator does not import the final Reading parameter type
+>>>>>>> 4b72b3479df7ab42d2c3e37838aa5e49f9a5a668
 format	write_fixed	yes	native	-	-	-		2.675, 2, Mode::HalfUp, Reading::Exact, &mut std::string::String::new()	ratio: the generator does not retain the generic writer W; uncertain: text has no measured-number result
 format	write_scientific	yes	native	-	-	-		1234.5, 2, Mode::HalfEven, Reading::Exact, &mut std::string::String::new()	ratio: the generator does not retain the generic writer W; uncertain: text has no measured-number result
-multiple	round_to_multiple	yes	native	-	rounded	yes		7.5, 0.5, Mode::Floor, Reading::Exact	uncertain: to do
+multiple	round_to_multiple	yes	native	yes	rounded	yes		7.5, 0.5, Mode::Floor, Reading::Exact	uncertain: available for independent measured x and step
 multiple	divide_rounded	-	-	-	-	-			no real number

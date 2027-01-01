@@ -1,0 +1,1 @@
+- Generate JavaScript F32, Ratio and I64 forms from the shared number-form table. Add exact ratio input conversion, type declarations, examples and coverage.

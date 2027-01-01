@@ -3,6 +3,7 @@ module: src/figures.rs
 status: implemented
 functions:
   - round_significant
+  - round_significant_u
 signatures: |
   pub fn round_significant<T: Float>(
       x: T,
@@ -21,6 +22,9 @@ citations:
     locator: "docs/methods/figures.md#round_significant"
     read: none
 validation:
+  - route: P
+    what: measured values preserve plain bits and match local analytic derivatives; jumps fail
+    test: tests/uncertain.rs
   - route: O
     what: all 2940 fixture rows of round_significant match bit for bit or as the expected Overflow error
     test: tests/figures.rs
