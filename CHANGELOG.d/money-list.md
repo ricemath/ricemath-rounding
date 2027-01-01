@@ -1,0 +1,1 @@
+- Add a 60-function design list for money arithmetic, with exact worked checks and Rust validation tests.
