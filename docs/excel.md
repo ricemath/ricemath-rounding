@@ -7,6 +7,7 @@
 
 
 
+
 The Excel add-in gives you rounding functions in a worksheet cell.
 Each function uses the same rounding rules as the Rust library.
 You choose how a tie such as 2.5 is rounded, and you choose how the number is read.
@@ -351,6 +352,9 @@ A lint exception has one form, with a reason:
 ```
 
 The test `excel/tests/docs.test.ts` runs the example and compares its output with this document.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

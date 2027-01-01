@@ -7,6 +7,7 @@
 
 
 
+
 ## In plain words
 
 This library rounds a decimal number in the way you choose, and it tells you the rule. It works on `f32` and `f64` numbers and on whole numbers (`i64`).
@@ -275,3 +276,10 @@ let x = Measured::new(1.23, 0.001).unwrap();
 let result = round_to_multiple_u(x, Measured::exact(0.5), Mode::HalfEven, Reading::Exact).unwrap();
 assert_eq!(result.std_dev, 0.0);
 ```
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-rounding/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-rounding/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

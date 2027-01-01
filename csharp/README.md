@@ -7,6 +7,7 @@
 
 
 
+
 Round decimal numbers with a rule you choose. Use `float`, `double` or whole `long` numbers.
 The assembly `RiceMath.Rounding` calls the C library. It needs .NET 10 or later.
 It has no third-party package.
@@ -170,6 +171,9 @@ Methods can run on more than one thread. They have no shared writable result buf
 - Includes C error details and ordered native library loading.
 
 [Source and releases](https://github.com/ricemath/ricemath-rounding/tree/main/csharp)
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
