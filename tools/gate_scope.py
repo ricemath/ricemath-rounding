@@ -64,8 +64,31 @@ SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
 END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGATE GREEN)")
 
 
+PAGES = ("AGENTS.md", "README.md", "docs/")
+SHARED = ("tools/gate.d/", "tools/language_gaps", "tools/lint/")
+
+
+def named(name: str) -> str | None:
+    """Return the one language that a file name of a gate part or list names, else None."""
+    base = name.rsplit("/", 1)[-1].lower()
+    found = set()
+    for lang, (_, _, stems) in LANGUAGES.items():
+        for stem in sorted(stems, key=len, reverse=True):
+            if re.search(rf"(?<![a-z0-9]){re.escape(stem)}(?![a-z0-9])", base):
+                found.add(lang)
+                break
+    # excel-xll names the xll language, not excel.
+    if "xll" in found:
+        found.discard("excel")
+    return found.pop() if len(found) == 1 else None
+
+
 def owner(name: str) -> str | None:
-    """Return the language of a changed file, "" for a neutral file and None for each other file."""
+    """Return the language of a changed file.
+
+    "" is a neutral file, "*" a page that no language step reads, "rust" a file of tests/,
+    and None each other file (the whole gate).
+    """
     if name.startswith(NEUTRAL):
         return ""
     for lang, (_, folders, stems) in LANGUAGES.items():
@@ -75,15 +98,22 @@ def owner(name: str) -> str | None:
             own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
             if re.fullmatch(own, name):
                 return lang
-    return None
+    if name.startswith(SHARED):
+        return named(name)
+    if name.startswith("tests/"):
+        return "rust"
+    return "*" if name.startswith(PAGES) else None
 
 
 def kept(changed: list[str]) -> set[str] | None:
-    """Return the languages whose steps run, or None for the whole gate."""
+    """Return the languages whose steps run, or None for the whole gate.
+
+    The name "rust" in the result keeps the Rust steps (a change only in tests/ and pages).
+    """
     owners = [owner(name) for name in changed]
     if None in owners or not any(owners):
         return None
-    langs = {str(x) for x in owners if x}
+    langs = {str(x) for x in owners if x and x != "*"}
     langs |= {lang for lang, uses in NEEDS.items() if langs & set(uses)}
     for _ in NEEDS:
         langs |= {use for lang in langs for use in NEEDS.get(lang, ())}
@@ -179,7 +209,11 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (language(title) not in {None, *langs} or CORE.match(title) or TOGETHER.search(title))
+        and (
+            language(title) not in {None, *langs}
+            or (CORE.match(title) and "rust" not in langs)
+            or TOGETHER.search(title)
+        )
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
@@ -233,6 +267,20 @@ def self_test() -> int:
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
             (["perl/a.pm", "r/b.R"], {"perl", "r"}),
             (["blood/rounding/decimals.blood", "docs/blood.md"], {"blood"}),
+            (["php/a.php", "tools/gate.d/30-php.sh"], {"php"}),
+            (["tools/gate.d/12-number-forms.sh"], None),
+            (["tools/language_gaps.txt"], None),
+            (["tools/lint/ruff.toml", "php/a.php"], None),
+            (["tools/lint/php-baseline.txt"], {"php"}),
+            (["kotlin/a.kt"], {"kotlin", "java"}),
+            (["tests/a.rs"], {"rust"}),
+            (["tests/a.rs", "php/a.php"], {"rust", "php"}),
+            (["tests/a.rs", "src/lib.rs"], None),
+            (["capi/a.c"], None),
+            (["src/lib.rs", "php/a.php"], None),
+            (["AGENTS.md", "README.md", "docs/guide/x.md"], set()),
+            (["docs/notes.md", "php/a.php"], {"php"}),
+            (["unknown/file.txt"], None),
         )
         if kept(files) != want
     ]
@@ -247,6 +295,10 @@ def self_test() -> int:
         blood_steps = [title for title, _ in sections(short) if title.startswith("Blood")]
         if len(blood_steps) != (1 if lang == "blood" else 0):
             errors.append(f"{lang}: wrong number of Blood steps")
+    _, left = shorten(text, {"rust"})
+    _, left_php = shorten(text, {"php"})
+    if any(CORE.match(t) for t in left) or not any(CORE.match(t) for t in left_php):
+        errors.append("rust: the Rust steps are not kept for tests/ only")
     print("\n".join(errors) or "gate_scope self-test: ok")
     return 1 if errors else 0
 
