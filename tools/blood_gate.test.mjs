@@ -1,11 +1,11 @@
 // Given isolated inputs, when native rules run, then each violation is rejected.
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, cpSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, cpSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { spawnSync } from 'node:child_process';
-import { validate, testSummary, corruptions } from './blood_gate.mjs';
+import { validate, testSummary, corruptions, missingNames, pageExample } from './blood_gate.mjs';
 
 test('native manifests and source enforcement', () => {
   const root = mkdtempSync(join(tmpdir(), 'blood-native-'));
@@ -14,11 +14,18 @@ test('native manifests and source enforcement', () => {
     cpSync('Cargo.toml', join(root, 'Cargo.toml'));
     assert.ok(validate(root) > 0);
     const cases = [
-      ['blood/workspace.blood', s => s.replace('"rounding", "check"', '"check", "rounding"')],
+      ['blood/workspace.blood', s => s.replace('"rounding", "check", "example"', '"check", "rounding", "example"')],
       ['blood/workspace.blood', s => s.replace(', toolchain: "0.0.25"', '')],
       ['blood/rounding/package.blood', s => s.replace('0.1.0', '9.9.9')],
       ['blood/rounding/package.blood', s => s.replace('caps: []', 'caps: [.Fs]')],
       ...['deps: []', 'test_deps: []', 'ffi: []'].map(key => ['blood/rounding/package.blood', s => s.replace('caps: []', `caps: [], ${key}`)]),
+      ...['blood/bench/package.blood'].flatMap(file => [
+        [file, s => s.replace('caps: []', 'caps: [], ffi: []')],
+        [file, s => s.replace('ricemath_rounding', 'foreign_c_library')],
+        [file, s => s.replace('caps: []', 'caps: [], link: ["libforeign.so"]')],
+        [file, s => s.replace('caps: []', 'caps: [], link: ["libforeign_rust.a"]')],
+      ]),
+      ['blood/bench/bench.blood', s => `${s}\nextern service Foreign {}\n`],
       ['blood/check/package.blood', s => s.replace('name: "check",', 'name: "check", ffi: [],')],
       ['blood/rounding/error.blood', s => `${s}\nextern fn foreign()\n`],
       ['blood/rounding/error.blood', s => `${s}\nfn bad() needs { std.sys.Fs } {}\n`],
@@ -95,4 +102,64 @@ test('Blood is after language tests and before page checks', () => {
   assert.ok(!bugs.includes('<!-- user-page -->'));
   const ignore = readFileSync('.gitignore', 'utf8');
   assert.ok(ignore.includes('/blood/.blood/\n') && ignore.includes('/blood/*/.blood/\n'));
+});
+
+test('public names and the page example are checked', () => {
+  const root = mkdtempSync(join(tmpdir(), 'blood-names-'));
+  try {
+    cpSync('blood', join(root, 'blood'), { recursive: true, filter: p => !p.split('/').includes('.blood') });
+    cpSync('src', join(root, 'src'), { recursive: true });
+    assert.deepEqual(missingNames(root), []);
+    assert.ok(pageExample(root).length > 0);
+    const page = join(root, 'blood/README.md');
+    const clean = readFileSync(page, 'utf8');
+    writeFileSync(page, clean.replace('round_to_multiple_ratio', 'x'));
+    assert.deepEqual(missingNames(root), ['round_to_multiple_ratio']);
+    writeFileSync(page, clean.replace('let a =', 'let b ='));
+    assert.throws(() => pageExample(root), /differs/);
+    writeFileSync(page, clean);
+    const file = join(root, 'blood/rounding/error.blood');
+    writeFileSync(file, `// Not ported: ghost: reason\n${readFileSync(file, 'utf8')}`);
+    assert.deepEqual(missingNames(root), ['ghost']);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+// Given the public API, when coverage is inspected, then each result has a live benchmark.
+test('benchmark coverage uses fixed inputs and returns live results', () => {
+  const folder = 'blood/rounding';
+  const names = readdirSync(folder).filter(n => n.endsWith('.blood') && !n.endsWith('_tests.blood'))
+    .flatMap(n => [...readFileSync(join(folder, n), 'utf8').matchAll(/^pub fn (\w+)/gm)].map(m => m[1]));
+  const source = readFileSync('blood/bench/bench.blood', 'utf8');
+  assert.ok(names.length <= 40);
+  assert.deepEqual([...source.matchAll(/^pub fn bench_(\w+)\(mut b: std\.perf\.Bencher\) -> u64/gm)].map(m => m[1]).sort(), names.sort());
+  const reference = readFileSync('examples/blood_table.rs', 'utf8');
+  assert.match(reference, /\("0\.3", "0\.05"\)/);
+  assert.match(reference, /\(7, 2\)/);
+  for (const name of names) {
+    if (!name.startsWith('round_to_multiple') && name !== 'divide_rounded') {
+      const base = name.replace(/_f32$/, '');
+      const inputs = reference.split('const INPUTS:')[1].split(`        "${base}",`)[1].split('    ),')[0];
+      assert.ok(inputs.includes('"2.675"'));
+      assert.match(inputs, /\b2\b/);
+    }
+    const body = source.split(`pub fn bench_${name}(`)[1].split('\n}\n')[0];
+    assert.ok(body.includes(`ricemath_rounding.${name}(`));
+    assert.ok(body.includes(name === 'divide_rounded' ? '7i64.black_box(), 2' : name.startsWith('round_to_multiple') ? '0.3' : '2.675'));
+    assert.match(body, /while b\.step\(\)/);
+    assert.match(body, /black_box\(\)/);
+    assert.match(body, /\n    acc\n?$/);
+  }
+});
+
+// Given the gate runner, when benchmarks are added, then they are only checked.
+test('benchmark gate compiles without running or timing benchmarks', () => {
+  const runner = readFileSync('tools/blood_gate.mjs', 'utf8');
+  assert.match(runner, /limited\('blood', 'check', 'bench'\)/);
+  assert.doesNotMatch(runner, /limited\('blood', '(?:bench|profile)'/);
+  assert.doesNotMatch(runner, /LD_LIBRARY_PATH|DYLD_LIBRARY_PATH|cargo[^\n]*build[^\n]*capi|timeout/);
+  const manifest = readFileSync('blood/bench/package.blood', 'utf8');
+  assert.match(manifest, /name: "bench"/);
+  assert.match(manifest, /deps: \[Dep \{ name: "ricemath_rounding" \}\]/);
+  assert.match(manifest, /caps: \[\]/);
+  assert.doesNotMatch(manifest, /ffi/);
 });
