@@ -82,7 +82,7 @@ export function validate(root) {
 
 export function testSummary(output, count) {
   const summaries = [...output.matchAll(/^.*\bpicked=(\d+) executed=(\d+) passed=(\d+) failed=(\d+) skipped=(\d+) refused=(\d+)\s*$/gm)];
-  if (!count || summaries.length !== 1 || summaries[0].slice(1).map(Number).some((n, i) => n !== (i < 3 ? count : 0))) {
+  if (!count || /\bcached=[1-9]\d*\b/.test(output) || summaries.length !== 1 || summaries[0].slice(1).map(Number).some((n, i) => n !== (i < 3 ? count : 0))) {
     throw new Error(`Blood test must execute and pass all ${count} declared tests without cached, skipped or refused tests`);
   }
 }

@@ -49,6 +49,7 @@ test('fresh complete execution rejects cached, incomplete and zero results', () 
   assert.doesNotThrow(() => testSummary('listed=0 picked=2 executed=2 passed=2 failed=0 skipped=0 refused=0', 2));
   for (const text of [
     'picked=2 executed=0 cached=2 passed=2 failed=0 skipped=0 refused=0',
+    'cached=2 picked=2 executed=2 passed=2 failed=0 skipped=0 refused=0',
     'picked=2 executed=2 passed=1 failed=1 skipped=0 refused=0',
     'picked=2 executed=2 passed=2 failed=0 skipped=1 refused=0',
     'picked=2 executed=2 passed=2 failed=0 skipped=0 refused=1',
