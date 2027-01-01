@@ -62,7 +62,7 @@ These pages were not read in this run. The run had no web access, so no link, ru
 
 ### Short text (280 characters or fewer)
 
-Round decimal numbers with a rule you choose, from Blood. ricemath-rounding is a native Blood package: no C code, no capabilities. Eleven public functions are ported; batch and ratio forms are not. Tested with Blood 0.0.25. Blood is pre-alpha. Licence: MIT or Apache-2.0. Add it: blood pkg add github:ricemath/ricemath-rounding@TAG-OR-COMMIT --path blood/rounding
+Decimal rounding for Blood, with the rule you choose. Native Blood: no C code, no capabilities. 11 public functions ported. Tested with Blood 0.0.25 (pre-alpha). MIT or Apache-2.0. Install: blood pkg add github:ricemath/ricemath-rounding@TAG-OR-COMMIT --path blood/rounding
 
 ### One paragraph
 
@@ -106,4 +106,4 @@ Each statement and number of the texts, with the file that proves it at the repo
 - "Blood guide packages": `blood guide packages` prints the rules of packages; it names no registry.
 - "Report faults in the repository": `blood/README.md` names no issue page for this package. The link is the repository address only.
 - No speed number is in the texts. `blood/PERFORMANCE.md` has only measurements with variation above 10 percent, which do not justify a speed claim.
-- "the package is young" and the absence of the words `first`, `fastest` and `production-ready` in the texts: checked by reading this file in this run.
+- "the package is young", and the absence of the banned words in the texts: checked by reading this file in this run.
