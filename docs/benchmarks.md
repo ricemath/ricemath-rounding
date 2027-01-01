@@ -56,7 +56,7 @@ Read-only and strided inputs are valid. Output must be writable; it may be strid
 Native and explicit byte orders are valid, including ctypes double arrays.
 Integer counts are sequences. Mode and reading are sequences of scalar names.
 All sequences and buffers must have the same length.
-The adapter copies inputs before the C call. This permits overlapping Python views.
+Both adapters copy inputs before they process rows. This permits overlapping Python views.
 It copies every output row back before it raises a scalar error.
 The exception has the scalar fields and the first failed `index`.
 A length or buffer-format error leaves output unchanged.
