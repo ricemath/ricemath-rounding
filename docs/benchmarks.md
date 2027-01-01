@@ -50,6 +50,8 @@ A length or null error leaves the result buffer unchanged.
 Both `pyrmathrounding` and `pyrmathrounding_pure` have the Rust batch names.
 The calls return `None`. The pure package uses its scalar functions for each row.
 It uses only the Python standard library. Its batch calls do not cross a C boundary.
+The packages share the buffer validator in `python/pyrmathrounding/_buffers.py`.
+The pure source tree links to this file. Its wheel and source package contain a regular copy.
 Pass one-dimensional double buffers for `x`, `step`, and `out`.
 Any object with that buffer form is valid. It needs no NumPy dependency.
 Read-only and strided inputs are valid. Output must be writable; it may be strided.
