@@ -1,5 +1,6 @@
 namespace check
 
+@derive(Copy)
 priv enum Bad { Table }
 
 priv fn number(text: str) -> u64 fails { Bad } {
@@ -47,6 +48,7 @@ priv fn error_name(error: ricemath_rounding.Error) -> str {
     }
 }
 
+@derive(Copy)
 priv struct Failing {}
 impl ricemath_rounding.Write for Failing {
     fn write_str(mut out: Failing, text: str) fails { ricemath_rounding.Error } {

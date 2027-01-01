@@ -115,7 +115,7 @@ impl Table {
             };
             self.row(
                 out,
-                format!("{key}\t1"),
+                &format!("{key}\t1"),
                 &result.map_or_else(error_name, |()| String::new()),
             )?;
         }
@@ -179,7 +179,7 @@ fn emit(out: &mut impl Write) -> Result<usize, Failure> {
         ),
         ("Write\t-\t-\t0\t0", Error::Write),
     ] {
-        table.row(out, format!("Error\t{key}"), &error.to_string())?;
+        table.row(out, &format!("Error\t{key}"), &error.to_string())?;
     }
     let count = table.keys.len();
     writeln!(out, "table\t{count}")?;
