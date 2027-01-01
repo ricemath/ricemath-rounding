@@ -7,6 +7,7 @@
 
 
 
+
 ## In plain words
 
 The Ada crate `ricemath_rounding` rounds a number in the way you choose. It tells you the rule.
@@ -422,6 +423,9 @@ Write to info@ricemath.com. The page https://ricemath.com/rounding has the rules
 - `Decimals` rounds on exact decimal digits.
 - `Multiple` uses a buffer of 6144 bits.
 - `ada/tests/src/doc_checks.adb` keeps the code and the output above equal to `ada/examples/rounding_example.adb`.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
