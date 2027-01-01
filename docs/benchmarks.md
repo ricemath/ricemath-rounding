@@ -51,7 +51,8 @@ Both `pyrmathrounding` and `pyrmathrounding_pure` have the Rust batch names.
 The calls return `None`. The pure package uses its scalar functions for each row.
 It uses only the Python standard library. Its batch calls do not cross a C boundary.
 The native package owns `_buffers.py`.
-`tools/python/gen_buffers.py --write` copies it into the pure package.
+`tools/python/gen_buffers.py --write` copies it into the pure package under `generated/`.
+The pure package imports that generated helper. It has no second handwritten validator.
 The check rejects a stale copy. Both distributions remain self-contained.
 Shared buffer tests check the same rules in both packages.
 Pass one-dimensional double buffers for `x`, `step`, and `out`.

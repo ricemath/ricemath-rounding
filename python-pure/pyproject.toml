@@ -13,7 +13,7 @@ license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 dependencies = []
 
 [tool.setuptools]
-packages = ["pyrmathrounding_pure"]
+packages = ["pyrmathrounding_pure", "pyrmathrounding_pure.generated"]
 include-package-data = true
 
 [tool.setuptools.package-data]
