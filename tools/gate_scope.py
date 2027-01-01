@@ -20,6 +20,7 @@ GATE = ROOT / "tools/gate.sh"
 WHOLE = 3
 # Language: the start of its step titles, its folders, and the names of its pages and tools.
 LANGUAGES = {
+    "blood": (r"Blood", ("blood/",), ("blood",)),
     "wasm": (r"WebAssembly|wasm", ("wasm/",), ("wasm",)),
     "excel": (r"Excel(?! XLL)", ("excel/",), ("excel",)),
     "xll": (r"XLL|Excel XLL", ("excel-xll/", "xll/"), ("excel-xll", "excel_xll", "xll")),
@@ -102,6 +103,21 @@ def language(title: str) -> str | None:
 
 def sections(text: str) -> list[tuple[str, str]]:
     """Return (title, lines) for the start, for each step and for the end of the gate."""
+    # A task part runs in its own shell. Expose its titles to the scope rules,
+    # while keeping the commands after each first title in their own shell.
+    parts = []
+    for path in sorted((ROOT / "tools/gate.d").glob("[0-9][0-9]-*.sh")):
+        first, _, rest = path.read_text().partition("\n")
+        if STEP.match(first):
+            parts.append(f"{first}\n(\n{rest}\n)\n")
+        else:
+            parts.append(f"(\n{path.read_text()}\n)\n")
+    text = re.sub(
+        r"(?m)^for part in tools/gate\.d/\[0-9\]\[0-9\]-\*\.sh; do\n.*?^done\n",
+        lambda _: "".join(parts),
+        text,
+        flags=re.DOTALL,
+    )
     out = [("", "")]
     for line in text.splitlines(keepends=True):
         match = STEP.match(line)
@@ -216,6 +232,7 @@ def self_test() -> int:
             ([], None),
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
             (["perl/a.pm", "r/b.R"], {"perl", "r"}),
+            (["blood/rounding/decimals.blood", "docs/blood.md"], {"blood"}),
         )
         if kept(files) != want
     ]
@@ -227,6 +244,9 @@ def self_test() -> int:
             errors.append(f"{lang}: its own step is left out")
         if "GATE GREEN (SCOPED)" not in short:
             errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
+        blood_steps = [title for title, _ in sections(short) if title.startswith("Blood")]
+        if len(blood_steps) != (1 if lang == "blood" else 0):
+            errors.append(f"{lang}: wrong number of Blood steps")
     print("\n".join(errors) or "gate_scope self-test: ok")
     return 1 if errors else 0
 
