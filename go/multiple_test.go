@@ -307,7 +307,10 @@ func documentedUncertainForms(page string, ports map[string]any, names []string)
 			return nil, fmt.Errorf("invalid uncertainty table row: %s", line)
 		}
 		name := strings.Trim(strings.TrimSpace(fields[1]), "`")
-		plain := strings.TrimSuffix(strings.TrimSuffix(name, "_propagate"), "_u")
+		plain := strings.TrimSuffix(name, "_propagate")
+		if plain == name {
+			plain = strings.TrimSuffix(name, "_u")
+		}
 		if plain == name || ports[plain] == nil || ports[name] != nil || !slices.Contains(names, name) {
 			return nil, fmt.Errorf("invalid deferred uncertainty form: %s", name)
 		}

@@ -7,7 +7,6 @@
 
 
 
-
 ## In plain words
 
 This library rounds a decimal number in the way you choose, and it tells you the rule. It works on `f32` and `f64` numbers and on whole numbers (`i64`).
@@ -205,21 +204,6 @@ Each function `name` takes `f64`. `name_f32` takes `f32` and rounds one time. `n
 
 Each language folder has each function of the C header. The gate checks this with `tools/check_language_functions.py`. The exceptions are in [language-coverage.md](../language-coverage.md). The Go, Ada, Excel and XLL folders have no separate `f32` function: Go and Ada are generic over the float type, and an Excel number is a double.
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-rounding/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-rounding/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
@@ -276,9 +260,6 @@ let x = Measured::new(1.23, 0.001).unwrap();
 let result = round_to_multiple_u(x, Measured::exact(0.5), Mode::HalfEven, Reading::Exact).unwrap();
 assert_eq!(result.std_dev, 0.0);
 ```
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-rounding/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-rounding/blob/main/LICENSE-APACHE), at your option.
 
