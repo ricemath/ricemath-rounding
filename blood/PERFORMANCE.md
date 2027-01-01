@@ -304,5 +304,11 @@ The known checksum refusal still needs the separate-save workaround above.
 The separate gate review must run `tools/gate.sh` on Blood 0.0.25.
 Only an exit status of zero with `GATE GREEN` as its last line proves the full gate.
 A focused check or manual Blood step does not prove that result.
+The final manual run on Blood 0.0.25 passed 39 fresh tests and zero lint findings.
+It compared 91,186 lines and rejected all three corrupt tables.
+The eight Node gate tests, generator checks, page checks and language lint checks passed.
+The workspace test run and the full gate remain for the separate merge review.
+This documentation repair changes no measured code, so it needs no new timing runs.
+
 Predecessor task-service verification remains unavailable under the REST restriction.
 The recorded source identity and replay counts do not replace that service check.
