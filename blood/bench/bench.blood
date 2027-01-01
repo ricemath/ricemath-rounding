@@ -1,0 +1,117 @@
+namespace bench
+
+// Inputs are cases from examples/blood_table.rs. Black boxes prevent constant folding.
+
+/// Measure round_decimals with a fixed replay input. A failure returns zero.
+pub fn bench_round_decimals(mut b: std.perf.Bencher) -> u64 {
+    let acc = 0u64
+    while b.step() {
+        let value = ricemath_rounding.round_decimals(2.675f64.black_box(), 2, .HalfEven, .Exact) catch { _ => { return 0 } }
+        acc = acc.wrapping_add(value.to_bits().to_u64().black_box())
+    }
+    acc
+}
+
+/// Measure round_decimals_f32 with a fixed replay input. A failure returns zero.
+pub fn bench_round_decimals_f32(mut b: std.perf.Bencher) -> u64 {
+    let acc = 0u64
+    while b.step() {
+        let value = ricemath_rounding.round_decimals_f32(2.675f32.black_box(), 2, .HalfEven, .Exact) catch { _ => { return 0 } }
+        acc = acc.wrapping_add(value.to_bits().to_u64().black_box())
+    }
+    acc
+}
+
+/// Measure round_significant with a fixed replay input. A failure returns zero.
+pub fn bench_round_significant(mut b: std.perf.Bencher) -> u64 {
+    let acc = 0u64
+    while b.step() {
+        let value = ricemath_rounding.round_significant(2.675f64.black_box(), 2, .HalfEven, .Exact) catch { _ => { return 0 } }
+        acc = acc.wrapping_add(value.to_bits().to_u64().black_box())
+    }
+    acc
+}
+
+/// Measure round_significant_f32 with a fixed replay input. A failure returns zero.
+pub fn bench_round_significant_f32(mut b: std.perf.Bencher) -> u64 {
+    let acc = 0u64
+    while b.step() {
+        let value = ricemath_rounding.round_significant_f32(2.675f32.black_box(), 2, .HalfEven, .Exact) catch { _ => { return 0 } }
+        acc = acc.wrapping_add(value.to_bits().to_u64().black_box())
+    }
+    acc
+}
+
+/// Measure round_to_multiple with a fixed replay input. A failure returns zero.
+pub fn bench_round_to_multiple(mut b: std.perf.Bencher) -> u64 {
+    let acc = 0u64
+    while b.step() {
+        let value = ricemath_rounding.round_to_multiple(2.675f64.black_box(), 0.05f64, .HalfEven, .Exact) catch { _ => { return 0 } }
+        acc = acc.wrapping_add(value.to_bits().to_u64().black_box())
+    }
+    acc
+}
+
+/// Measure round_to_multiple_f32 with a fixed replay input. A failure returns zero.
+pub fn bench_round_to_multiple_f32(mut b: std.perf.Bencher) -> u64 {
+    let acc = 0u64
+    while b.step() {
+        let value = ricemath_rounding.round_to_multiple_f32(2.675f32.black_box(), 0.05f32, .HalfEven, .Exact) catch { _ => { return 0 } }
+        acc = acc.wrapping_add(value.to_bits().to_u64().black_box())
+    }
+    acc
+}
+
+/// Measure divide_rounded with a fixed replay input. A failure returns zero.
+pub fn bench_divide_rounded(mut b: std.perf.Bencher) -> u64 {
+    let acc = 0u64
+    while b.step() {
+        let value = ricemath_rounding.divide_rounded(7i64.black_box(), 2, .HalfEven) catch { _ => { return 0 } }
+        acc = acc.wrapping_add(value.to_u64().black_box())
+    }
+    acc
+}
+
+/// Measure write_fixed with a fixed replay input. A failure returns zero.
+pub fn bench_write_fixed(mut b: std.perf.Bencher) -> u64 {
+    let acc = 0u64
+    while b.step() {
+        let out = ""
+        ricemath_rounding.write_fixed(2.675f64.black_box(), 2, .HalfEven, .Exact, mut out) catch { _ => { return 0 } }
+        for byte in out.chars() { acc = acc.wrapping_add(byte.to_u64().black_box()) }
+    }
+    acc
+}
+
+/// Measure write_fixed_f32 with a fixed replay input. A failure returns zero.
+pub fn bench_write_fixed_f32(mut b: std.perf.Bencher) -> u64 {
+    let acc = 0u64
+    while b.step() {
+        let out = ""
+        ricemath_rounding.write_fixed_f32(2.675f32.black_box(), 2, .HalfEven, .Exact, mut out) catch { _ => { return 0 } }
+        for byte in out.chars() { acc = acc.wrapping_add(byte.to_u64().black_box()) }
+    }
+    acc
+}
+
+/// Measure write_scientific with a fixed replay input. A failure returns zero.
+pub fn bench_write_scientific(mut b: std.perf.Bencher) -> u64 {
+    let acc = 0u64
+    while b.step() {
+        let out = ""
+        ricemath_rounding.write_scientific(2.675f64.black_box(), 2, .HalfEven, .Exact, mut out) catch { _ => { return 0 } }
+        for byte in out.chars() { acc = acc.wrapping_add(byte.to_u64().black_box()) }
+    }
+    acc
+}
+
+/// Measure write_scientific_f32 with a fixed replay input. A failure returns zero.
+pub fn bench_write_scientific_f32(mut b: std.perf.Bencher) -> u64 {
+    let acc = 0u64
+    while b.step() {
+        let out = ""
+        ricemath_rounding.write_scientific_f32(2.675f32.black_box(), 2, .HalfEven, .Exact, mut out) catch { _ => { return 0 } }
+        for byte in out.chars() { acc = acc.wrapping_add(byte.to_u64().black_box()) }
+    }
+    acc
+}

@@ -2,3 +2,4 @@ Read the repository plan and rules before changing the Blood benchmark files.
 Check the required installed compiler and its offline guides first.
 If the compiler is available, add benchmarks and focused compile checks, then measure in a temporary copy.
 Keep the library unchanged and report any required tool that is missing.
+The required compiler and guides are available; existing focused Node checks pass. Added failing benchmark tests, then the 11-function suite and compile-only gate call. Next compile in a temporary work copy and measure there.

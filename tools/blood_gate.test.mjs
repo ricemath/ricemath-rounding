@@ -19,6 +19,11 @@ test('native manifests and source enforcement', () => {
       ['blood/rounding/package.blood', s => s.replace('0.1.0', '9.9.9')],
       ['blood/rounding/package.blood', s => s.replace('caps: []', 'caps: [.Fs]')],
       ...['deps: []', 'test_deps: []', 'ffi: []'].map(key => ['blood/rounding/package.blood', s => s.replace('caps: []', `caps: [], ${key}`)]),
+      ...['blood/bench/package.blood'].flatMap(file => [
+        [file, s => s.replace('caps: []', 'caps: [], ffi: []')],
+        [file, s => s.replace('ricemath_rounding', 'foreign_c_library')],
+      ]),
+      ['blood/bench/bench.blood', s => `${s}\nextern service Foreign {}\n`],
       ['blood/check/package.blood', s => s.replace('name: "check",', 'name: "check", ffi: [],')],
       ['blood/rounding/error.blood', s => `${s}\nextern fn foreign()\n`],
       ['blood/rounding/error.blood', s => `${s}\nfn bad() needs { std.sys.Fs } {}\n`],
