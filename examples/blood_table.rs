@@ -4,7 +4,7 @@
 //! Error rows use the same columns for the variant and its fields. A final
 //! computed count makes a removed row detectable. No expected output is stored.
 
-use core::fmt::{self, Write as _};
+use core::fmt;
 use std::collections::BTreeSet;
 use std::io::{self, Write};
 
@@ -78,6 +78,7 @@ impl Table {
             Mode::Down => 4,
             Mode::Ceiling => 5,
             Mode::Floor => 6,
+            _ => return Err("unsupported mode".into()),
         };
         let reading_number = u8::from(reading == Reading::Shortest);
         let key = format!(

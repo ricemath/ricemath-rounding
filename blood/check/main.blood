@@ -57,15 +57,15 @@ impl ricemath_rounding.Write for Failing {
 priv fn error_row(fields: Vec<str>) -> str fails { Bad } {
     if fields[4] != "0" || fields[5] != "0" { fail .Table }
     let error: ricemath_rounding.Error = match fields[1] {
-        "InvalidInput" => .InvalidInput { name: fields[2], reason: fields[3] },
+        "InvalidInput" => .InvalidInput { name: fields[2].clone(), reason: fields[3].clone() },
         "Length" => {
             let pair = fields[3].split(",")
             if pair.len() != 2 { fail Bad.Table }
-            ricemath_rounding.Error.Length { name: fields[2], expected: number(pair[0])?, found: number(pair[1])? }
+            ricemath_rounding.Error.Length { name: fields[2].clone(), expected: number(pair[0])?, found: number(pair[1])? }
         },
         "Overflow" => {
             if fields[3] != "-" { fail Bad.Table }
-            ricemath_rounding.Error.Overflow { function: fields[2] }
+            ricemath_rounding.Error.Overflow { function: fields[2].clone() }
         },
         "Write" => {
             if fields[2] != "-" || fields[3] != "-" { fail Bad.Table }
@@ -168,7 +168,7 @@ priv fn validate(text: str) -> u64 fails { Bad } {
             let index = function_index(fields[0])?
             let key = "${fields[0]}\t${fields[1]}\t${fields[2]}\t${fields[3]}\t${fields[4]}\t${fields[5]}"
             if !seen.insert(key) { fail .Table }
-            if index == 8 && !variants.insert(fields[1]) { fail .Table }
+            if index == 8 && !variants.insert(fields[1].clone()) { fail .Table }
             let actual = replay_row(line)?
             if actual != fields[6] { fail .Table }
             counts[index] += 1
