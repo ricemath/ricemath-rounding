@@ -7,7 +7,6 @@
 
 
 
-
 The C library uses the same rounding rules as the Rust library.
 It does not allocate. It has no shared mutable state or thread-local state.
 Each thread supplies its own output regions.
@@ -275,10 +274,3 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 `round_decimals_u`: not exported, the C form comes with its own task.
 `round_significant_u`: not exported, the C form comes with its own task.
 `round_to_multiple_u`: not exported, the C form comes with its own task.
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-rounding/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-rounding/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->

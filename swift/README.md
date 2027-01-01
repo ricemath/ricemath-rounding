@@ -4,7 +4,6 @@
 
 
 
-
 Round decimal numbers with a rule you choose. Use `Double`, `Float` or whole `Int64` numbers.
 The package `RiceMathRounding` is a thin layer over the C library of this project. It does no calculation of its own.
 It is for Swift 6 on Linux. The parts for iPhone and Mac are not in this release.
@@ -103,9 +102,6 @@ Unsupported: `rm_rounding_round_to_multiple_i64`: the forms of this language com
 ## Release notes
 
 - First Swift package over the C library: all C functions, `Double` and `Float`, throwing functions, Swift 6 on Linux.
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

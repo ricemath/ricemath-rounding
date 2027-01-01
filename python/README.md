@@ -7,7 +7,6 @@
 
 
 
-
 Decimal rounding of floats with a stated rule. It is a Python package over the C library of
 `ricemath-rounding`. It has no dependency. It needs Python 3.10 or later. It is on PyPI.
 
@@ -165,9 +164,6 @@ There are no list, structure or array inputs in this binding.
 ## Release notes
 
 Version 0.1.0 adds all the C functions as Python functions, with both float sizes and exact integer division.
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
