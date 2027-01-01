@@ -154,16 +154,22 @@ priv fn function_index(name: str) -> u64 fails { Bad } {
 
 priv fn validate(text: str) -> u64 fails { Bad } {
     if !text.ends_with("\n") { fail .Table }
+    let lines = text.lines()
+    if lines.len() < 2 { fail .Table }
+    let trailer = lines[lines.len() - 1].split("\t")
+    if trailer.len() != 3 || trailer[0] != "table" { fail .Table }
+    if number(trailer[1])? != lines.len() - 1 { fail .Table }
+    let checksum: u64 = 0
     let counts: [u64; 9] = [0; 9]
     let seen = Set.new<str>()
     let variants = Set.new<str>()
     let count: u64 = 0
     let ended = false
-    for line in text.lines() {
+    for line in lines {
         if ended { fail .Table }
         let fields = line.split("\t")
-        if fields.len() == 2 && fields[0] == "table" {
-            if number(fields[1])? != count { fail .Table }
+        if fields.len() == 3 && fields[0] == "table" {
+            if number(fields[1])? != count || number(fields[2])? != checksum { fail .Table }
             ended = true
         } else {
             if fields.len() != 7 { fail .Table }
@@ -173,6 +179,8 @@ priv fn validate(text: str) -> u64 fails { Bad } {
             if index == 8 && !variants.insert(fields[1].clone()) { fail .Table }
             let actual = replay_row(line)?
             if actual != fields[6] { fail .Table }
+            for byte in line.chars() { checksum = (checksum * 257 + byte.to_u64()) % 1000000007 }
+            checksum = (checksum * 257 + 10) % 1000000007
             counts[index] += 1
             count += 1
         }

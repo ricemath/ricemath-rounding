@@ -51,11 +51,16 @@ fn error_name(error: Error) -> String {
 #[derive(Default)]
 struct Table {
     keys: BTreeSet<String>,
+    checksum: u64,
 }
 impl Table {
     fn row(&mut self, out: &mut impl Write, key: &str, result: &str) -> io::Result<()> {
         if self.keys.insert(key.to_owned()) {
-            writeln!(out, "{key}\t{result}")?;
+            let line = format!("{key}\t{result}\n");
+            for byte in line.bytes() {
+                self.checksum = (self.checksum * 257 + u64::from(byte)) % 1_000_000_007;
+            }
+            out.write_all(line.as_bytes())?;
         }
         Ok(())
     }
@@ -182,7 +187,7 @@ fn emit(out: &mut impl Write) -> Result<usize, Failure> {
         table.row(out, &format!("Error\t{key}"), &error.to_string())?;
     }
     let count = table.keys.len();
-    writeln!(out, "table\t{count}")?;
+    writeln!(out, "table\t{count}\t{}", table.checksum)?;
     Ok(count)
 }
 
@@ -201,7 +206,12 @@ mod tests {
         let count = emit(&mut output)?;
         let text = String::from_utf8(output)?;
         assert_eq!(text.lines().count(), count + 1);
-        assert!(text.ends_with(&format!("table\t{count}\n")));
+        assert!(
+            text.lines()
+                .last()
+                .ok_or("trailer")?
+                .starts_with(&format!("table\t{count}\t"))
+        );
         for name in [
             "round_decimals",
             "round_significant",
