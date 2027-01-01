@@ -1,1 +1,2 @@
 - Reuse the canonical double-buffer validator in the pure package through generated code. Keep both distributions self-contained.
+- Load the canonical buffer validator in the source checkout. Stage it only in built pure Python distributions, with no copied function in the repository.
