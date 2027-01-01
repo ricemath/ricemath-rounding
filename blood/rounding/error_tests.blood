@@ -1,0 +1,8 @@
+namespace ricemath_rounding
+
+test "error reason text" {
+    assert "${Error.InvalidInput { name: "x", reason: "must be finite" }}" == "x: must be finite"
+    assert "${Error.Length { name: "out", expected: 2, found: 1 }}" == "out: length 1, expected 2"
+    assert "${Error.Overflow { function: "format" }}" == "format: the value does not fit"
+    assert "${Error.Write}" == "the writer reported an error"
+}

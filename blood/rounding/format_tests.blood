@@ -1,0 +1,111 @@
+namespace ricemath_rounding
+
+
+priv fn format_edges_f64() fails { Error } {
+    let out = ""
+    write_fixed(0.0, 2, .HalfEven, .Exact, mut out)?
+    assert out == "0.00"
+    out.clear()
+    write_fixed(-0.0, 1, .HalfEven, .Exact, mut out)?
+    assert out == "-0.0"
+    out.clear()
+    write_fixed(9.99, 1, .HalfUp, .Exact, mut out)?
+    assert out == "10.0"
+    out.clear()
+    write_fixed(0.5, 0, .HalfUp, .Exact, mut out)?
+    assert out == "1"
+    out.clear()
+    write_fixed(2.675, 2, .HalfUp, .Shortest, mut out)?
+    assert out == "2.68"
+    out.clear()
+    write_scientific(0.0, 2, .Up, .Exact, mut out)?
+    assert out == "0.00e0"
+    out.clear()
+    write_scientific(-0.0, 0, .Up, .Exact, mut out)?
+    assert out == "-0e0"
+    out.clear()
+    write_scientific(9.99, 1, .HalfUp, .Exact, mut out)?
+    assert out == "1.0e1"
+    out.clear()
+    write_scientific(0.0999, 1, .HalfUp, .Exact, mut out)?
+    assert out == "1.0e-1"
+    for x in [std.f64.MIN_POSITIVE, std.f64.from_bits(1), std.f64.MAX, -std.f64.MAX, 1e-5] {
+        for d in [0u32, 1u32, 17u32, 1100u32] {
+            out.clear()
+            write_fixed(x, d, .HalfEven, .Exact, mut out)?
+            out.clear()
+            write_scientific(x, d, .HalfEven, .Exact, mut out)?
+        }
+    }
+    out.clear()
+    for x in [std.f64.NAN, std.f64.INFINITY, std.f64.NEG_INFINITY] {
+        assert (try write_fixed(x, 1, .Up, .Exact, mut out)).err() == .Some(Error.InvalidInput { name: "x", reason: "must be finite" })
+        assert (try write_scientific(x, 1, .Up, .Exact, mut out)).err() == .Some(Error.InvalidInput { name: "x", reason: "must be finite" })
+    }
+    for d in [1101u32, 4294967295u32] {
+        assert (try write_fixed(1.0, d, .Up, .Exact, mut out)).err() == .Some(Error.InvalidInput { name: "decimals", reason: "must be at most 1100" })
+        assert (try write_scientific(1.0, d, .Up, .Exact, mut out)).err() == .Some(Error.InvalidInput { name: "decimals", reason: "must be at most 1100" })
+    }
+    assert out == ""
+    let bad = Failing {}
+    assert (try write_fixed(1.0, 2, .Up, .Exact, mut bad)).err() == .Some(Error.Write)
+    assert (try write_scientific(1.0, 2, .Up, .Exact, mut bad)).err() == .Some(Error.Write)
+}
+test "format edge and error cases f64" { assert (try format_edges_f64()).is_ok() }
+
+priv fn format_edges_f32() fails { Error } {
+    let out = ""
+    write_fixed_f32(0.0, 2, .HalfEven, .Exact, mut out)?
+    assert out == "0.00"
+    out.clear()
+    write_fixed_f32(-0.0, 1, .HalfEven, .Exact, mut out)?
+    assert out == "-0.0"
+    out.clear()
+    write_fixed_f32(9.99, 1, .HalfUp, .Exact, mut out)?
+    assert out == "10.0"
+    out.clear()
+    write_fixed_f32(0.5, 0, .HalfUp, .Exact, mut out)?
+    assert out == "1"
+    out.clear()
+    write_fixed_f32(2.675, 2, .HalfUp, .Shortest, mut out)?
+    assert out == "2.68"
+    out.clear()
+    write_scientific_f32(0.0, 2, .Up, .Exact, mut out)?
+    assert out == "0.00e0"
+    out.clear()
+    write_scientific_f32(-0.0, 0, .Up, .Exact, mut out)?
+    assert out == "-0e0"
+    out.clear()
+    write_scientific_f32(9.99, 1, .HalfUp, .Exact, mut out)?
+    assert out == "1.0e1"
+    out.clear()
+    write_scientific_f32(0.0999, 1, .HalfUp, .Exact, mut out)?
+    assert out == "1.0e-1"
+    for x in [std.f32.MIN_POSITIVE, std.f32.from_bits(1), std.f32.MAX, -std.f32.MAX, 1e-5] {
+        for d in [0u32, 1u32, 17u32, 1100u32] {
+            out.clear()
+            write_fixed_f32(x, d, .HalfEven, .Exact, mut out)?
+            out.clear()
+            write_scientific_f32(x, d, .HalfEven, .Exact, mut out)?
+        }
+    }
+    out.clear()
+    for x in [std.f32.NAN, std.f32.INFINITY, std.f32.NEG_INFINITY] {
+        assert (try write_fixed_f32(x, 1, .Up, .Exact, mut out)).err() == .Some(Error.InvalidInput { name: "x", reason: "must be finite" })
+        assert (try write_scientific_f32(x, 1, .Up, .Exact, mut out)).err() == .Some(Error.InvalidInput { name: "x", reason: "must be finite" })
+    }
+    for d in [1101u32, 4294967295u32] {
+        assert (try write_fixed_f32(1.0, d, .Up, .Exact, mut out)).err() == .Some(Error.InvalidInput { name: "decimals", reason: "must be at most 1100" })
+        assert (try write_scientific_f32(1.0, d, .Up, .Exact, mut out)).err() == .Some(Error.InvalidInput { name: "decimals", reason: "must be at most 1100" })
+    }
+    assert out == ""
+    let bad = Failing {}
+    assert (try write_fixed_f32(1.0, 2, .Up, .Exact, mut bad)).err() == .Some(Error.Write)
+    assert (try write_scientific_f32(1.0, 2, .Up, .Exact, mut bad)).err() == .Some(Error.Write)
+}
+test "format edge and error cases f32" { assert (try format_edges_f32()).is_ok() }
+
+priv struct Failing {}
+impl Write for Failing {
+    fn write_str(mut out: Failing, text: str) fails { Error } { fail .Write }
+}
