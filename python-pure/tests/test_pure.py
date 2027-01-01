@@ -213,7 +213,7 @@ class SamePackage(unittest.TestCase):
         theirs = parse_api(ROOT / "python/pyrmathrounding/__init__.py")
         ours = parse_api(PURE / "pyrmathrounding_pure/__init__.py")
         self.assertEqual(ours, theirs)
-        self.assertEqual(len(ours), 11)
+        self.assertEqual(len(ours), 14)
         original = ast.parse((ROOT / "python/pyrmathrounding/__init__.py").read_text(encoding="utf-8"))
         names = next(
             ast.literal_eval(n.value) for n in original.body
