@@ -1,0 +1,17 @@
+["round_decimals_batch"]
+kind = "same-as"
+of = "round_decimals"
+method = "docs/methods/batch.md#round_decimals_batch"
+refs = []
+
+["round_significant_batch"]
+kind = "same-as"
+of = "round_significant"
+method = "docs/methods/batch.md#round_significant_batch"
+refs = []
+
+["round_to_multiple_batch"]
+kind = "same-as"
+of = "round_to_multiple"
+method = "docs/methods/batch.md#round_to_multiple_batch"
+refs = []

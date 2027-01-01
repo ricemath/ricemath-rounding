@@ -1,4 +1,7 @@
 module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
+batch	round_decimals_batch	yes	-	-	-	-			Batch f64 output with row errors; use the scalar forms for other number types.
+batch	round_significant_batch	yes	-	-	-	-			Batch f64 output with row errors; use the scalar forms for other number types.
+batch	round_to_multiple_batch	yes	-	-	-	-			Batch f64 output with row errors; use the scalar forms for other number types.
 decimals	round_decimals	yes	native	yes	-	-		2.675, 2, Mode::HalfUp, Reading::Exact	ratio: the generator does not import the final Reading parameter type
 figures	round_significant	yes	native	yes	-	-		9.99, 2, Mode::HalfEven, Reading::Shortest	ratio: the generator does not import the final Reading parameter type
 format	write_fixed	yes	native	-	-	-		2.675, 2, Mode::HalfUp, Reading::Exact, &mut std::string::String::new()	ratio: the generator does not retain the generic writer W; uncertain: text has no measured-number result

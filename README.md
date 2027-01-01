@@ -109,3 +109,7 @@ MIT OR Apache-2.0.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-rounding/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-rounding/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+Batch table calls: `round_decimals_batch`, `round_significant_batch`, and
+`round_to_multiple_batch` take input slices and caller-owned output.
+See [batch calls and SIMD decisions](docs/benchmarks.md) for the contracts.

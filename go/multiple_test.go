@@ -225,6 +225,33 @@ func TestDivideRoundedMatchesTheExactRule(t *testing.T) {
 	}
 }
 
+func TestDocumentedBatchFormsRequireTheCoverageReason(t *testing.T) {
+	ports := map[string]any{"round_decimals": RoundDecimals[float64]}
+	names := []string{"round_decimals", "round_decimals_batch"}
+	page := "| go | round_*_batch | This binding has a scalar call interface. " +
+		"The batch ABI takes C slice records and caller-owned output. " +
+		"Use the C or Python buffer interface for table calls. |"
+	got, err := documentedBatchForms(page, ports, names)
+	if err != nil || !got["round_decimals_batch"] || len(got) != 1 {
+		t.Fatalf("valid batch gap: %v, %v", got, err)
+	}
+	for _, invalid := range []string{
+		"", strings.ReplaceAll(page, "| go |", "| r |"),
+		strings.ReplaceAll(page, "scalar call interface", "later"),
+	} {
+		if _, err := documentedBatchForms(invalid, ports, names); err == nil {
+			t.Errorf("accepted missing or invalid batch reason: %q", invalid)
+		}
+	}
+	if _, err := documentedBatchForms(page, ports, []string{"round_unknown_batch"}); err == nil {
+		t.Error("accepted a batch gap without a scalar port")
+	}
+	ports["round_decimals_batch"] = RoundDecimals[float64]
+	if _, err := documentedBatchForms(page, ports, names); err == nil {
+		t.Error("accepted a batch gap with a Go port")
+	}
+}
+
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ports := map[string]any{
 		"round_decimals":    RoundDecimals[float64],
@@ -272,7 +299,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	names = slices.DeleteFunc(names, func(name string) bool { return deferred[name] })
+	names = slices.DeleteFunc(withoutBatchGaps(t, ports, names), func(name string) bool { return deferred[name] })
 	keys := make([]string, 0, len(ports))
 	for k, f := range ports {
 		keys = append(keys, k)
@@ -288,6 +315,40 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	if len(names) != 6 {
 		t.Errorf("want 6 functions, got %d", len(names))
 	}
+}
+
+// withoutBatchGaps removes only batch gaps with checked coverage records.
+func withoutBatchGaps(t *testing.T, ports map[string]any, names []string) []string {
+	t.Helper()
+	coverage, err := os.ReadFile("../docs/language-coverage.md")
+	if err != nil {
+		t.Fatal(err)
+	}
+	batch, err := documentedBatchForms(string(coverage), ports, names)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return slices.DeleteFunc(names, func(name string) bool { return batch[name] })
+}
+
+// documentedBatchForms requires the batch ABI reason and an existing scalar port.
+func documentedBatchForms(page string, ports map[string]any, names []string) (map[string]bool, error) {
+	deferred := map[string]bool{}
+	reason := "| go | round_*_batch | This binding has a scalar call interface. " +
+		"The batch ABI takes C slice records and caller-owned output. " +
+		"Use the C or Python buffer interface for table calls. |"
+	for _, name := range names {
+		if !strings.HasSuffix(name, "_batch") {
+			continue
+		}
+		plain := strings.TrimSuffix(name, "_batch")
+		if !strings.HasPrefix(name, "round_") || ports[plain] == nil || ports[name] != nil ||
+			!slices.Contains(strings.Split(page, "\n"), reason) {
+			return nil, fmt.Errorf("invalid documented batch gap: %s", name)
+		}
+		deferred[name] = true
+	}
+	return deferred, nil
 }
 
 // documentedUncertainForms accepts only absent uncertainty ports with an existing plain port.

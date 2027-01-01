@@ -677,3 +677,320 @@ pub unsafe extern "C" fn rm_rounding_divide_rounded(
     // SAFETY: The caller meets the output contract stated above.
     unsafe { scalar(out, info, value) }
 }
+
+/// A C slice. Null data is valid only for zero length.
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
+pub struct DoubleSlice {
+    /// Pointer to aligned elements.
+    pub data: *const f64,
+    /// Number of elements in the region.
+    pub len: usize,
+}
+
+/// A C slice. Null data is valid only for zero length.
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
+pub struct IntSlice {
+    /// Pointer to aligned elements.
+    pub data: *const i32,
+    /// Number of elements in the region.
+    pub len: usize,
+}
+
+/// A C slice. Null data is valid only for zero length.
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
+pub struct UintSlice {
+    /// Pointer to aligned elements.
+    pub data: *const u32,
+    /// Number of elements in the region.
+    pub len: usize,
+}
+
+/// A C slice. Null data is valid only for zero length.
+#[repr(C)]
+#[derive(Debug, Clone, Copy)]
+pub struct DoubleOutput {
+    /// Pointer to aligned elements.
+    pub data: *mut f64,
+    /// Number of elements in the region.
+    pub len: usize,
+}
+
+unsafe fn batch_input<'a, T>(data: *const T, len: usize, name: &str) -> Result<&'a [T], Detail> {
+    if len == 0 {
+        return Ok(&[]);
+    }
+    if data.is_null() {
+        return Err(detail(4, name, "must not be null for nonempty input"));
+    }
+    if len > isize::MAX as usize / size_of::<T>() {
+        return Err(detail(2, name, "slice byte size exceeds isize::MAX"));
+    }
+    // SAFETY: The caller provides len aligned, initialized elements with a valid lifetime.
+    Ok(unsafe { core::slice::from_raw_parts(data, len) })
+}
+
+unsafe fn batch_output<'a>(out: DoubleOutput) -> Result<&'a mut [f64], Detail> {
+    if out.len == 0 {
+        return Ok(&mut []);
+    }
+    if out.data.is_null() {
+        return Err(detail(4, "out", "must not be null for nonempty output"));
+    }
+    if out.len > isize::MAX as usize / size_of::<f64>() {
+        return Err(detail(2, "out", "slice byte size exceeds isize::MAX"));
+    }
+    // SAFETY: The caller provides a disjoint, aligned, writable region of out.len doubles.
+    Ok(unsafe { core::slice::from_raw_parts_mut(out.data, out.len) })
+}
+
+fn batch_rows<T: Copy>(
+    x: &[f64],
+    arg: &[T],
+    modes: &[i32],
+    readings: &[i32],
+    out: &mut [f64],
+    scalar: impl Fn(f64, T, Mode, Reading) -> Result<f64, Error>,
+) -> (Detail, usize) {
+    let mut first = (Detail::default(), usize::MAX);
+    for (index, ((((&x, &arg), &m), &r), dest)) in x
+        .iter()
+        .zip(arg)
+        .zip(modes)
+        .zip(readings)
+        .zip(out)
+        .enumerate()
+    {
+        let value =
+            mode(m).and_then(|m| reading(r).and_then(|r| scalar(x, arg, m, r).map_err(error)));
+        *dest = match value {
+            Ok(value) => value,
+            Err(value) => {
+                if first.0.kind == 0 {
+                    first = (value, index);
+                }
+                f64::NAN
+            }
+        };
+    }
+    first
+}
+
+unsafe fn batch_finish(
+    value: Result<(Detail, usize), Detail>,
+    failed: *mut usize,
+    info: *mut Detail,
+) -> i32 {
+    let (detail, index) = value.unwrap_or_else(|e| (e, usize::MAX));
+    if !failed.is_null() {
+        // SAFETY: The caller gives a separate aligned, writable size pointer or null.
+        unsafe {
+            failed.write(index);
+        }
+    }
+    // SAFETY: The caller gives a separate aligned, writable detail pointer or null.
+    unsafe { report(detail, info) }
+}
+
+/// Calls the scalar `round_decimals` for every row. Input and output lengths must be equal.
+///
+/// # Errors
+/// Length or null errors leave output unchanged. Invalid rows become NaN.
+/// Returns the first row's status and detail; all rows are processed.
+/// `failed` gets that row index, or `SIZE_MAX` for success or a slice error.
+/// Mode and reading values use the scalar ABI codes and may differ by row.
+///
+/// # Safety
+/// Each slice must hold its stated number of aligned elements within `isize::MAX` bytes.
+/// Output must be writable and disjoint from inputs, failed, and info.
+/// The optional failed and info pointers must be aligned and writable when nonnull.
+///
+/// # Examples
+/// ```
+/// use ricemath_rounding_capi::*;
+/// let empty = DoubleSlice { data: core::ptr::null(), len: 0 };
+/// let codes = IntSlice { data: core::ptr::null(), len: 0 };
+/// let arg = IntSlice { data: core::ptr::null(), len: 0 };
+/// let out = DoubleOutput { data: core::ptr::null_mut(), len: 0 };
+/// // SAFETY: All slices are empty and optional outputs are null.
+/// assert_eq!(unsafe { rm_rounding_round_decimals_batch(empty, arg, codes, codes, out, core::ptr::null_mut(), core::ptr::null_mut()) }, 0);
+/// ```
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_rounding_round_decimals_batch(
+    x: DoubleSlice,
+    decimals: IntSlice,
+    mode: IntSlice,
+    reading: IntSlice,
+    out: DoubleOutput,
+    failed: *mut usize,
+    info: *mut Detail,
+) -> i32 {
+    let value = (|| {
+        for (name, len) in [
+            ("decimals", decimals.len),
+            ("mode", mode.len),
+            ("reading", reading.len),
+            ("out", out.len),
+        ] {
+            if len != x.len {
+                return Err(detail(2, name, "slice lengths must equal x length"));
+            }
+        }
+        // SAFETY: Each input region meets the slice contract above.
+        let xs = unsafe { batch_input(x.data, x.len, "x") }?;
+        // SAFETY: This input region meets the slice contract above.
+        let args = unsafe { batch_input(decimals.data, decimals.len, "decimals") }?;
+        // SAFETY: This input region meets the slice contract above.
+        let modes = unsafe { batch_input(mode.data, mode.len, "mode") }?;
+        // SAFETY: This input region meets the slice contract above.
+        let readings = unsafe { batch_input(reading.data, reading.len, "reading") }?;
+        // SAFETY: The output is writable and disjoint from every input and metadata output.
+        let dest = unsafe { batch_output(out) }?;
+        Ok(batch_rows(
+            xs,
+            args,
+            modes,
+            readings,
+            dest,
+            ricemath_rounding::round_decimals,
+        ))
+    })();
+    // SAFETY: The optional outputs meet the separate writable pointer contract above.
+    unsafe { batch_finish(value, failed, info) }
+}
+
+/// Calls the scalar `round_significant` for every row. Input and output lengths must be equal.
+///
+/// # Errors
+/// Length or null errors leave output unchanged. Invalid rows become NaN.
+/// Returns the first row's status and detail; all rows are processed.
+/// `failed` gets that row index, or `SIZE_MAX` for success or a slice error.
+/// Mode and reading values use the scalar ABI codes and may differ by row.
+///
+/// # Safety
+/// Each slice must hold its stated number of aligned elements within `isize::MAX` bytes.
+/// Output must be writable and disjoint from inputs, failed, and info.
+/// The optional failed and info pointers must be aligned and writable when nonnull.
+///
+/// # Examples
+/// ```
+/// use ricemath_rounding_capi::*;
+/// let empty = DoubleSlice { data: core::ptr::null(), len: 0 };
+/// let codes = IntSlice { data: core::ptr::null(), len: 0 };
+/// let arg = UintSlice { data: core::ptr::null(), len: 0 };
+/// let out = DoubleOutput { data: core::ptr::null_mut(), len: 0 };
+/// // SAFETY: All slices are empty and optional outputs are null.
+/// assert_eq!(unsafe { rm_rounding_round_significant_batch(empty, arg, codes, codes, out, core::ptr::null_mut(), core::ptr::null_mut()) }, 0);
+/// ```
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_rounding_round_significant_batch(
+    x: DoubleSlice,
+    figures: UintSlice,
+    mode: IntSlice,
+    reading: IntSlice,
+    out: DoubleOutput,
+    failed: *mut usize,
+    info: *mut Detail,
+) -> i32 {
+    let value = (|| {
+        for (name, len) in [
+            ("figures", figures.len),
+            ("mode", mode.len),
+            ("reading", reading.len),
+            ("out", out.len),
+        ] {
+            if len != x.len {
+                return Err(detail(2, name, "slice lengths must equal x length"));
+            }
+        }
+        // SAFETY: Each input region meets the slice contract above.
+        let xs = unsafe { batch_input(x.data, x.len, "x") }?;
+        // SAFETY: This input region meets the slice contract above.
+        let args = unsafe { batch_input(figures.data, figures.len, "figures") }?;
+        // SAFETY: This input region meets the slice contract above.
+        let modes = unsafe { batch_input(mode.data, mode.len, "mode") }?;
+        // SAFETY: This input region meets the slice contract above.
+        let readings = unsafe { batch_input(reading.data, reading.len, "reading") }?;
+        // SAFETY: The output is writable and disjoint from every input and metadata output.
+        let dest = unsafe { batch_output(out) }?;
+        Ok(batch_rows(
+            xs,
+            args,
+            modes,
+            readings,
+            dest,
+            ricemath_rounding::round_significant,
+        ))
+    })();
+    // SAFETY: The optional outputs meet the separate writable pointer contract above.
+    unsafe { batch_finish(value, failed, info) }
+}
+
+/// Calls the scalar `round_to_multiple` for every row. Input and output lengths must be equal.
+///
+/// # Errors
+/// Length or null errors leave output unchanged. Invalid rows become NaN.
+/// Returns the first row's status and detail; all rows are processed.
+/// `failed` gets that row index, or `SIZE_MAX` for success or a slice error.
+/// Mode and reading values use the scalar ABI codes and may differ by row.
+///
+/// # Safety
+/// Each slice must hold its stated number of aligned elements within `isize::MAX` bytes.
+/// Output must be writable and disjoint from inputs, failed, and info.
+/// The optional failed and info pointers must be aligned and writable when nonnull.
+///
+/// # Examples
+/// ```
+/// use ricemath_rounding_capi::*;
+/// let empty = DoubleSlice { data: core::ptr::null(), len: 0 };
+/// let codes = IntSlice { data: core::ptr::null(), len: 0 };
+/// let arg = DoubleSlice { data: core::ptr::null(), len: 0 };
+/// let out = DoubleOutput { data: core::ptr::null_mut(), len: 0 };
+/// // SAFETY: All slices are empty and optional outputs are null.
+/// assert_eq!(unsafe { rm_rounding_round_to_multiple_batch(empty, arg, codes, codes, out, core::ptr::null_mut(), core::ptr::null_mut()) }, 0);
+/// ```
+#[unsafe(no_mangle)]
+pub unsafe extern "C" fn rm_rounding_round_to_multiple_batch(
+    x: DoubleSlice,
+    step: DoubleSlice,
+    mode: IntSlice,
+    reading: IntSlice,
+    out: DoubleOutput,
+    failed: *mut usize,
+    info: *mut Detail,
+) -> i32 {
+    let value = (|| {
+        for (name, len) in [
+            ("step", step.len),
+            ("mode", mode.len),
+            ("reading", reading.len),
+            ("out", out.len),
+        ] {
+            if len != x.len {
+                return Err(detail(2, name, "slice lengths must equal x length"));
+            }
+        }
+        // SAFETY: Each input region meets the slice contract above.
+        let xs = unsafe { batch_input(x.data, x.len, "x") }?;
+        // SAFETY: This input region meets the slice contract above.
+        let args = unsafe { batch_input(step.data, step.len, "step") }?;
+        // SAFETY: This input region meets the slice contract above.
+        let modes = unsafe { batch_input(mode.data, mode.len, "mode") }?;
+        // SAFETY: This input region meets the slice contract above.
+        let readings = unsafe { batch_input(reading.data, reading.len, "reading") }?;
+        // SAFETY: The output is writable and disjoint from every input and metadata output.
+        let dest = unsafe { batch_output(out) }?;
+        Ok(batch_rows(
+            xs,
+            args,
+            modes,
+            readings,
+            dest,
+            ricemath_rounding::round_to_multiple,
+        ))
+    })();
+    // SAFETY: The optional outputs meet the separate writable pointer contract above.
+    unsafe { batch_finish(value, failed, info) }
+}

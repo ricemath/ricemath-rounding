@@ -73,7 +73,8 @@ internal static class Program
         string header = File.ReadAllText(Path.Combine(root, "capi", "include", "ricemath_rounding.h"));
         string page = File.ReadAllText(Path.Combine(root, "csharp", "README.md"));
         CheckCoverage(header, page);
-        foreach (string entry in new[] { "rm_rounding_round_to_multiple_ratio", "rm_rounding_round_to_multiple_i64", "RoundToMultiple(" })
+        foreach (string entry in new[] { "rm_rounding_round_to_multiple_ratio", "rm_rounding_round_to_multiple_i64",
+            "rm_rounding_round_decimals_batch", "rm_rounding_round_significant_batch", "rm_rounding_round_to_multiple_batch", "RoundToMultiple(" })
         {
             bool rejected = false;
             try

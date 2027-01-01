@@ -1,0 +1,1 @@
+- Remove the unused validator protocol. Keep one validator source for both Python packages.

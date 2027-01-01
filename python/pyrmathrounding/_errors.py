@@ -14,6 +14,7 @@ class RoundingError(ValueError):
 
     def __init__(self, kind: str, name: str, reason: str) -> None:
         super().__init__(f"{name}: {reason}")
+        self.index: int | None = None
         self.kind = kind
         self.name = name
         self.reason = reason

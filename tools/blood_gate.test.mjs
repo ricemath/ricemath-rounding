@@ -113,8 +113,11 @@ test('public names and the page example are checked', () => {
     assert.ok(pageExample(root).length > 0);
     const page = join(root, 'blood/README.md');
     const clean = readFileSync(page, 'utf8');
-    writeFileSync(page, clean.replace('round_to_multiple_ratio', 'x'));
-    assert.deepEqual(missingNames(root), ['round_to_multiple_ratio']);
+    // Given an omitted API name, when its page entry is removed, then coverage names that gap.
+    for (const name of ['round_to_multiple_ratio', 'BatchError', 'round_decimals_batch', 'round_significant_batch', 'round_to_multiple_batch']) {
+      writeFileSync(page, clean.replace(name, 'x'));
+      assert.deepEqual(missingNames(root), [name]);
+    }
     writeFileSync(page, clean.replace('let a =', 'let b ='));
     assert.throws(() => pageExample(root), /differs/);
     writeFileSync(page, clean);

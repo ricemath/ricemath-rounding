@@ -160,6 +160,15 @@ The header has no `bulk` or `batch` call, no slice, callback or struct result fu
 Every function of `capi/include/ricemath_rounding.h` is available. There are no unsupported functions.
 The file `php/not-in-this-package.tsv` lists any function that the package does not call.
 
+
+## Batch calls
+
+Unsupported: `rm_rounding_round_decimals_batch`: This binding has a scalar call interface. The batch ABI takes C slice records and caller-owned output. Use the C or Python buffer interface for table calls. There is no `roundDecimalsBatch(...)` call.
+
+Unsupported: `rm_rounding_round_significant_batch`: This binding has a scalar call interface. The batch ABI takes C slice records and caller-owned output. Use the C or Python buffer interface for table calls. There is no `roundSignificantBatch(...)` call.
+
+Unsupported: `rm_rounding_round_to_multiple_batch`: This binding has a scalar call interface. The batch ABI takes C slice records and caller-owned output. Use the C or Python buffer interface for table calls. There is no `roundToMultipleBatch(...)` call.
+
 ## Release notes
 
 - First PHP package: all C exports, both float types and all seven modes.
