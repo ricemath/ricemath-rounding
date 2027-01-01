@@ -1,2 +1,5 @@
 rm_rounding_round_to_multiple_ratio	the forms of this language come with its own task
 rm_rounding_round_to_multiple_i64	the forms of this language come with its own task
+rm_rounding_round_decimals_batch	This binding has a scalar call interface. The batch ABI takes C slice records and caller-owned output. Use the C or Python buffer interface for table calls.
+rm_rounding_round_significant_batch	This binding has a scalar call interface. The batch ABI takes C slice records and caller-owned output. Use the C or Python buffer interface for table calls.
+rm_rounding_round_to_multiple_batch	This binding has a scalar call interface. The batch ABI takes C slice records and caller-owned output. Use the C or Python buffer interface for table calls.

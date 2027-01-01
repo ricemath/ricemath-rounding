@@ -100,3 +100,9 @@ test('Swift coverage accounts for the batch slice ABI', { timeout: 59000 }, () =
     '-Xlinker', '-rpath', '-Xlinker', library, '--filter', 'CoverageTests',
   ]);
 });
+
+
+test('Go coverage requires the documented batch ABI reason and scalar ports', { timeout: 59000 }, () => {
+  run('go', ['-C', 'go', 'test', '-race', '-run',
+    'TestEveryRustFunctionHasAGoFunction|TestDocumentedBatch', '.']);
+});

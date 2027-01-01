@@ -95,6 +95,15 @@ There is no `bulk` or `batch` call in this package.
 
 Invalid inputs raise `INPUT`. A numeric result that does not fit raises `OVERFLOW`.
 
+
+## Batch calls
+
+Unsupported: `rm_rounding_round_decimals_batch`: This binding has a scalar call interface. The batch ABI takes C slice records and caller-owned output. Use the C or Python buffer interface for table calls. There is no `roundDecimalsBatch(...)` call.
+
+Unsupported: `rm_rounding_round_significant_batch`: This binding has a scalar call interface. The batch ABI takes C slice records and caller-owned output. Use the C or Python buffer interface for table calls. There is no `roundSignificantBatch(...)` call.
+
+Unsupported: `rm_rounding_round_to_multiple_batch`: This binding has a scalar call interface. The batch ABI takes C slice records and caller-owned output. Use the C or Python buffer interface for table calls. There is no `roundToMultipleBatch(...)` call.
+
 ## Release notes
 
 - First Kotlin package over the Java package: all C functions, `Double` and `Float`, named and default arguments.

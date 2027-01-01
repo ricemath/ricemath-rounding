@@ -99,6 +99,15 @@ Unsupported: `rm_rounding_round_to_multiple_ratio`: the forms of this language c
 
 Unsupported: `rm_rounding_round_to_multiple_i64`: the forms of this language come with its own task. There is no `roundToMultipleI64(...)` call.
 
+
+## Batch calls
+
+Unsupported: `rm_rounding_round_decimals_batch`: This binding has a scalar call interface. The batch ABI takes C slice records and caller-owned output. Use the C or Python buffer interface for table calls. There is no `roundDecimalsBatch(...)` call.
+
+Unsupported: `rm_rounding_round_significant_batch`: This binding has a scalar call interface. The batch ABI takes C slice records and caller-owned output. Use the C or Python buffer interface for table calls. There is no `roundSignificantBatch(...)` call.
+
+Unsupported: `rm_rounding_round_to_multiple_batch`: This binding has a scalar call interface. The batch ABI takes C slice records and caller-owned output. Use the C or Python buffer interface for table calls. There is no `roundToMultipleBatch(...)` call.
+
 ## Release notes
 
 - First Swift package over the C library: all C functions, `Double` and `Float`, throwing functions, Swift 6 on Linux.
