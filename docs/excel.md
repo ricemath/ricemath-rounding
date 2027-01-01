@@ -1,6 +1,6 @@
 # Excel add-in
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-rounding/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-rounding/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-rounding/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-rounding/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-rounding/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-rounding/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-rounding/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-rounding/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-rounding/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-rounding/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-rounding/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-rounding/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-rounding/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-rounding/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-rounding/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-rounding/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-rounding/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-rounding/blob/main/vb/README.md)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-rounding/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-rounding/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-rounding/blob/main/python/ <<cut 1273 chars by kit>>
 
 
 
@@ -259,99 +259,5 @@ The URLs in the manifest are placeholders: change them before you use the add-in
 
 ## Release notes
 
-This is the first version of the document. The add-in has six functions.
-
-## Help
-
-Open an issue in the repository. Give the formula, the shown result and the hover message.
-
-## Example
-
-The table below is what an Excel user sees in the cells.
-The last two cells show the errors `#NUM!` and `#VALUE!` with their messages.
-
-<!-- expected output of excel/examples/example.ts -->
-
-```text
-=ROUNDING.DECIMALS(2.675, 2, 1, 0)        2.67
-=ROUNDING.FIGURES(123456.789, 3, 0, 1)    123000
-=ROUNDING.MULTIPLE(7.3, 0.25, 0, 1)       7.25
-=ROUNDING.FORMAT_FIXED(1234.5, 1, 0, 1)   1234.5
-=ROUNDING.DIVIDE_ROUNDED(22, 7, 0)        3
-=ROUNDING.DECIMALS(1, 1.5, 0, 0)          #NUM! decimals: must be an integer from -2147483648 to 2147483647
-=ROUNDING.DECIMALS(1.7E+308, -308, 3, 0)  #VALUE! round_decimals: the value does not fit
-```
-
-The source of the example:
-
-```ts
-import { readFile } from "node:fs/promises";
-import * as wrapper from "../../wasm/js/index.js";
-import { setEngine } from "../src/engine.ts";
-import { decimals, divideRounded, figures, formatFixed, multiple } from "../src/functions.ts";
-
-/** One cell: the formula as typed in Excel and the call that Excel makes for it. */
-interface Cell {
-  formula: string;
-  run: () => number | string;
-}
-
-const CELLS: readonly Cell[] = [
-  { formula: "=ROUNDING.DECIMALS(2.675, 2, 1, 0)", run: () => decimals(2.675, 2, 1, 0) },
-  { formula: "=ROUNDING.FIGURES(123456.789, 3, 0, 1)", run: () => figures(123456.789, 3, 0, 1) },
-  { formula: "=ROUNDING.MULTIPLE(7.3, 0.25, 0, 1)", run: () => multiple(7.3, 0.25, 0, 1) },
-  { formula: "=ROUNDING.FORMAT_FIXED(1234.5, 1, 0, 1)", run: () => formatFixed(1234.5, 1, 0, 1) },
-  { formula: "=ROUNDING.DIVIDE_ROUNDED(22, 7, 0)", run: () => divideRounded(22, 7, 0) },
-  { formula: "=ROUNDING.DECIMALS(1, 1.5, 0, 0)", run: () => decimals(1, 1.5, 0, 0) },
-  { formula: "=ROUNDING.DECIMALS(1.7E+308, -308, 3, 0)", run: () => decimals(1.7e308, -308, 3, 0) },
-];
-
-/** Show a value as a cell shows it: a number with 12 significant digits, text as it is. */
-function show(value: number | string): string {
-  return typeof value === "number" ? String(Number(value.toPrecision(12))) : value;
-}
-
-/** Run one cell: the shown value, or the error code and its hover message. */
-function cell(c: Cell): string {
-  try {
-    return show(c.run());
-  } catch (e) {
-    return e instanceof Error ? e.message : String(e);
-  }
-}
-
-const path = process.argv[2];
-if (path === undefined) throw new Error("usage: node example.ts <wasm file>");
-await wrapper.init(await readFile(path));
-setEngine({ f64: wrapper });
-const width = Math.max(...CELLS.map((c) => c.formula.length));
-for (const c of CELLS) console.log(`${c.formula.padEnd(width)}  ${cell(c)}`);
-```
-
-Run it with `node --experimental-strip-types excel/examples/example.ts <wasm file>`.
-
-## Technical notes
-
-The add-in has no runtime dependency. The code is erasable TypeScript.
-
-### Lint and tests
-
-The gate runs these Excel steps: the `functions.json` check, `tsc --strict`, eslint and prettier,
-the manifest check, the Node tests over the wasm module, and the add-in build.
-The host tools are in a prefix. Install them once:
-
-```text
-npm install --prefix ~/.local/share/ricemath-js-tools typescript eslint typescript-eslint prettier @types/node
-```
-
-A lint exception has one form, with a reason:
-
-```text
-// eslint-disable-next-line <rule> -- <reason>
-```
-
-The test `excel/tests/docs.test.ts` runs the example and compares its output with this document.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-rounding/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-rounding/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
+This is the first version of the document.
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 5498 bytes)
