@@ -55,5 +55,3 @@ A reason such as "later" fails the check. A row for a function that the folder h
 | perl | round_to_multiple_ratio | The forms of this language come with its own task. |
 | r | round_to_multiple_i64 | The forms of this language come with its own task. |
 | r | round_to_multiple_ratio | The forms of this language come with its own task. |
-| wasm | round_to_multiple_i64 | The forms of this language come with its own task. |
-| wasm | round_to_multiple_ratio | The forms of this language come with its own task. |

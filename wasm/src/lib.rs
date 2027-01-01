@@ -1,4 +1,4 @@
-//! WebAssembly exports for the rounding functions, with no binding generator.
+//! WebAssembly exports for the rounding functions, with generated JavaScript number forms.
 //!
 //! Numbers cross the boundary as wasm values. An error or a text result stays in a
 //! per-thread slot. The caller reads it with the getter exports, then calls `rm_release`.
@@ -152,6 +152,18 @@ pub extern "C" fn rm_round_to_multiple(x: f64, step: f64, m: i32, r: i32) -> f64
 pub extern "C" fn rm_round_to_multiple_f32(x: f32, step: f32, m: i32, r: i32) -> f32 {
     run(m, r, |m, r| {
         ricemath_rounding::round_to_multiple(x, step, m, r)
+    })
+}
+
+/// Convert an exact ratio to its nearest f64. A zero denominator sets an input error.
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_ratio_value(num: i64, den: i64) -> f64 {
+    use ricemath_rounding::ExactNumber;
+    run(0, 0, |_, _| {
+        (num, den).to_f64().ok_or(Error::InvalidInput {
+            name: "ratio",
+            reason: "denominator must not be zero",
+        })
     })
 }
 

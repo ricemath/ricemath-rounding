@@ -303,6 +303,8 @@ cmp target/cobol/expected target/cobol/actual
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
+. tools/gate.d/12-number-forms.sh
+
 step "wasm package: build, JavaScript types, fixture replay"
 require_tools rust-target:wasm32-unknown-unknown
 if true; then

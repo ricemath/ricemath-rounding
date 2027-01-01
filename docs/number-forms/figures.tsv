@@ -1,2 +1,2 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-round_significant	yes	native	-	-	-		9.99, 2, Mode::HalfEven, Reading::Shortest	ratio: the generator does not import the final Reading parameter type; uncertain: to do
+round_significant	yes	native	yes	-	-		9.99, 2, Mode::HalfEven, Reading::Shortest	ratio: the generator does not import the final Reading parameter type

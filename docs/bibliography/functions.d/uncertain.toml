@@ -1,0 +1,20 @@
+["round_decimals_u"]
+kind = "same-as"
+of = "round_decimals"
+method = "docs/methods/uncertain.md#round_decimals_u"
+refs = []
+note = "First-order independent-input propagation with checked numerical slopes."
+
+["round_significant_u"]
+kind = "same-as"
+of = "round_significant"
+method = "docs/methods/uncertain.md#round_significant_u"
+refs = []
+note = "First-order independent-input propagation with checked numerical slopes."
+
+["round_to_multiple_u"]
+kind = "same-as"
+of = "round_to_multiple"
+method = "docs/methods/uncertain.md#round_to_multiple_u"
+refs = []
+note = "First-order independent-input propagation with checked numerical slopes."
