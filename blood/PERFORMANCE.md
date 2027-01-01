@@ -1,7 +1,9 @@
 # Blood performance measurements
 
-These measurements precede any change to the library implementation.
-They describe fixed inputs, not all possible rounding inputs.
+This page records the original baseline and the measured implementation changes.
+The first measurement table precedes the implementation changes.
+The comparison table records two runs per version on one computer.
+These measurements describe fixed inputs, not all possible rounding inputs.
 The benchmark package is a local development tool. Never publish it.
 It has no foreign interface or host capability.
 
@@ -11,16 +13,19 @@ It has no foreign interface or host capability.
 - Operating system: Ubuntu 26.04.1 LTS.
 - Processor architecture: x86_64. The profiler reports CPU `intel-f6m79`.
 - Optimization: the benchmark runner reports `-O3`. Overflow checks stay enabled.
-- All measurements use the same computer and the same source.
-- Library source SHA-256: `ccbdf96486cedc976d42d0533c57de112313de83edd03ffbdc7e0a7bbd68f62d`.
+- The recorded baseline and comparison runs use the same computer.
+- Each version has at least two runs. Source changes are listed below.
+- Original baseline library source SHA-256: `ccbdf96486cedc976d42d0533c57de112313de83edd03ffbdc7e0a7bbd68f62d`.
 
 To calculate this identity, sort the direct `blood/rounding/*.blood` paths.
 For each path, append its file name, a zero byte, and its complete bytes to SHA-256.
-This includes the library tests. No library source changed for these measurements.
+This includes the library tests. The identity applies to the original baseline.
+The first table uses that source without changes.
 
 ## Coverage and inputs
 
 Every public computing function has a benchmark. None is omitted.
+There are 11 benchmarks, below the cap of 40.
 The suite includes the f64 and f32 rounding and formatting forms and integer division.
 Types, constants and the writer trait are not separate computations.
 Inputs come from `INPUTS`, `MULTIPLE_INPUTS` and `DIVISION_INPUTS` in
@@ -134,7 +139,7 @@ Do not infer a per-line time distribution from allocation counts.
 ## Measured implementation improvements
 
 The predecessor row is `ROUNDING-BLOOD-4-FASTER-CODE-WITH-BLOOD-FEATURES-1`.
-Its recorded library identity matches the unchanged source in this work copy:
+Its recorded library identity matches the assigned original baseline source:
 `ccbdf96486cedc976d42d0533c57de112313de83edd03ffbdc7e0a7bbd68f62d`.
 The temporary predecessor baseline was unavailable, so it was recreated before edits.
 Task-service lookup by ID was not run: this packet forbids REST API access.
@@ -251,7 +256,7 @@ The profile emits allocation data and exits 1 for unavailable line sampling.
 
 ### Fidelity, consumers and scope
 
-The unchanged Blood step executes 37 tests and compares 91,186 Rust table rows.
+The original baseline Blood step executes 37 tests and compares 91,186 Rust table rows.
 After reserve it executes 38 tests; after effects it executes 39 tests.
 Each implementation stage compares the same 91,186 rows bit for bit.
 All stages reject the three corrupt tables and pass the public-name and example checks.
@@ -268,3 +273,42 @@ mode, error and wide-integer implementations are untouched by this task.
 The other measured allocation site, `exact_text`, remains a future tuning candidate.
 The combined task diff remains below 3000 changed lines, 3000 added lines,
 30 files and 30 new files, including the merged benchmark prerequisite.
+
+## Final integration checks
+
+Run these commands from the repository root after the parts join.
+The Node tests do not start Blood. They check isolated foreign declarations,
+foreign dependencies, missing tools, benchmark coverage and gate commands.
+The runner then starts Blood with the required limits. It creates the Rust
+reference table outside the Blood workspace and reads that table as text.
+
+```sh
+python3 -I tools/parts.py --write
+mw-test tools/blood_gate.test.mjs
+node tools/blood_gate.mjs
+```
+
+The runner checks all packages and checks `bench` explicitly.
+It runs fresh tests, lint, the page example and the bit-for-bit Rust replay.
+It must reject a removed row, a duplicate row and a changed result bit.
+It does not run a benchmark or set a benchmark time limit.
+It does not build a C library or set a foreign library path for Blood.
+
+If a repair changes measured code, repeat the measurements in a work copy.
+First use the unchanged baseline source and save `before` and `before-repeat`.
+Then copy the repaired source into the same workspace. Run the compare command,
+then save `after` and `after-repeat` separately. Use the limits above for each call.
+Run the tests and replay after each kind of repair. Keep all correctness cases.
+The known checksum refusal still needs the separate-save workaround above.
+
+The separate gate review must run `tools/gate.sh` on Blood 0.0.25.
+Only an exit status of zero with `GATE GREEN` as its last line proves the full gate.
+A focused check or manual Blood step does not prove that result.
+The final manual run on Blood 0.0.25 passed 39 fresh tests and zero lint findings.
+It compared 91,186 lines and rejected all three corrupt tables.
+The eight Node gate tests, generator checks, page checks and language lint checks passed.
+The workspace test run and the full gate remain for the separate merge review.
+This documentation repair changes no measured code, so it needs no new timing runs.
+
+Predecessor task-service verification remains unavailable under the REST restriction.
+The recorded source identity and replay counts do not replace that service check.
