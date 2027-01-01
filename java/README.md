@@ -7,6 +7,7 @@
 
 
 
+
 Round decimal numbers with a rule you choose. Use `float`, `double` or whole `long` numbers.
 The package `com.ricemath.rounding` calls the C library. It needs Java 22 or later.
 It has no third-party dependency. The Maven Central jar holds the C library for six platforms.
@@ -176,6 +177,9 @@ Methods can run on more than one thread. They have no shared writable result buf
 - Includes C error details and ordered native library loading.
 
 [Source and releases](https://github.com/ricemath/ricemath-rounding/tree/main/java)
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
