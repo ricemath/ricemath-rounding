@@ -143,3 +143,41 @@ Version 0.1.0 adds all the C functions as Python functions, with both float size
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-rounding/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-rounding/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Number types
+
+Python `float` arguments use the plain form. Their results keep the same bits.
+An integer must fit in a float without rounding when a float argument is beside it.
+The integer `2**53 + 1` is refused by a rounded ratio form.
+`bool` is refused in each number form.
+
+```python
+from fractions import Fraction
+from pyrmathrounding import round_to_multiple, round_to_multiple_f32
+
+print(round_to_multiple(7.5, 0.5))             # 7.5 (float)
+print(round_to_multiple_f32(7.5, 0.5))         # 7.5 (float, 32-bit calculation)
+print(round_to_multiple(7, 2))                # 8 (Fraction)
+print(round_to_multiple(Fraction(15, 2), Fraction(1, 2)))  # 15/2 (Fraction)
+```
+
+If the caller has imported numpy, all real arguments of type `numpy.float32`
+select the f32 form. For example, `round_to_multiple(np.float32(7.5), np.float32(0.5))`
+gives `7.5`. The package does not import numpy. Mixed float32 and other real types
+are refused. The existing `_f32` names also accept Python floats. A finite input
+above the range of f32 is refused.
+
+Integer and Fraction arguments together select the ratio form when it exists.
+The `_ratio` and `_i64` endings also select these forms. The C ratio fields must
+fit signed 64-bit integers. The ratio form rounds each input once to f64, then
+returns the exact Fraction of the rounded float result. It is a rounded ratio
+form, not exact arithmetic on the input fractions. A result whose ratio does
+not fit the C fields is an overflow error. A zero denominator is refused by
+`Fraction` before the function call. A zero step is an input error.
+A Python float beside a Fraction selects the plain form.
+
+`round_decimals`, `round_significant`, `write_fixed` and `write_scientific`
+have no ratio or integer form in `docs/number-forms.tsv`. They accept exactly
+representable integers through the plain form and refuse Fraction inputs.
+`divide_rounded` takes only signed 64-bit integers. It has no real number forms.
+There are no list, structure or array inputs in this binding.

@@ -13,7 +13,7 @@ import sys
 from fractions import Fraction
 from typing import TYPE_CHECKING, Any, Protocol
 
-from ._errors import KINDS, RoundingError, RoundingOverflowError, make_error
+from ._errors import KINDS, RoundingError, make_error
 from ._lib import LIB, Detail
 
 if TYPE_CHECKING:
