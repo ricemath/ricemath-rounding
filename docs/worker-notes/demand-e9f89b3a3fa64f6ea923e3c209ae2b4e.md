@@ -7,3 +7,4 @@ First fresh Blood run passed: 21/21 executed tests, zero lint findings, 87616 co
 - 2027-01-01T18:53:50Z launcher: no commit for 60 s; 272 s elapsed. Files changed so far: CHANGELOG.d/blood-gate-3.md, docs/worker-notes/demand-e9f89b3a3fa64f6ea923e3c209ae2b4e.md, tools/blood_gate.mjs, tools/blood_gate.test.mjs, tools/gate.d/90-blood.sh, tools/gate_scope.py.
 Second fresh Blood run passed with the same 21 executed tests and 87616 compared rows. All name, page, fixture, bibliography and lint-rule checks passed.
 Workspace run found environment prerequisites: archive tests used the output-shortening find shim, and SONAME tests need the release C ABI library. Rerun with raw system tools and build that prerequisite.
+Crate package check passed with 278 tests. Blood scope selection keeps exactly one Blood step for Blood changes and excludes it for Perl changes. Corrected the stale 18-place note to the implemented Rust limit of 1100.
