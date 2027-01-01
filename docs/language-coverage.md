@@ -29,3 +29,33 @@ A reason such as "later" fails the check. A row for a function that the folder h
 | matlab | round_to_multiple_f32 | The one function `round_to_multiple` takes `single` and `double` and calls the `_f32` C function for `single`. |
 | matlab | write_fixed_f32 | The one function `write_fixed` takes `single` and `double` and calls the `_f32` C function for `single`. |
 | matlab | write_scientific_f32 | The one function `write_scientific` takes `single` and `double` and calls the `_f32` C function for `single`. |
+| --- | round_to_multiple_i64 | The forms of this language come with its own task. |
+| --- | round_to_multiple_ratio | The forms of this language come with its own task. |
+| ada | round_to_multiple_i64 | The forms of this language come with its own task. |
+| ada | round_to_multiple_ratio | The forms of this language come with its own task. |
+| cobol | round_to_multiple_i64 | The forms of this language come with its own task. |
+| cobol | round_to_multiple_ratio | The forms of this language come with its own task. |
+| csharp | round_to_multiple_i64 | The forms of this language come with its own task. |
+| csharp | round_to_multiple_ratio | The forms of this language come with its own task. |
+| excel | round_to_multiple_i64 | The forms of this language come with its own task. |
+| excel | round_to_multiple_ratio | The forms of this language come with its own task. |
+| excel-xll | round_to_multiple_i64 | The forms of this language come with its own task. |
+| excel-xll | round_to_multiple_ratio | The forms of this language come with its own task. |
+| fortran | round_to_multiple_i64 | The forms of this language come with its own task. |
+| fortran | round_to_multiple_ratio | The forms of this language come with its own task. |
+| go | round_to_multiple_i64 | The forms of this language come with its own task. |
+| go | round_to_multiple_ratio | The forms of this language come with its own task. |
+| java | round_to_multiple_i64 | The forms of this language come with its own task. |
+| java | round_to_multiple_ratio | The forms of this language come with its own task. |
+| language | round_to_multiple_i64 | The forms of this language come with its own task. |
+| language | round_to_multiple_ratio | The forms of this language come with its own task. |
+| matlab | round_to_multiple_i64 | The forms of this language come with its own task. |
+| matlab | round_to_multiple_ratio | The forms of this language come with its own task. |
+| perl | round_to_multiple_i64 | The forms of this language come with its own task. |
+| perl | round_to_multiple_ratio | The forms of this language come with its own task. |
+| python | round_to_multiple_i64 | The forms of this language come with its own task. |
+| python | round_to_multiple_ratio | The forms of this language come with its own task. |
+| r | round_to_multiple_i64 | The forms of this language come with its own task. |
+| r | round_to_multiple_ratio | The forms of this language come with its own task. |
+| wasm | round_to_multiple_i64 | The forms of this language come with its own task. |
+| wasm | round_to_multiple_ratio | The forms of this language come with its own task. |

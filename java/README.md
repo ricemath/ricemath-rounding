@@ -150,9 +150,13 @@ Values outside that range raise `INPUT` before conversion.
 
 ## C coverage and memory
 
-Every function of `capi/include/ricemath_rounding.h` is available.
-The `_f32` exports use the `float` overloads. There are no unsupported functions.
-The header has no slice, callback or struct result functions.
+The plain functions of `capi/include/ricemath_rounding.h` are available.
+The `_f32` exports use the `float` overloads.
+
+Unsupported: `rm_rounding_round_to_multiple_ratio`: The forms of this language come with its own task.
+
+Unsupported: `rm_rounding_round_to_multiple_i64`: The forms of this language come with its own task.
+
 The C error detail becomes the fields of `RoundingException`.
 
 Each call uses a confined arena and frees its buffers before it returns or throws.

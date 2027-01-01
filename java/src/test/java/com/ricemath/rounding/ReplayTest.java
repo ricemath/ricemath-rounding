@@ -14,11 +14,15 @@ public final class ReplayTest {
     private ReplayTest() { }
 
     /** Run coverage, fixtures, errors, and four concurrent callers.
-     * @param args unused
+     * @param args optional --coverage-only to check the header and page without loading native code
      * @throws Exception if a check fails
      */
     public static void main(String[] args) throws Exception {
         coverage();
+        if (args.length == 1 && args[0].equals("--coverage-only")) {
+            System.out.println("Java PASS: coverage");
+            return;
+        }
         List<String> rows = Files.readAllLines(Path.of("tests/fixtures/values.tsv"));
         long start = System.nanoTime();
         for (String row : rows.subList(2, rows.size())) {
@@ -71,6 +75,7 @@ public final class ReplayTest {
                 Rounding.class.getMethod(name.toString(), parameters);
             } catch (NoSuchMethodException missing) {
                 check(page.contains("Unsupported: `rm_rounding_" + export + "`: "), export);
+                continue;
             }
             check(page.contains("`" + name + "("), "page missing " + name);
         }

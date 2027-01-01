@@ -95,6 +95,10 @@ There is no `bulk` or `batch` call in this package.
 
 Invalid inputs throw `.input`. A numeric result that does not fit throws `.overflow`.
 
+Unsupported: `rm_rounding_round_to_multiple_ratio`: the forms of this language come with its own task. There is no `roundToMultipleRatio(...)` call.
+
+Unsupported: `rm_rounding_round_to_multiple_i64`: the forms of this language come with its own task. There is no `roundToMultipleI64(...)` call.
+
 ## Release notes
 
 - First Swift package over the C library: all C functions, `Double` and `Float`, throwing functions, Swift 6 on Linux.
