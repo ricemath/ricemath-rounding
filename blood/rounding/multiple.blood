@@ -171,7 +171,9 @@ priv fn multiple_text(a: Parts, s: Parts, negative: bool, mode: Mode, reading: R
         }
     }
     while at < 1900 && tmp[at] == 48 { at += 1 }
-    let out = ""
+    // Reserve digits, exponent marker and signed exponent before appending.
+    let digits = if at == 1900 { 1u64 } else { 1900 - at }
+    let out = std.text.with_capacity(digits + 1 + std.text.i64_len(shift.to_i64()))
     if at == 1900 { out.push("0") }
     else { for i in at..1900 { out.push(std.text.from_scalar(tmp[i].to_u32())) } }
     out.push("e${shift}")
