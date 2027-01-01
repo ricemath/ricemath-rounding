@@ -85,3 +85,14 @@ priv fn division_edges() fails { Error } {
     assert divide_rounded(-5, 2, .Floor)? == -3
 }
 test "division modes signed limits and errors" { assert (try division_edges()).is_ok() }
+
+// The profiled multiple conversion must reserve its exact text storage once.
+@budget(max_heap_allocs: 1)
+priv fn multiple_allocation_budget() fails { Error } {
+    let value = round_to_multiple(0.3f64.black_box(), 0.05, .HalfEven, .Exact)?
+    assert value.to_bits() == (0.3f64).to_bits()
+}
+
+test "multiple conversion allocates at most once" {
+    assert (try multiple_allocation_budget()).is_ok()
+}
