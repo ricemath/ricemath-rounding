@@ -22,6 +22,8 @@ test('native manifests and source enforcement', () => {
       ...['blood/bench/package.blood'].flatMap(file => [
         [file, s => s.replace('caps: []', 'caps: [], ffi: []')],
         [file, s => s.replace('ricemath_rounding', 'foreign_c_library')],
+        [file, s => s.replace('caps: []', 'caps: [], link: ["libforeign.so"]')],
+        [file, s => s.replace('caps: []', 'caps: [], link: ["libforeign_rust.a"]')],
       ]),
       ['blood/bench/bench.blood', s => `${s}\nextern service Foreign {}\n`],
       ['blood/check/package.blood', s => s.replace('name: "check",', 'name: "check", ffi: [],')],
@@ -130,9 +132,19 @@ test('benchmark coverage uses fixed inputs and returns live results', () => {
   const source = readFileSync('blood/bench/bench.blood', 'utf8');
   assert.ok(names.length <= 40);
   assert.deepEqual([...source.matchAll(/^pub fn bench_(\w+)\(mut b: std\.perf\.Bencher\) -> u64/gm)].map(m => m[1]).sort(), names.sort());
+  const reference = readFileSync('examples/blood_table.rs', 'utf8');
+  assert.match(reference, /\("0\.3", "0\.05"\)/);
+  assert.match(reference, /\(7, 2\)/);
   for (const name of names) {
+    if (!name.startsWith('round_to_multiple') && name !== 'divide_rounded') {
+      const base = name.replace(/_f32$/, '');
+      const inputs = reference.split(`        "${base}",`)[1].split('    ),')[0];
+      assert.ok(inputs.includes('"2.675"'));
+      assert.match(inputs, /\b2\b/);
+    }
     const body = source.split(`pub fn bench_${name}(`)[1].split('\n}\n')[0];
     assert.ok(body.includes(`ricemath_rounding.${name}(`));
+    assert.ok(body.includes(name === 'divide_rounded' ? '7i64.black_box(), 2' : name.startsWith('round_to_multiple') ? '0.3' : '2.675'));
     assert.match(body, /while b\.step\(\)/);
     assert.match(body, /black_box\(\)/);
     assert.match(body, /\n    acc\n?$/);
