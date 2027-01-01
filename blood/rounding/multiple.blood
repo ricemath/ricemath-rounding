@@ -48,15 +48,18 @@ fn Big.mul_u64(mut b: Big, factor: u64) -> bool {
     }
     carry.lo == 0 && carry.hi == 0
 }
-fn Big.mul_pow(mut b: Big, base: u64, count: u64) -> bool {
+fn Big.mul_pow(mut b: Big, base: u64, count: u64) fails { Error } {
     let step: u64 = if base == 5 { 13 } else { 9 }
     let chunk: u64 = 1
     for _ in 0..step { chunk *= base }
     let left = count
-    while left >= step { if !b.mul_u64(chunk) { return false }; left -= step }
+    while left >= step {
+        if !b.mul_u64(chunk) { fail Error.Overflow { function: "round_to_multiple" } }
+        left -= step
+    }
     let tail: u64 = 1
     for _ in 0..left { tail *= base }
-    b.mul_u64(tail)
+    if !b.mul_u64(tail) { fail Error.Overflow { function: "round_to_multiple" } }
 }
 fn Big.add_one(mut b: Big) -> bool {
     for i in 0..192 {
@@ -141,10 +144,11 @@ priv fn multiple_text(a: Parts, s: Parts, negative: bool, mode: Mode, reading: R
     let bottom = Big.of(s.mantissa)
     let gap = a.exponent - s.exponent
     let count = (if gap < 0 { -gap } else { gap }).to_u64()
-    let ok = if reading == .Exact {
-        if gap >= 0 { top.shl(count) } else { bottom.shl(count) }
-    } else { if gap >= 0 { top.mul_pow(10, count) } else { bottom.mul_pow(10, count) } }
-    if !ok { fail overflow }
+    if reading == .Exact {
+        let ok = if gap >= 0 { top.shl(count) } else { bottom.shl(count) }
+        if !ok { fail overflow }
+    } else if gap >= 0 { top.mul_pow(10, count)? }
+    else { bottom.mul_pow(10, count)? }
     let k = bottom.top() + 1
     let (quotient, rest) = top.divmod(bottom, k)
     let zero = rest.top() == 0
@@ -157,7 +161,7 @@ priv fn multiple_text(a: Parts, s: Parts, negative: bool, mode: Mode, reading: R
     let shift = s.exponent
     if reading == .Exact {
         if shift >= 0 { if !quotient.shl(shift.to_u64()) { fail overflow }; shift = 0 }
-        else { if !quotient.mul_pow(5, (-shift).to_u64()) { fail overflow } }
+        else { quotient.mul_pow(5, (-shift).to_u64())? }
     }
     let tmp: [u8; 1900] = [48; 1900]
     let at: u64 = 1900
