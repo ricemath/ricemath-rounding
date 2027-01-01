@@ -19,9 +19,12 @@ test("packaged README examples show each number form and its output", () => {
 });
 
 test("Excel coverage accounts for forms that cells cannot carry", () => {
+  const env = { ...process.env, RICEMATH_ROUNDING_WASM: new URL("../../" + binary, import.meta.url).pathname };
+  // A child test runner must not inherit the parent runner's worker context.
+  delete env.NODE_TEST_CONTEXT;
   const output = execFileSync(process.execPath, ["--experimental-strip-types", "--test", "excel/tests/replay.test.ts", "excel/tests/dispatch.test.ts", "excel/tests/docs.test.ts"], {
     encoding: "utf8",
-    env: { ...process.env, RICEMATH_ROUNDING_WASM: new URL("../../" + binary, import.meta.url).pathname },
+    env,
   });
   assert.match(output, /# fail 0/);
   console.log(output.trimEnd());

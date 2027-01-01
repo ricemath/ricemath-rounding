@@ -70,3 +70,14 @@ test("F32 rejects a value above its range and keeps array shapes", () => {
     assert.equal(result[0], Math.fround(1.3));
   }
 });
+
+
+test("I64 validates both signed 64-bit inputs without loss", () => {
+  const call = (x, step = 1n) => r.roundToMultipleI64(x, step, "halfEven", "exact");
+  for (const invalid of [2n ** 53n + 1n, -(2n ** 53n + 1n), 2n ** 63n, -(2n ** 63n) - 1n, 1]) {
+    assert.throws(() => call(invalid), r.RoundingError);
+    assert.throws(() => call(1n, invalid), r.RoundingError);
+  }
+  assert.throws(() => call(1n, 0n), r.RoundingError);
+  assert.equal(call(-15n, 2n), r.roundToMultiple(-15, 2, "halfEven", "exact"));
+});
