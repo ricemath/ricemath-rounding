@@ -16,7 +16,7 @@ priv fn zeros<W: Write>(mut out: W, count: u64) fails { Error } {
 priv fn digits<W: Write>(mut out: W, d: Digits, from: u64, to: u64, width: u64) fails { Error } {
     let end = std.num.min(to, d.len)
     let text = ""
-    if from <= end { for i in from..end { text.push_byte(d.text[i]) } }
+    if from <= end { for i in from..end { text.push(std.text.from_scalar(d.text[i].to_u32())) } }
     out.write_str(text) catch { _ => { fail Error.Write } }
     zeros(mut out, if width > text.len() { width - text.len() } else { 0 })?
 }

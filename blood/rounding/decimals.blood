@@ -51,7 +51,7 @@ priv fn exact_text(mantissa: u64, exponent: i32) -> str {
     while i > 0 {
         i -= 1
         let digit: u8 = if i < n { a[i] + 48 } else { 48 }
-        out.push_byte(digit)
+        out.push(std.text.from_scalar(digit.to_u32()))
         if fraction > 0 && i == fraction { out.push(".") }
     }
     out
@@ -142,7 +142,7 @@ fn Digits.round_text(mut d: Digits, negative: bool, cut: Option<u64>, exponent: 
     if increments(mode, negative, odd, half, zero) { d.increment(count) }
     d.len = count
     let s = ""
-    for i in 0..d.len { s.push_byte(d.text[i]) }
+    for i in 0..d.len { s.push(std.text.from_scalar(d.text[i].to_u32())) }
     s.push("e${exponent}")
     s
 }

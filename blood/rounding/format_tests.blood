@@ -105,6 +105,7 @@ priv fn format_edges_f32() fails { Error } {
 }
 test "format edge and error cases f32" { assert (try format_edges_f32()).is_ok() }
 
+@derive(Copy)
 priv struct Failing {}
 impl Write for Failing {
     fn write_str(mut out: Failing, text: str) fails { Error } { fail .Write }
