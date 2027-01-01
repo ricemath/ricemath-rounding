@@ -53,8 +53,8 @@ struct Table {
     keys: BTreeSet<String>,
 }
 impl Table {
-    fn row(&mut self, out: &mut impl Write, key: String, result: &str) -> io::Result<()> {
-        if self.keys.insert(key.clone()) {
+    fn row(&mut self, out: &mut impl Write, key: &str, result: &str) -> io::Result<()> {
+        if self.keys.insert(key.to_owned()) {
             writeln!(out, "{key}\t{result}")?;
         }
         Ok(())
@@ -102,7 +102,11 @@ impl Table {
                 result.map(|()| text)
             }
         };
-        self.row(out, format!("{key}\t0"), &result.unwrap_or_else(error_name))?;
+        self.row(
+            out,
+            &format!("{key}\t0"),
+            &result.unwrap_or_else(error_name),
+        )?;
         if function.starts_with("write_") {
             let result = if function == "write_fixed" {
                 write_fixed(x, u32::try_from(precision)?, mode, reading, &mut Failing)
@@ -112,7 +116,7 @@ impl Table {
             self.row(
                 out,
                 format!("{key}\t1"),
-                &result.map(|()| String::new()).unwrap_or_else(error_name),
+                &result.map_or_else(error_name, |()| String::new()),
             )?;
         }
         Ok(())
@@ -298,7 +302,7 @@ const INPUTS: &[(&str, &[&str], &[i64])] = &[
             "inf",
         ],
         &[
-            -2147483648,
+            -2_147_483_648,
             -1101,
             -1100,
             -309,
@@ -313,7 +317,7 @@ const INPUTS: &[(&str, &[&str], &[i64])] = &[
             324,
             1100,
             1101,
-            2147483647,
+            2_147_483_647,
         ],
     ),
     (
@@ -378,7 +382,20 @@ const INPUTS: &[(&str, &[&str], &[i64])] = &[
             "inf",
         ],
         &[
-            0, 1, 2, 3, 6, 7, 15, 17, 309, 1000, 1074, 1100, 1400, 4294967295,
+            0,
+            1,
+            2,
+            3,
+            6,
+            7,
+            15,
+            17,
+            309,
+            1000,
+            1074,
+            1100,
+            1400,
+            4_294_967_295,
         ],
     ),
     (
@@ -423,7 +440,7 @@ const INPUTS: &[(&str, &[&str], &[i64])] = &[
             "NaN",
             "inf",
         ],
-        &[0, 1, 2, 3, 17, 1100, 1101, 4294967295],
+        &[0, 1, 2, 3, 17, 1100, 1101, 4_294_967_295],
     ),
     (
         "write_scientific",
@@ -467,6 +484,6 @@ const INPUTS: &[(&str, &[&str], &[i64])] = &[
             "NaN",
             "inf",
         ],
-        &[0, 1, 2, 3, 17, 1100, 1101, 4294967295],
+        &[0, 1, 2, 3, 17, 1100, 1101, 4_294_967_295],
     ),
 ];
