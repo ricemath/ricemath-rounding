@@ -75,7 +75,11 @@ function same(got: unknown, want: unknown, label: string): void {
 await test("every f64 member of the wrapper has a custom function", (): void => {
   const members = Object.keys(wrapper).filter(
     (k) =>
-      typeof wrap[k] === "function" && !k.endsWith("F32") && k !== "init" && k !== "RoundingError",
+      // Excel cells carry double values; ratio objects and bigint inputs need a separate cell API.
+      typeof wrap[k] === "function" &&
+      !/(F32|Ratio|I64)$/.test(k) &&
+      k !== "init" &&
+      k !== "RoundingError",
   );
   assert.ok(members.length > 0);
   for (const member of members) {
