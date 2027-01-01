@@ -11,6 +11,13 @@ fn pure_python_batch_contracts() -> Result<(), Box<dyn core::error::Error>> {
             "python/pyrmathrounding/_buffers.py",
             "python-pure/pyrmathrounding_pure/_buffers.py",
         ],
+        vec![
+            "-c",
+            "import pathlib, sys; sys.path.insert(0, 'python-pure'); \
+             from pyrmathrounding_pure._buffers import doubles; \
+             assert pathlib.Path(doubles.__code__.co_filename).resolve() == \
+             pathlib.Path('python/pyrmathrounding/_buffers.py').resolve()",
+        ],
         vec!["python-pure/tests/test_pure.py"],
         vec!["python-pure/tests/test_batch.py"],
     ] {
