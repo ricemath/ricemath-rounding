@@ -20,6 +20,7 @@ import pyrmathrounding as r
 class NumberForms(unittest.TestCase):
     def test_table_coverage_and_examples(self) -> None:
         page = (ROOT / "python/README.md").read_text()
+        types_page = page.split("## Number types\n", 1)[1].split("\n## ", 1)[0]
         with (ROOT / "docs/number-forms.tsv").open() as source:
             rows = list(csv.DictReader(source, delimiter="\t"))
         for row in rows:
@@ -39,7 +40,9 @@ class NumberForms(unittest.TestCase):
                     if row[form] == "-":
                         self.assertFalse(hasattr(r, name + suffix))
                         if form != "f32":
-                            self.assertIn(f"`{name}`", page)
+                            self.assertIn(f"`{name}`", types_page)
+                            self.assertIn("no ratio or integer form", types_page)
+                            self.assertIn("accept only floating point real inputs", types_page)
                         continue
                     fn = getattr(r, name + suffix) if form == "f32" else getattr(r, name)
                     if form == "f32":
@@ -55,10 +58,6 @@ class NumberForms(unittest.TestCase):
                         got = fn(Fraction(parts[0]), Fraction(parts[1]), mode, reading)
                         self.assertIsInstance(got, Fraction)
                         self.assertEqual(got, Fraction(plain))
-                        self.assertEqual(
-                            getattr(r, name)(Fraction(parts[0]), Fraction(parts[1]), mode, reading),
-                            got,
-                        )
                     else:
                         # Scale this table example to integral inputs.
                         scale = math.lcm(
@@ -66,9 +65,6 @@ class NumberForms(unittest.TestCase):
                         )
                         a, b = int(Fraction(parts[0]) * scale), int(Fraction(parts[1]) * scale)
                         self.assertEqual(fn(a, b, mode, reading), Fraction(plain) * scale)
-                        self.assertEqual(
-                            getattr(r, name)(a, b, mode, reading), Fraction(plain) * scale
-                        )
 
     def test_unrepresentable_integer(self) -> None:
         big = 2**53 + 1
