@@ -96,3 +96,11 @@ priv fn multiple_allocation_budget() fails { Error } {
 test "multiple conversion allocates at most once" {
     assert (try multiple_allocation_budget()).is_ok()
 }
+
+// Private power scaling must expose capacity failures through Blood effects.
+test "multiple power scaling propagates overflow" {
+    let number = Big.of(1)
+    assert (try Big.mul_pow(mut number, 5, 0)).is_ok()
+    assert Big.top(number) == 1
+    assert (try Big.mul_pow(mut number, 5, 3000)).err() == .Some(Error.Overflow { function: "round_to_multiple" })
+}
