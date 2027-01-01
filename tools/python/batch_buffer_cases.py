@@ -15,6 +15,7 @@ class BufferCases:
     batch: ClassVar[Callable[..., Any]]
 
     def test_strided_aliases_and_bad_buffers(self) -> None:
+        """Check strided, ctypes, and rejected input buffers with both adapters."""
         case = cast("unittest.TestCase", self)
         values = array("d", [1.25, 42.0, 2.5, 42.0])
         self.batch(

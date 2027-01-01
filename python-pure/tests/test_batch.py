@@ -12,8 +12,8 @@ sys.path.insert(0, str(ROOT / "python-pure"))
 
 import pyrmathrounding_pure as r
 
-sys.path.insert(0, str(ROOT / "python/tests"))
-from batch_buffer_cases import BufferCases
+sys.path.insert(0, str(ROOT))
+from tools.python.batch_buffer_cases import BufferCases
 
 
 class BatchTests(BufferCases, unittest.TestCase):

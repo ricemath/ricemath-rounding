@@ -15,8 +15,8 @@ import pyrmathrounding as r
 from pyrmathrounding._batch import DoubleSlice, IntSlice
 from pyrmathrounding._lib import LIB, Detail
 
-sys.path.insert(0, str(ROOT / "python/tests"))
-from batch_buffer_cases import BufferCases
+sys.path.insert(0, str(ROOT))
+from tools.python.batch_buffer_cases import BufferCases
 
 
 class BatchTests(BufferCases, unittest.TestCase):
