@@ -121,11 +121,11 @@ class NumberForms(unittest.TestCase):
                     got, Fraction(r.round_to_multiple(float(x), float(step), mode, reading))
                 )
                 self.assertIsInstance(got, Fraction)
-        for x, step in ((Fraction(2**53 + 1), 1), (1, Fraction(2**53 + 1))):
+        for large_x, large_step in ((Fraction(2**53 + 1), 1), (1, Fraction(2**53 + 1))):
             with self.assertRaises(r.RoundingError):
-                r.round_to_multiple(x, step)
-        for x, step in ((-0.0, 1.0), (0.0, 1.0)):
-            self.assertEqual(math.copysign(1, r.round_to_multiple(x, step)), math.copysign(1, x))
+                r.round_to_multiple(large_x, large_step)
+        for zero in (-0.0, 0.0):
+            self.assertEqual(math.copysign(1, r.round_to_multiple(zero, 1.0)), math.copysign(1, zero))
 
     def test_no_numpy_import(self) -> None:
         script = """
