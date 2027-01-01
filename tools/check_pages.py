@@ -31,8 +31,10 @@ FOLDERS = {
     "php": ("php/README.md",),
     "swift": ("swift/README.md",),
     "vb": ("vb/README.md",),
+    "blood": ("blood/README.md",),
 }
 LANGUAGE_PAGES = ("kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md")
+BLOOD_PARTS = ("pre-alpha", "Blood 0.0.25 only", "blood pkg add")
 PREPARING = "<!-- package: in preparation -->"
 FUNCTION_TEXT = re.compile(r"round_?decimals", re.IGNORECASE)
 PARTS = ("**Languages:**", "justanyone.com", "LICENSE-MIT", "LICENSE-APACHE")
@@ -45,6 +47,10 @@ def faults(label: str, text: str) -> list[str]:
     out += [f"{label}: not for a user page: {m}" for m in sorted(set(BANNED.findall(text)))]
     if not label.startswith("docs/pages/") and "\n## Release notes" not in text:
         out.append(f"{label}: missing: ## Release notes")
+    if label == "blood/README.md":
+        out += [f"{label}: missing: {part}" for part in BLOOD_PARTS if part not in text]
+        if not re.search(r"^Not in this language:", text, re.MULTILINE):
+            out.append(f"{label}: missing: the line Not in this language:")
     if label in LANGUAGE_PAGES and PREPARING not in text and not FUNCTION_TEXT.search(text):
         out.append(f"{label}: missing: the function texts")
     return out

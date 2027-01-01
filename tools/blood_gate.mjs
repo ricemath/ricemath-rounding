@@ -59,7 +59,7 @@ export function validate(root) {
       throw new Error(`${file}: native package contract differs from ${expected}`);
     }
   };
-  exact(workspace, 'Workspace { members: ["rounding", "check"], toolchain: "0.0.25" }');
+  exact(workspace, 'Workspace { members: ["rounding", "check", "example"], toolchain: "0.0.25" }');
   exact(library, `Package { name: "ricemath_rounding", version: "${version}", caps: [] }`);
   let count = 0;
   for (const path of files(join(root, 'blood'))) {
@@ -78,6 +78,41 @@ export function validate(root) {
   }
   if (!count) throw new Error('blood/: no declared tests');
   return count;
+}
+
+// Public names of the Rust library that neither the package nor the page line "Not in this language:" covers.
+export function missingNames(root) {
+  const read = file => readFileSync(join(root, file), 'utf8');
+  const lib = read('src/lib.rs');
+  const rust = new Set();
+  for (const m of lib.matchAll(/^pub use [^;{]*\{([^}]*)\};/gm)) m[1].split(',').map(n => n.trim()).filter(Boolean).forEach(n => rust.add(n));
+  for (const m of lib.matchAll(/^pub use [\w:]+::(\w+);/gm)) rust.add(m[1]);
+  for (const name of readdirSync(join(root, 'src/generated'))) {
+    for (const m of read(`src/generated/${name}`).matchAll(/^pub (?:const )?fn (\w+)/gm)) rust.add(m[1]);
+  }
+  const have = new Set();
+  const ported = new Set();
+  for (const path of files(join(root, 'blood/rounding'))) {
+    if (!path.endsWith('.blood') || path.endsWith('_tests.blood')) continue;
+    const text = readFileSync(path, 'utf8');
+    for (const m of text.matchAll(/^pub (?:fn|const|enum|struct|trait|type) (\w+)/gm)) have.add(m[1]);
+    for (const m of text.matchAll(/^\/\/ Not ported: (\w+):/gm)) ported.add(m[1]);
+  }
+  const line = /^Not in this language:.*$/m.exec(read('blood/README.md'))?.[0] ?? '';
+  const named = name => new RegExp(`(?<![A-Za-z0-9_])${name}(?![A-Za-z0-9_])`).test(line);
+  const missing = [...rust].filter(n => !have.has(n) && !named(n));
+  for (const n of ported) if (!named(n)) missing.push(n);
+  return missing.sort();
+}
+
+// The example program must equal the program of the page; the page output must equal the run output.
+export function pageExample(root) {
+  const page = readFileSync(join(root, 'blood/README.md'), 'utf8');
+  const part = /\n## Example\n[\s\S]*?```blood\n([\s\S]*?)```[\s\S]*?```text\n([\s\S]*?)```/.exec(page);
+  if (!part) throw new Error('blood/README.md: no example code block with its output block');
+  const source = readFileSync(join(root, 'blood/example/main.blood'), 'utf8');
+  if (part[1].trim() !== source.trim()) throw new Error('blood/README.md: the example code differs from blood/example/main.blood');
+  return part[2];
 }
 
 export function testSummary(output, count) {
@@ -111,6 +146,9 @@ function requireSuccess(result) {
 
 function run(root) {
   const count = validate(root);
+  const gaps = missingNames(root);
+  if (gaps.length) throw new Error(`Blood: public names with no Blood twin and not on the line "Not in this language:": ${gaps.join(', ')}`);
+  const expectedOutput = pageExample(root);
   const target = join(root, 'target/blood');
   rmSync(target, { recursive: true, force: true });
   mkdirSync(target, { recursive: true });
@@ -125,6 +163,11 @@ function run(root) {
   requireSuccess(limited('blood', 'check'));
   testSummary(requireSuccess(limited('blood', 'test')), count);
   requireSuccess(limited('blood', 'lint'));
+  const demo = join(target, 'example');
+  requireSuccess(limited('blood', 'build', 'example.main', '-o', demo));
+  const shown = limited(demo);
+  if (shown.status !== 0 || shown.stdout !== expectedOutput) throw new Error(`Blood example output differs from blood/README.md: ${shown.text}`);
+  process.stdout.write('Blood example matches blood/README.md\n');
   const binary = join(target, 'replay');
   requireSuccess(limited('blood', 'build', 'check.main', '-o', binary));
   const replay = requireSuccess(limited(binary, '../table.tsv'));

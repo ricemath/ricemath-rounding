@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { spawnSync } from 'node:child_process';
-import { validate, testSummary, corruptions } from './blood_gate.mjs';
+import { validate, testSummary, corruptions, missingNames, pageExample } from './blood_gate.mjs';
 
 test('native manifests and source enforcement', () => {
   const root = mkdtempSync(join(tmpdir(), 'blood-native-'));
@@ -14,7 +14,7 @@ test('native manifests and source enforcement', () => {
     cpSync('Cargo.toml', join(root, 'Cargo.toml'));
     assert.ok(validate(root) > 0);
     const cases = [
-      ['blood/workspace.blood', s => s.replace('"rounding", "check"', '"check", "rounding"')],
+      ['blood/workspace.blood', s => s.replace('"rounding", "check", "example"', '"check", "rounding", "example"')],
       ['blood/workspace.blood', s => s.replace(', toolchain: "0.0.25"', '')],
       ['blood/rounding/package.blood', s => s.replace('0.1.0', '9.9.9')],
       ['blood/rounding/package.blood', s => s.replace('caps: []', 'caps: [.Fs]')],
@@ -95,4 +95,24 @@ test('Blood is after language tests and before page checks', () => {
   assert.ok(!bugs.includes('<!-- user-page -->'));
   const ignore = readFileSync('.gitignore', 'utf8');
   assert.ok(ignore.includes('/blood/.blood/\n') && ignore.includes('/blood/*/.blood/\n'));
+});
+
+test('public names and the page example are checked', () => {
+  const root = mkdtempSync(join(tmpdir(), 'blood-names-'));
+  try {
+    cpSync('blood', join(root, 'blood'), { recursive: true, filter: p => !p.split('/').includes('.blood') });
+    cpSync('src', join(root, 'src'), { recursive: true });
+    assert.deepEqual(missingNames(root), []);
+    assert.ok(pageExample(root).length > 0);
+    const page = join(root, 'blood/README.md');
+    const clean = readFileSync(page, 'utf8');
+    writeFileSync(page, clean.replace('round_to_multiple_ratio', 'x'));
+    assert.deepEqual(missingNames(root), ['round_to_multiple_ratio']);
+    writeFileSync(page, clean.replace('let a =', 'let b ='));
+    assert.throws(() => pageExample(root), /differs/);
+    writeFileSync(page, clean);
+    const file = join(root, 'blood/rounding/error.blood');
+    writeFileSync(file, `// Not ported: ghost: reason\n${readFileSync(file, 'utf8')}`);
+    assert.deepEqual(missingNames(root), ['ghost']);
+  } finally { rmSync(root, { recursive: true, force: true }); }
 });
