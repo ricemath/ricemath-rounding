@@ -1,3 +1,197 @@
 namespace check
 
-pub fn main() {}
+priv enum Bad { Table }
+
+priv fn number(text: str) -> u64 fails { Bad } {
+    std.num.parse_u64(text) catch { _ => { fail Bad.Table } }
+}
+
+priv fn hex(text: str, width: u64) -> u64 fails { Bad } {
+    if text.len() != width { fail .Table }
+    let value: u64 = 0
+    for c in text.chars() {
+        let digit = if c >= 48 && c <= 57 { c - 48 }
+            else if c >= 97 && c <= 102 { c - 87 } else { fail Bad.Table }
+        value = value * 16 + digit.to_u64()
+    }
+    value
+}
+
+priv fn encoded(value: u64, width: u64) -> str {
+    let digits = "0123456789abcdef"
+    let text = ""
+    let i = width
+    while i > 0 {
+        i -= 1
+        let digit = ((value >> (i * 4)) & 15)
+        text.push(digits[digit..digit + 1])
+    }
+    text
+}
+
+priv fn mode(text: str) -> ricemath_rounding.Mode fails { Bad } {
+    match text {
+        "0" => .HalfEven, "1" => .HalfUp, "2" => .HalfDown, "3" => .Up,
+        "4" => .Down, "5" => .Ceiling, "6" => .Floor, _ => { fail Bad.Table }
+    }
+}
+
+priv fn reading(text: str) -> ricemath_rounding.Reading fails { Bad } {
+    match text { "0" => .Exact, "1" => .Shortest, _ => { fail Bad.Table } }
+}
+
+priv fn error_name(error: ricemath_rounding.Error) -> str {
+    match error {
+        .InvalidInput { .. } => "InvalidInput", .Length { .. } => "Length",
+        .Overflow { .. } => "Overflow", .Write => "Write"
+    }
+}
+
+priv struct Failing {}
+impl ricemath_rounding.Write for Failing {
+    fn write_str(mut out: Failing, text: str) fails { ricemath_rounding.Error } {
+        fail ricemath_rounding.Error.Write
+    }
+}
+
+priv fn error_row(fields: Vec<str>) -> str fails { Bad } {
+    if fields[4] != "0" || fields[5] != "0" { fail .Table }
+    let error: ricemath_rounding.Error = match fields[1] {
+        "InvalidInput" => .InvalidInput { name: fields[2], reason: fields[3] },
+        "Length" => {
+            let pair = fields[3].split(",")
+            if pair.len() != 2 { fail Bad.Table }
+            ricemath_rounding.Error.Length { name: fields[2], expected: number(pair[0])?, found: number(pair[1])? }
+        },
+        "Overflow" => {
+            if fields[3] != "-" { fail Bad.Table }
+            ricemath_rounding.Error.Overflow { function: fields[2] }
+        },
+        "Write" => {
+            if fields[2] != "-" || fields[3] != "-" { fail Bad.Table }
+            ricemath_rounding.Error.Write
+        },
+        _ => { fail Bad.Table }
+    }
+    std.text.show(error)
+}
+
+// Parse only inputs here. Expected results are supplied exclusively by Rust.
+priv fn replay_row(line: str) -> str fails { Bad } {
+    let fields = line.split("\t")
+    if fields.len() != 7 { fail .Table }
+    if fields[0] == "Error" { return error_row(fields)? }
+    let m = mode(fields[3])?
+    let r = reading(fields[4])?
+    let p = std.num.parse_i64(fields[2]) catch { _ => { fail Bad.Table } }
+    let decimal = fields[0] == "round_decimals" || fields[0] == "round_decimals_f32"
+    if decimal {
+        if p < -2147483648 || p > 2147483647 { fail .Table }
+    } else { if p < 0 || p > 4294967295 { fail .Table } }
+    let single = fields[0].ends_with("_f32")
+    let bits = hex(fields[1], if single { 8 } else { 16 })?
+    if fields[5] != "0" && fields[5] != "1" { fail .Table }
+    if !fields[0].starts_with("write_") && fields[5] != "0" { fail .Table }
+    let out = ""
+    let bad = Failing {}
+    if single {
+        let x = std.f32.from_bits(bits.to_u32())
+        match fields[0] {
+            "round_decimals_f32" => {
+                let result = ricemath_rounding.round_decimals_f32(x, p.to_i32(), m, r) catch { e => { return error_name(e) } }
+                return encoded(result.to_bits().to_u64(), 8)
+            },
+            "round_significant_f32" => {
+                let result = ricemath_rounding.round_significant_f32(x, p.to_u32(), m, r) catch { e => { return error_name(e) } }
+                return encoded(result.to_bits().to_u64(), 8)
+            },
+            "write_fixed_f32" => {
+                if fields[5] == "1" { ricemath_rounding.write_fixed_f32(x, p.to_u32(), m, r, mut bad) catch { e => { return error_name(e) } } }
+                else { ricemath_rounding.write_fixed_f32(x, p.to_u32(), m, r, mut out) catch { e => { return error_name(e) } } }
+            },
+            "write_scientific_f32" => {
+                if fields[5] == "1" { ricemath_rounding.write_scientific_f32(x, p.to_u32(), m, r, mut bad) catch { e => { return error_name(e) } } }
+                else { ricemath_rounding.write_scientific_f32(x, p.to_u32(), m, r, mut out) catch { e => { return error_name(e) } } }
+            },
+            _ => { fail Bad.Table }
+        }
+    } else {
+        let x = std.f64.from_bits(bits)
+        match fields[0] {
+            "round_decimals" => {
+                let result = ricemath_rounding.round_decimals(x, p.to_i32(), m, r) catch { e => { return error_name(e) } }
+                return encoded(result.to_bits(), 16)
+            },
+            "round_significant" => {
+                let result = ricemath_rounding.round_significant(x, p.to_u32(), m, r) catch { e => { return error_name(e) } }
+                return encoded(result.to_bits(), 16)
+            },
+            "write_fixed" => {
+                if fields[5] == "1" { ricemath_rounding.write_fixed(x, p.to_u32(), m, r, mut bad) catch { e => { return error_name(e) } } }
+                else { ricemath_rounding.write_fixed(x, p.to_u32(), m, r, mut out) catch { e => { return error_name(e) } } }
+            },
+            "write_scientific" => {
+                if fields[5] == "1" { ricemath_rounding.write_scientific(x, p.to_u32(), m, r, mut bad) catch { e => { return error_name(e) } } }
+                else { ricemath_rounding.write_scientific(x, p.to_u32(), m, r, mut out) catch { e => { return error_name(e) } } }
+            },
+            _ => { fail Bad.Table }
+        }
+    }
+    out
+}
+
+priv fn function_index(name: str) -> u64 fails { Bad } {
+    match name {
+        "round_decimals" => 0, "round_decimals_f32" => 1,
+        "round_significant" => 2, "round_significant_f32" => 3,
+        "write_fixed" => 4, "write_fixed_f32" => 5,
+        "write_scientific" => 6, "write_scientific_f32" => 7,
+        "Error" => 8, _ => { fail Bad.Table }
+    }
+}
+
+priv fn validate(text: str) -> u64 fails { Bad } {
+    if !text.ends_with("\n") { fail .Table }
+    let counts: [u64; 9] = [0; 9]
+    let seen = Set.new<str>()
+    let variants = Set.new<str>()
+    let count: u64 = 0
+    let ended = false
+    for line in text.lines() {
+        if ended { fail .Table }
+        let fields = line.split("\t")
+        if fields.len() == 2 && fields[0] == "table" {
+            if number(fields[1])? != count { fail .Table }
+            ended = true
+        } else {
+            if fields.len() != 7 { fail .Table }
+            let index = function_index(fields[0])?
+            let key = "${fields[0]}\t${fields[1]}\t${fields[2]}\t${fields[3]}\t${fields[4]}\t${fields[5]}"
+            if !seen.insert(key) { fail .Table }
+            if index == 8 && !variants.insert(fields[1]) { fail .Table }
+            let actual = replay_row(line)?
+            if actual != fields[6] { fail .Table }
+            counts[index] += 1
+            count += 1
+        }
+    }
+    if !ended || counts[8] != 4 { fail .Table }
+    for i in 0..8 { if counts[i] < 3 { fail .Table } }
+    count
+}
+
+/// Replay a Rust table. A mismatch prints the fixed final error line and fails.
+pub fn main() fails { std.sys.IoError, Bad } {
+    provide { std.sys.Host } {
+        let path = std.sys.Env.arg(0) ?? "../table.tsv"
+        let text = std.sys.Fs.read_text(path) catch { _ => {
+            std.sys.Stdio.write_out("ERROR: the Blood functions and the table cannot be read\n")?
+            fail Bad.Table
+        } }
+        let count = validate(text) catch { _ => {
+            std.sys.Stdio.write_out("ERROR: the Blood functions and the table differ\n")?
+            fail Bad.Table
+        } }
+        std.sys.Stdio.write_out("Compared ${count} lines\n")?
+    }
+}
