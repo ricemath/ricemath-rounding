@@ -1,3 +1,4 @@
 - Check C# coverage against each C export and require a page reason for unbound number forms.
 - Keep the MATLAB generator on bound forms and reject silent omissions of unknown exports.
 - Test C# coverage errors and MATLAB form selection from the C test suite.
+- Require a documented number form reason in R coverage instead of a fixed export count.

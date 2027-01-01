@@ -4,8 +4,20 @@ test_that("Given the header, every function has an R entry point", {
   header <- readLines(file.path(Sys.getenv("ROUNDING_REPO"), "capi/include/ricemath_rounding.h"))
   declarations <- grep("^int32_t rm_rounding_", header, value = TRUE)
   names <- sub("^int32_t rm_rounding_([a-z0-9_]+).*", "\\1", declarations)
-  expect_length(names, 11L)
-  expect_true(all(vapply(names, function(name) is.function(getExportedValue("ricemathrounding", name)), logical(1))))
+  expect_gt(length(names), 0L)
+  page <- readLines(file.path(Sys.getenv("ROUNDING_REPO"), "docs/language-coverage.md"))
+  for (name in names) {
+    bound <- name %in% getNamespaceExports("ricemathrounding")
+    if (!bound) {
+      expect_true(grepl("_(ratio|i64)$", name), info = name)
+      expect_true(sub("_(ratio|i64)$", "", name) %in% names, info = name)
+      reason <- paste0("| r | ", name,
+                       " | The forms of this language come with its own task. |")
+      expect_true(reason %in% page, info = name)
+    } else {
+      expect_true(is.function(getExportedValue("ricemathrounding", name)), info = name)
+    }
+  }
 })
 
 test_that("Given rejected input, calls raise an error and later calls work", {
