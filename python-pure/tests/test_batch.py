@@ -44,6 +44,7 @@ class BatchTests(BufferCases, unittest.TestCase):
                     self.assertEqual(out.tobytes(), expected.tobytes())
 
     def test_errors_and_lengths(self) -> None:
+        self.check_strided_aliases_and_bad_buffers()
         for name, good, bad in (
             ("round_decimals", 1, 1101),
             ("round_significant", 2, 0),

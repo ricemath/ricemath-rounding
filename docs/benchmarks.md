@@ -50,7 +50,9 @@ A length or null error leaves the result buffer unchanged.
 Both `pyrmathrounding` and `pyrmathrounding_pure` have the Rust batch names.
 The calls return `None`. The pure package uses its scalar functions for each row.
 It uses only the Python standard library. Its batch calls do not cross a C boundary.
-Each package has a regular `_buffers.py` module for buffer validation.
+The native package owns `_buffers.py`.
+`tools/python/gen_buffers.py --write` copies it into the pure package.
+The check rejects a stale copy. Both distributions remain self-contained.
 Shared buffer tests check the same rules in both packages.
 Pass one-dimensional double buffers for `x`, `step`, and `out`.
 Any object with that buffer form is valid. It needs no NumPy dependency.
