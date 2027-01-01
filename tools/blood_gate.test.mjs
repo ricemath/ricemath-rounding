@@ -138,7 +138,7 @@ test('benchmark coverage uses fixed inputs and returns live results', () => {
   for (const name of names) {
     if (!name.startsWith('round_to_multiple') && name !== 'divide_rounded') {
       const base = name.replace(/_f32$/, '');
-      const inputs = reference.split(`        "${base}",`)[1].split('    ),')[0];
+      const inputs = reference.split('const INPUTS:')[1].split(`        "${base}",`)[1].split('    ),')[0];
       assert.ok(inputs.includes('"2.675"'));
       assert.match(inputs, /\b2\b/);
     }
