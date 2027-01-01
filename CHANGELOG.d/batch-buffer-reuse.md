@@ -1,1 +1,1 @@
-- Reuse the canonical double-buffer validator in the pure package through generated code. Check all 17 public functions, including the three batch calls.
+- Reuse the canonical double-buffer validator in the pure package through generated code. Keep both distributions self-contained.
