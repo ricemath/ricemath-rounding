@@ -126,7 +126,7 @@ It fails in the same cases as `write_fixed`.
 
 ## What is missing
 
-Not in this language: no function is left out as not ported. The forms with the endings `_ratio`, `_i64`, `_u` and `_propagate` are not here, because they need the shared number types as a Blood package. These public names of the Rust library have no Blood twin: `round_to_multiple_ratio`, `round_decimals_u`, `round_significant_u`, `round_to_multiple_u`, `Float`, `ExactNumber`, `Fraction`, `Measured`, `Uncertain`, `UncertainError`, `PropagationError`.
+Not in this language: `round_decimals_batch`, `round_significant_batch`, `round_to_multiple_batch`, and `BatchError` have no Blood twin. This package has no batch API. Call the scalar functions for each row. The forms with the endings `_ratio`, `_i64`, `_u` and `_propagate` are not here, because they need the shared number types as a Blood package. These public names of the Rust library have no Blood twin: `round_to_multiple_ratio`, `round_decimals_u`, `round_significant_u`, `round_to_multiple_u`, `Float`, `ExactNumber`, `Fraction`, `Measured`, `Uncertain`, `UncertainError`, `PropagationError`.
 
 Faults of the Blood compiler that the package works around are in [COMPILER-BUGS.md](COMPILER-BUGS.md).
 
