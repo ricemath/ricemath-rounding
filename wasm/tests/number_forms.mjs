@@ -19,7 +19,7 @@ for (const line of table) {
     test(`${row.function} ${column}: table example and coverage`, () => {
       const form = name + suffix;
       if (!(form in r)) {
-        assert.ok(page.includes(`\`${form}\``), `missing form or reason: ${form}`);
+        assert.ok(page.split("\n").some((entry) => entry.startsWith("- `" + form + "`: ") && entry.length > form.length + 8), `missing form or reason: ${form}`);
         return;
       }
       assert.ok(types.includes(`const ${form}:`), `missing type: ${form}`);
@@ -52,6 +52,12 @@ test("rounded ratios reject inexact integers and invalid denominators", () => {
   assert.throws(() => call(2n ** 63n), r.RoundingError);
   assert.throws(() => call({ num: 1n, den: 2n ** 63n }), r.RoundingError);
   assert.equal(call(2n ** 53n), Number(2n ** 53n));
+  // The exact quotient is an integer; converting the numerator first loses it.
+  assert.equal(call({ num: 2n ** 53n + 1n, den: 3n }), Number((2n ** 53n + 1n) / 3n));
+  assert.equal(call({ num: -15n, den: -2n }), 7);
+  assert.throws(() => call({ num: 1, den: 2n }), r.RoundingError);
+  assert.throws(() => call(1), r.RoundingError);
+  assert.throws(() => r.roundToMultipleI64({ num: 1n, den: 2n }, 1n, "floor", "exact"), r.RoundingError);
   assert.equal(call(3n, { num: 1n, den: 2n }), 3);
   assert.equal(call({ num: 15n, den: 2n }), 7);
 });
