@@ -171,3 +171,35 @@ fn csharp_coverage_accepts_only_documented_omissions() {
         String::from_utf8_lossy(&checked.stderr)
     );
 }
+
+#[test]
+fn matlab_generator_omits_only_forms_with_a_plain_export() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+    let checked = Command::new("python3")
+        .args([
+            "-I",
+            "-c",
+            r#"
+import runpy
+from types import SimpleNamespace
+module = runpy.run_path('tools/matlab/gen_mex.py')
+parse = module['parse']
+header = module['HEADER'].read_text(encoding='utf-8')
+assert len(parse()) == 6
+assert all(not f['name'].endswith(('_ratio', '_i64')) for f in parse())
+for ending in ('_ratio', '_i64'):
+    unknown = 'unknown' + ending
+    text = header + '\nint32_t rm_rounding_' + unknown + '(double x, double step);\n'
+    parse.__globals__['HEADER'] = SimpleNamespace(read_text=lambda **kwargs: text)
+    assert unknown in {f['name'] for f in parse()}, unknown
+"#,
+        ])
+        .current_dir(&root)
+        .output()
+        .expect("check MATLAB number form coverage");
+    assert!(
+        checked.status.success(),
+        "{}",
+        String::from_utf8_lossy(&checked.stderr)
+    );
+}
