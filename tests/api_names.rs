@@ -21,7 +21,11 @@ const FORMS: [&str; 7] = [
 
 #[cfg(test)]
 fn read(name: &str) -> String {
-    if name == "docs/bibliography/functions.toml" {
+    if name == "docs/bibliography/functions.toml"
+        && Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("tools/parts.py")
+            .is_file()
+    {
         let output = Command::new("python3")
             .args(["-I", "tools/parts.py", "--show", name])
             .current_dir(env!("CARGO_MANIFEST_DIR"))
