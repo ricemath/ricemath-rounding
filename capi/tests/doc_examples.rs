@@ -66,3 +66,43 @@ fn complete_example_is_selected_after_earlier_snippets() {
         expected
     );
 }
+
+#[test]
+fn java_coverage_accepts_documented_number_forms() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+    let folder = std::env::temp_dir().join(format!("capi-java-coverage-{}", std::process::id()));
+    fs::create_dir_all(&folder).expect("Java class folder");
+    let mut compile = Command::new("javac");
+    compile
+        .args(["--release", "22", "-Xlint:all", "-Werror", "-d"])
+        .arg(&folder);
+    for entry in fs::read_dir(root.join("java/src/main/java/com/ricemath/rounding"))
+        .expect("Java sources")
+    {
+        let path = entry.expect("Java source").path();
+        if path.extension().is_some_and(|extension| extension == "java") {
+            compile.arg(path);
+        }
+    }
+    let compiled = compile
+        .arg(root.join("java/src/test/java/com/ricemath/rounding/ReplayTest.java"))
+        .output()
+        .expect("compile Java coverage test");
+    assert!(
+        compiled.status.success(),
+        "{}",
+        String::from_utf8_lossy(&compiled.stderr)
+    );
+    let checked = Command::new("java")
+        .args(["--enable-native-access=ALL-UNNAMED", "-cp"])
+        .arg(&folder)
+        .args(["com.ricemath.rounding.ReplayTest", "--coverage-only"])
+        .current_dir(&root)
+        .output()
+        .expect("run Java coverage test");
+    assert!(
+        checked.status.success(),
+        "{}",
+        String::from_utf8_lossy(&checked.stderr)
+    );
+}
