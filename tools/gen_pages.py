@@ -34,6 +34,7 @@ LANGS = (
     ("PHP", "php", "php/README.md", "php"),
     ("Swift", "swift", "swift/README.md", "swift"),
     ("Visual Basic", "vb", "vb/README.md", "vb"),
+    ("Blood", "blood", "blood/README.md", "blood"),
 )
 PAGES = (
     "README.md", "docs/pages/functions.md", "docs/pages/examples.md",
@@ -41,9 +42,9 @@ PAGES = (
     "docs/c-api.md", "docs/ada.md", "docs/perl.md", "docs/matlab.md", "docs/excel.md",
     "docs/excel-xll.md", "go/README.md", "python/README.md", "wasm/js/README.md",
     "r/README.md", "java/README.md", "csharp/README.md", "fortran/README.md", "cobol/README.md",
-    "kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md",
+    "kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md", "blood/README.md",
 )
-TAIL = re.compile(r"^(---|<!-- user-page -->|\[?https://justanyone\.com.*|Copyright \(c\).*|)$")
+TAIL = re.compile(r"^(---|<!-- user-page -->|\[?https://justanyone\.com.*|\*\*\[justanyone\.com\].*|Copyright \(c\).*|)$")
 
 
 def language_line() -> str:
