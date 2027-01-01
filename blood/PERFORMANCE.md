@@ -139,7 +139,7 @@ Do not infer a per-line time distribution from allocation counts.
 ## Measured implementation improvements
 
 The predecessor row is `ROUNDING-BLOOD-4-FASTER-CODE-WITH-BLOOD-FEATURES-1`.
-Its recorded library identity matches the unchanged source in this work copy:
+Its recorded library identity matches the assigned original baseline source:
 `ccbdf96486cedc976d42d0533c57de112313de83edd03ffbdc7e0a7bbd68f62d`.
 The temporary predecessor baseline was unavailable, so it was recreated before edits.
 Task-service lookup by ID was not run: this packet forbids REST API access.
