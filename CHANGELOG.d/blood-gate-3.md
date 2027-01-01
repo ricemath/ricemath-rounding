@@ -1,0 +1,1 @@
+- Add the offline Blood gate with native package checks, fresh tests and exact Rust table replay.
