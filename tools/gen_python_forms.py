@@ -1,6 +1,7 @@
 """Generate the Python scalar entry points from the number forms table."""
 
 import csv
+import json
 import sys
 from pathlib import Path
 
@@ -10,19 +11,24 @@ DOCS = {
     "round_decimals": (
         "Round ``x`` to ``decimals`` decimal places (a negative count rounds left of the point).\n"
         "\n"
-        'Units: ``decimals`` is a count of digits. Example: ``round_decimals(2.675, 2, "half_even", "shortest")`` gives ``2.68``.\n'
-        "Raises ``RoundingError`` for bad input and ``RoundingOverflowError`` when the result does not fit.\n"
+        'Units: ``decimals`` is a count of digits. Example: ``round_decimals(2.'
+        '675, 2, "half_even", "shortest")`` gives ``2.68``.\n'
+        'Raises ``RoundingError`` for bad input and ``RoundingOverflowError`` w'
+        'hen the result does not fit.\n'
     ),
     "round_decimals_f32": (
-        "The 32-bit form of ``round_decimals``. Units: digits. Example: ``round_decimals_f32(0.5, 0)`` gives ``0.0``.\n"
+        "The 32-bit form of ``round_decimals``. Units: digits. Example: ``round"
+        "_decimals_f32(0.5, 0)`` gives ``0.0``.\n"
     ),
     "round_significant": (
         "Round ``x`` to ``figures`` significant figures.\n"
         "\n"
-        "Units: ``figures`` is a count of digits. Example: ``round_significant(1234.5, 2)`` gives ``1200.0``.\n"
+        "Units: ``figures`` is a count of digits. Example: ``round_significant("
+        "1234.5, 2)`` gives ``1200.0``.\n"
     ),
     "round_significant_f32": (
-        "The 32-bit form of ``round_significant``. Example: ``round_significant_f32(1234.5, 2)`` gives ``1200.0``.\n"
+        "The 32-bit form of ``round_significant``. Example: ``round_significant"
+        "_f32(1234.5, 2)`` gives ``1200.0``.\n"
     ),
     "round_to_multiple": (
         "Round ``x`` to a multiple of ``step`` (same unit as ``x``).\n"
@@ -30,7 +36,8 @@ DOCS = {
         "Example: ``round_to_multiple(7.0, 5.0)`` gives ``5.0``.\n"
     ),
     "round_to_multiple_f32": (
-        "The 32-bit form of ``round_to_multiple``. Example: ``round_to_multiple_f32(7.0, 5.0)`` gives ``5.0``.\n"
+        "The 32-bit form of ``round_to_multiple``. Example: ``round_to_multiple"
+        "_f32(7.0, 5.0)`` gives ``5.0``.\n"
     ),
     "write_fixed": (
         "Write ``x`` as fixed decimal text with ``decimals`` places (digits).\n"
@@ -46,7 +53,8 @@ DOCS = {
         'Example: ``write_scientific(0.5, 0)`` gives ``"5e-1"``.\n'
     ),
     "write_scientific_f32": (
-        'The 32-bit form of ``write_scientific``. Example: ``write_scientific_f32(0.5, 0)`` gives ``"5e-1"``.\n'
+        'The 32-bit form of ``write_scientific``. Example: ``write_scientific_f'
+        '32(0.5, 0)`` gives ``"5e-1"``.\n'
     ),
     "divide_rounded": (
         "Divide ``a`` by ``b`` (64-bit integers) and round the quotient with ``mode``.\n"
@@ -74,7 +82,7 @@ def wrapper(name: str, form: str, suffix: str) -> str:
         result = "float | Fraction"
     args = f"x: {real}, {second}: {real if second == 'step' else 'int'}"
     values, parameter = ("(x, step)", "None") if second == "step" else ("(x,)", second)
-    doc = DOCS.get(name + suffix, DOCS[name])
+    doc = DOCS.get(name + suffix, DOCS[name]).strip()
     doc += "\n\nRaises RoundingError for invalid input or an unsupported number form."
     if suffix in ("_ratio", "_i64"):
         doc = (
@@ -83,10 +91,13 @@ def wrapper(name: str, form: str, suffix: str) -> str:
             "Raises RoundingError for invalid input and RoundingOverflowError for overflow. "
             "Example: round_to_multiple_ratio(3, 2) gives Fraction(4, 1)."
         )
+    doc = doc.replace("\n", "\n    ")
     return (
-        f'\ndef {name}{suffix}({args}, mode: str = "half_even", reading: str = "exact") -> {result}:\n'
-        f'    """{doc}"""\n'
-        f'    return cast({result}, _call(("{name}", "{form}"), {values}, {parameter}, mode, reading))\n'
+        f'\ndef {name}{suffix}({args}'
+        f', mode: str = "half_even", reading: str = "exact") -> {result}:\n'
+        f'    """{doc}\n    """\n'
+        f'    return _cast("{result}", _call(("{name}", "{form}"), '
+        f'{values}, {parameter}, mode, reading))\n'
     )
 
 
@@ -98,7 +109,7 @@ def generate() -> str:
         "from __future__ import annotations\n\n"
         "from fractions import Fraction\n"
         "from typing import cast\n\n"
-        "from ._binding import _Number, _call, _divide_rounded\n"
+        "from ._binding import _call, _divide_rounded, _Number\n"
         "from ._errors import RoundingError, RoundingOverflowError\n"
     )
     names = ["RoundingError", "RoundingOverflowError", "divide_rounded"]
@@ -117,10 +128,10 @@ def generate() -> str:
                     names.append(row["function"] + suffix)
     text += (
         '\n\ndef divide_rounded(a: int, b: int, mode: str = "half_even") -> int:\n'
-        f'    """{DOCS["divide_rounded"]}"""\n'
+        f'    """{DOCS["divide_rounded"].strip().replace(chr(10), chr(10) + "    ")}\n    """\n'
         "    return _divide_rounded(a, b, mode)\n"
     )
-    return text + "\n\n__all__ = " + repr(sorted(names)) + "\n"
+    return text + "\n\n__all__ = " + json.dumps(sorted(names)) + "\n"
 
 
 def main() -> None:
