@@ -9,6 +9,7 @@ fn pure_python_batch_contracts() -> Result<(), Box<dyn core::error::Error>> {
             "py_compile",
             "python/pyrmathrounding/_buffers.py",
             "python-pure/pyrmathrounding_pure/_buffers.py",
+            "python-pure/pyrmathrounding_pure/generated/buffers.py",
         ],
         vec!["python-pure/tests/test_pure.py"],
         vec!["python-pure/tests/test_batch.py"],
