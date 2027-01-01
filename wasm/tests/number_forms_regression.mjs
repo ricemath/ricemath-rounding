@@ -17,3 +17,12 @@ test("packaged README examples show each number form and its output", () => {
   assert.match(output, /npm page examples: all pass/);
   console.log(output.trimEnd());
 });
+
+test("Excel coverage accounts for forms that cells cannot carry", () => {
+  const output = execFileSync(process.execPath, ["--experimental-strip-types", "--test", "excel/tests/replay.test.ts", "excel/tests/dispatch.test.ts", "excel/tests/docs.test.ts"], {
+    encoding: "utf8",
+    env: { ...process.env, RICEMATH_ROUNDING_WASM: new URL("../../" + binary, import.meta.url).pathname },
+  });
+  assert.match(output, /# fail 0/);
+  console.log(output.trimEnd());
+});
