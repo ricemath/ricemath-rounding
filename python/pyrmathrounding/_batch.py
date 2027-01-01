@@ -6,6 +6,7 @@ import ctypes
 import struct
 from typing import TYPE_CHECKING, Any
 
+from ._buffers import doubles
 from ._errors import RoundingError
 from ._lib import Detail
 

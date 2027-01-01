@@ -15,8 +15,13 @@ import pyrmathrounding as r
 from pyrmathrounding._batch import DoubleSlice, IntSlice
 from pyrmathrounding._lib import LIB, Detail
 
+sys.path.insert(0, str(ROOT / "python/tests"))
+from batch_buffer_cases import BufferCases
 
-class BatchTests(unittest.TestCase):
+
+class BatchTests(BufferCases, unittest.TestCase):
+    batch = staticmethod(r.round_decimals_batch)
+
     def test_bits_all_lengths(self) -> None:
         for n in (0, 1, 63, 64, 65, 200):
             x = array("d", ((i - 12) / 8 for i in range(n)))
@@ -79,25 +84,6 @@ class BatchTests(unittest.TestCase):
                     )
                 self.assertEqual(out.tolist(), [42.0] * len(out))
 
-    def test_strided_aliases_and_bad_buffers(self) -> None:
-        values = array("d", [1.25, 42.0, 2.5, 42.0])
-        r.round_decimals_batch(
-            memoryview(values)[::2],
-            [1, 0],
-            ["half_even"] * 2,
-            ["exact"] * 2,
-            memoryview(values)[1::2],
-        )
-        self.assertEqual(values.tolist(), [1.25, 1.2, 2.5, 2.0])
-        native = (ctypes.c_double * 2)(1.25, -0.0)
-        native_out = (ctypes.c_double * 2)()
-        r.round_decimals_batch(native, [1, 0], ["half_even"] * 2, ["exact"] * 2, native_out)
-        self.assertEqual(bytes(native_out), array("d", [1.2, -0.0]).tobytes())
-        out = array("d", [42.0])
-        for value in (array("f", [1.25]), b"12345678"):
-            with self.assertRaises(TypeError):
-                r.round_decimals_batch(value, [1], ["half_even"], ["exact"], out)
-            self.assertEqual(out.tolist(), [42.0])
 
     def test_c_null_length_and_invalid_codes(self) -> None:
         function = LIB.rm_rounding_round_decimals_batch
