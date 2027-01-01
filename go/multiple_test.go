@@ -243,7 +243,7 @@ func TestDocumentedBatchFormsRequireTheCoverageReason(t *testing.T) {
 			t.Errorf("accepted missing or invalid batch reason: %q", invalid)
 		}
 	}
-	if _, err := documentedBatchForms(page, ports, []string{"unknown_batch"}); err == nil {
+	if _, err := documentedBatchForms(page, ports, []string{"round_unknown_batch"}); err == nil {
 		t.Error("accepted a batch gap without a scalar port")
 	}
 	ports["round_decimals_batch"] = RoundDecimals[float64]
@@ -299,8 +299,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	batch := batchGaps(t, ports, names)
-	names = slices.DeleteFunc(names, func(name string) bool { return deferred[name] || batch[name] })
+	names = slices.DeleteFunc(withoutBatchGaps(t, ports, names), func(name string) bool { return deferred[name] })
 	keys := make([]string, 0, len(ports))
 	for k, f := range ports {
 		keys = append(keys, k)
@@ -318,8 +317,8 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	}
 }
 
-// batchGaps reads and checks the batch coverage records.
-func batchGaps(t *testing.T, ports map[string]any, names []string) map[string]bool {
+// withoutBatchGaps removes only batch gaps with checked coverage records.
+func withoutBatchGaps(t *testing.T, ports map[string]any, names []string) []string {
 	t.Helper()
 	coverage, err := os.ReadFile("../docs/language-coverage.md")
 	if err != nil {
@@ -329,7 +328,7 @@ func batchGaps(t *testing.T, ports map[string]any, names []string) map[string]bo
 	if err != nil {
 		t.Fatal(err)
 	}
-	return batch
+	return slices.DeleteFunc(names, func(name string) bool { return batch[name] })
 }
 
 // documentedBatchForms requires the batch ABI reason and an existing scalar port.
