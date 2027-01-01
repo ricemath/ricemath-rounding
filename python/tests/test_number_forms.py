@@ -93,7 +93,7 @@ class NumberForms(unittest.TestCase):
                 with self.subTest(name=name), self.assertRaises(r.RoundingError):
                     getattr(r, name)(value, 1)
         with self.assertRaises(r.RoundingOverflowError):
-            r.round_to_multiple(Fraction(1, 2**62 - 1), Fraction(1, 2**62 - 1))
+            r.round_to_multiple(Fraction(1, 2**63 - 1), Fraction(1, 2**63 - 1))
         for step in (0, Fraction(0), Fraction(-1)):
             with self.assertRaises(r.RoundingError):
                 r.round_to_multiple(Fraction(1), step)
