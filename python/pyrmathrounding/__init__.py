@@ -4,123 +4,141 @@
 from __future__ import annotations
 
 from fractions import Fraction
-from typing import cast
 
 from ._binding import _call, _divide_rounded, _Number
 from ._errors import RoundingError, RoundingOverflowError
 
 
 def round_decimals(x: _Number, decimals: int, mode: str = "half_even", reading: str = "exact") -> float:
-    """Round ``x`` to ``decimals`` decimal places (a negative count rounds left of the point).
-    
-    Units: ``decimals`` is a count of digits. Example: ``round_decimals(2.675, 2, "half_even", "shortest")`` gives ``2.68``.
-    Raises ``RoundingError`` for bad input and ``RoundingOverflowError`` when the result does not fit.
-    
-    Raises RoundingError for invalid input or an unsupported number form.
+    """Round x to decimal places. Example: round_decimals(2.5, 0) gives 2.0.
+
+    Counts are integers. Real arguments use the selected number form.
+    Raises RoundingError for invalid input or an unsupported form.
+    Raises RoundingOverflowError when the result does not fit.
     """
-    return _cast("float", _call(("round_decimals", "auto"), (x,), decimals, mode, reading))
+    return float(_call(("round_decimals", "auto"), (x,), decimals, mode, reading))
 
 
 def round_decimals_f32(x: _Number, decimals: int, mode: str = "half_even", reading: str = "exact") -> float:
-    """The 32-bit form of ``round_decimals``. Units: digits. Example: ``round_decimals_f32(0.5, 0)`` gives ``0.0``.
-    
-    Raises RoundingError for invalid input or an unsupported number form.
+    """Round x to decimal places. Example: round_decimals(2.5, 0) gives 2.0.
+
+    Use the 32-bit form. Refuse finite input outside its range.
+    Raises RoundingError for invalid input or an unsupported form.
+    Raises RoundingOverflowError when the result does not fit.
     """
-    return _cast("float", _call(("round_decimals", "f32"), (x,), decimals, mode, reading))
+    return float(_call(("round_decimals", "f32"), (x,), decimals, mode, reading))
 
 
 def round_significant(x: _Number, figures: int, mode: str = "half_even", reading: str = "exact") -> float:
-    """Round ``x`` to ``figures`` significant figures.
-    
-    Units: ``figures`` is a count of digits. Example: ``round_significant(1234.5, 2)`` gives ``1200.0``.
-    
-    Raises RoundingError for invalid input or an unsupported number form.
+    """Round x to significant figures. Example: round_significant(125.0, 2) gives 120.0.
+
+    Counts are integers. Real arguments use the selected number form.
+    Raises RoundingError for invalid input or an unsupported form.
+    Raises RoundingOverflowError when the result does not fit.
     """
-    return _cast("float", _call(("round_significant", "auto"), (x,), figures, mode, reading))
+    return float(_call(("round_significant", "auto"), (x,), figures, mode, reading))
 
 
 def round_significant_f32(x: _Number, figures: int, mode: str = "half_even", reading: str = "exact") -> float:
-    """The 32-bit form of ``round_significant``. Example: ``round_significant_f32(1234.5, 2)`` gives ``1200.0``.
-    
-    Raises RoundingError for invalid input or an unsupported number form.
+    """Round x to significant figures. Example: round_significant(125.0, 2) gives 120.0.
+
+    Use the 32-bit form. Refuse finite input outside its range.
+    Raises RoundingError for invalid input or an unsupported form.
+    Raises RoundingOverflowError when the result does not fit.
     """
-    return _cast("float", _call(("round_significant", "f32"), (x,), figures, mode, reading))
+    return float(_call(("round_significant", "f32"), (x,), figures, mode, reading))
 
 
 def write_fixed(x: _Number, decimals: int, mode: str = "half_even", reading: str = "exact") -> str:
-    """Write ``x`` as fixed decimal text with ``decimals`` places (digits).
-    
-    Example: ``write_fixed(2.5, 0)`` gives ``"2"``.
-    
-    Raises RoundingError for invalid input or an unsupported number form.
+    """Write fixed decimal text. Example: write_fixed(2.5, 0) gives "2".
+
+    Counts are integers. Real arguments use the selected number form.
+    Raises RoundingError for invalid input or an unsupported form.
+    Raises RoundingOverflowError when the result does not fit.
     """
-    return _cast("str", _call(("write_fixed", "auto"), (x,), decimals, mode, reading))
+    return str(_call(("write_fixed", "auto"), (x,), decimals, mode, reading))
 
 
 def write_fixed_f32(x: _Number, decimals: int, mode: str = "half_even", reading: str = "exact") -> str:
-    """The 32-bit form of ``write_fixed``. Example: ``write_fixed_f32(2.5, 0)`` gives ``"2"``.
-    
-    Raises RoundingError for invalid input or an unsupported number form.
+    """Write fixed decimal text. Example: write_fixed(2.5, 0) gives "2".
+
+    Use the 32-bit form. Refuse finite input outside its range.
+    Raises RoundingError for invalid input or an unsupported form.
+    Raises RoundingOverflowError when the result does not fit.
     """
-    return _cast("str", _call(("write_fixed", "f32"), (x,), decimals, mode, reading))
+    return str(_call(("write_fixed", "f32"), (x,), decimals, mode, reading))
 
 
 def write_scientific(x: _Number, decimals: int, mode: str = "half_even", reading: str = "exact") -> str:
-    """Write ``x`` as scientific decimal text with ``decimals`` places (digits).
-    
-    Example: ``write_scientific(0.5, 0)`` gives ``"5e-1"``.
-    
-    Raises RoundingError for invalid input or an unsupported number form.
+    """Write scientific text. Example: write_scientific(0.5, 0) gives "5e-1".
+
+    Counts are integers. Real arguments use the selected number form.
+    Raises RoundingError for invalid input or an unsupported form.
+    Raises RoundingOverflowError when the result does not fit.
     """
-    return _cast("str", _call(("write_scientific", "auto"), (x,), decimals, mode, reading))
+    return str(_call(("write_scientific", "auto"), (x,), decimals, mode, reading))
 
 
 def write_scientific_f32(x: _Number, decimals: int, mode: str = "half_even", reading: str = "exact") -> str:
-    """The 32-bit form of ``write_scientific``. Example: ``write_scientific_f32(0.5, 0)`` gives ``"5e-1"``.
-    
-    Raises RoundingError for invalid input or an unsupported number form.
+    """Write scientific text. Example: write_scientific(0.5, 0) gives "5e-1".
+
+    Use the 32-bit form. Refuse finite input outside its range.
+    Raises RoundingError for invalid input or an unsupported form.
+    Raises RoundingOverflowError when the result does not fit.
     """
-    return _cast("str", _call(("write_scientific", "f32"), (x,), decimals, mode, reading))
+    return str(_call(("write_scientific", "f32"), (x,), decimals, mode, reading))
 
 
 def round_to_multiple(x: _Number, step: _Number, mode: str = "half_even", reading: str = "exact") -> float | Fraction:
-    """Round ``x`` to a multiple of ``step`` (same unit as ``x``).
-    
-    Example: ``round_to_multiple(7.0, 5.0)`` gives ``5.0``.
-    
-    Raises RoundingError for invalid input or an unsupported number form.
+    """Round x to a multiple of step. Example: round_to_multiple(7.0, 5.0) gives 5.0.
+
+    Counts are integers. Real arguments use the selected number form.
+    Raises RoundingError for invalid input or an unsupported form.
+    Raises RoundingOverflowError when the result does not fit.
     """
-    return _cast("float | Fraction", _call(("round_to_multiple", "auto"), (x, step), None, mode, reading))
+    value = _call(("round_to_multiple", "auto"), (x, step), None, mode, reading)
+    return value if isinstance(value, Fraction) else float(value)
 
 
 def round_to_multiple_f32(x: _Number, step: _Number, mode: str = "half_even", reading: str = "exact") -> float:
-    """The 32-bit form of ``round_to_multiple``. Example: ``round_to_multiple_f32(7.0, 5.0)`` gives ``5.0``.
-    
-    Raises RoundingError for invalid input or an unsupported number form.
+    """Round x to a multiple of step. Example: round_to_multiple(7.0, 5.0) gives 5.0.
+
+    Use the 32-bit form. Refuse finite input outside its range.
+    Raises RoundingError for invalid input or an unsupported form.
+    Raises RoundingOverflowError when the result does not fit.
     """
-    return _cast("float", _call(("round_to_multiple", "f32"), (x, step), None, mode, reading))
+    return float(_call(("round_to_multiple", "f32"), (x, step), None, mode, reading))
 
 
-def round_to_multiple_ratio(x: _Number, step: _Number, mode: str = "half_even", reading: str = "exact") -> Fraction:
-    """The ratio form of round_to_multiple. Integers must fit f64 without rounding. Ratios round once to f64. Returns that result as a Fraction.
-    
-    Raises RoundingError for invalid input and RoundingOverflowError for overflow. Example: round_to_multiple_ratio(3, 2) gives Fraction(4, 1).
+def round_to_multiple_ratio(x: int | Fraction, step: int | Fraction, mode: str = "half_even", reading: str = "exact") -> Fraction:
+    """Round to a multiple with checked integer or Fraction inputs.
+
+    Integers must fit f64 without rounding. Ratios round once to f64.
+    Return the exact Fraction of that float result.
+    Example: round_to_multiple_ratio(3, 2) gives Fraction(4, 1).
+    Raises RoundingError for invalid input or an unsupported form.
+    Raises RoundingOverflowError when the result does not fit.
     """
-    return _cast("Fraction", _call(("round_to_multiple", "ratio"), (x, step), None, mode, reading))
+    return Fraction(_call(("round_to_multiple", "ratio"), (x, step), None, mode, reading))
 
 
 def round_to_multiple_i64(x: int, step: int, mode: str = "half_even", reading: str = "exact") -> Fraction:
-    """The ratio form of round_to_multiple. Integers must fit f64 without rounding. Ratios round once to f64. Returns that result as a Fraction.
-    
-    Raises RoundingError for invalid input and RoundingOverflowError for overflow. Example: round_to_multiple_ratio(3, 2) gives Fraction(4, 1).
+    """Round to a multiple with checked integer or Fraction inputs.
+
+    Integers must fit f64 without rounding. Ratios round once to f64.
+    Return the exact Fraction of that float result.
+    Example: round_to_multiple_i64(3, 2) gives Fraction(4, 1).
+    Raises RoundingError for invalid input or an unsupported form.
+    Raises RoundingOverflowError when the result does not fit.
     """
-    return _cast("Fraction", _call(("round_to_multiple", "integer"), (x, step), None, mode, reading))
+    return Fraction(_call(("round_to_multiple", "integer"), (x, step), None, mode, reading))
 
 
 def divide_rounded(a: int, b: int, mode: str = "half_even") -> int:
-    """Divide ``a`` by ``b`` (64-bit integers) and round the quotient with ``mode``.
-    
-    Example: ``divide_rounded(7, 2, "half_even")`` gives ``4``.
+    """Divide signed 64-bit integers and round the quotient with mode.
+
+    Example: divide_rounded(7, 2, "half_even") gives 4.
+    Raises RoundingError for invalid input and RoundingOverflowError for overflow.
     """
     return _divide_rounded(a, b, mode)
 
