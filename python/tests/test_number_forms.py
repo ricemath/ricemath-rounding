@@ -8,6 +8,7 @@ import math
 import subprocess
 import sys
 import unittest
+from array import array
 from fractions import Fraction
 from pathlib import Path
 
@@ -26,6 +27,17 @@ class NumberForms(unittest.TestCase):
         for row in rows:
             name = row["function"]
             if row["f64"] == "-":
+                continue
+            if row["module"] == "batch":
+                with self.subTest(name=name):
+                    self.assertIn(name, r.__all__)
+                    self.assertTrue(all(row[form] == "-" for form in ("f32", "ratio", "integer")))
+                    values, out = array("d", [1.25]), array("d", [42.0])
+                    scalar = name.removesuffix("_batch")
+                    second = array("d", [0.5]) if scalar == "round_to_multiple" else [1]
+                    getattr(r, name)(values, second, ["half_even"], ["exact"], out)
+                    expected = getattr(r, scalar)(values[0], second[0], "half_even", "exact")
+                    self.assertEqual(out.tobytes(), array("d", [expected]).tobytes())
                 continue
             # Examples have only scalar arguments; the writer buffer belongs to Rust.
             parts = row["example"].split(", ")[:4]

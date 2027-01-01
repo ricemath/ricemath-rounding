@@ -193,3 +193,19 @@ fn overflow_is_the_scalar_error_and_later_rows_are_written() {
     assert_eq!(out.first().map(|x| x.to_bits()), Some(f64::NAN.to_bits()));
     assert_eq!(out.get(1).map(|x| x.to_bits()), Some((-0.0_f64).to_bits()));
 }
+
+#[test]
+fn benchmark_page_has_a_reason_for_each_selected_function() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("docs/benchmarks.md").is_file() {
+        return;
+    }
+    let text = std::fs::read_to_string(root.join("docs/benchmarks.md"));
+    assert!(text.is_ok());
+    let text = text.unwrap_or_default();
+    for name in ["round_decimals", "round_significant", "round_to_multiple"] {
+        let prefix = format!("| `{name}` | `{name}_batch` | No | ");
+        assert!(text.lines().any(|line| line.starts_with(&prefix) && line.len() > prefix.len() + 10));
+    }
+    assert!(text.contains("This run measured no speed."));
+}

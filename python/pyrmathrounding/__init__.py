@@ -6,7 +6,7 @@ from __future__ import annotations
 from fractions import Fraction
 from typing import Any
 
-from ._binding import _call, _divide_rounded, _Number, _Real, _rd_batch, _rs_batch, _rm_batch
+from ._binding import _call, _divide_rounded, _Number, _rd_batch, _Real, _rm_batch, _rs_batch
 from ._errors import RoundingError, RoundingOverflowError
 
 

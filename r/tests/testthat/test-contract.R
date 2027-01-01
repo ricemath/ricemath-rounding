@@ -8,7 +8,14 @@ test_that("Given the header, every function has an R entry point", {
   page <- readLines(file.path(Sys.getenv("ROUNDING_REPO"), "docs/language-coverage.md"))
   for (name in names) {
     bound <- name %in% getNamespaceExports("ricemathrounding")
-    if (!bound) {
+    if (!bound && endsWith(name, "_batch")) {
+      scalar <- sub("_batch$", "", name)
+      expect_true(scalar %in% getNamespaceExports("ricemathrounding"), info = name)
+      reason <- paste0("| r | round_*_batch | This binding has a scalar call interface. ",
+                       "The batch ABI takes C slice records and caller-owned output. ",
+                       "Use the C or Python buffer interface for table calls. |")
+      expect_true(reason %in% page, info = name)
+    } else if (!bound) {
       expect_true(grepl("_(ratio|i64)$", name), info = name)
       expect_true(sub("_(ratio|i64)$", "", name) %in% names, info = name)
       reason <- paste0("| r | ", name,

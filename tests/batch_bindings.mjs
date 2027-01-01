@@ -48,6 +48,18 @@ test('native Python batch calls retain the scalar and buffer contracts', { timeo
   run('cargo', [
     'build', '--offline', '--locked', '--release', '--manifest-path', 'capi/Cargo.toml',
   ]);
+  run('python3', ['-I', 'tools/gen_python_forms.py', '--check']);
+  run('python3', ['-I', 'python/tests/test_number_forms.py']);
   run('python3', ['-I', 'python/tests/test_batch.py']);
   run('python3', ['-I', 'python/tests/test_replay.py']);
+});
+
+
+test('R coverage accounts for batch omissions and keeps scalar exports', { timeout: 59000 }, () => {
+  mkdirSync(new URL('../target/r-library', import.meta.url), { recursive: true });
+  run('R', ['CMD', 'INSTALL', '--preclean', '--clean', '--library=target/r-library', 'r']);
+  run('Rscript', ['--vanilla', '-e',
+    'Sys.setenv(ROUNDING_REPO=getwd()); .libPaths(c("target/r-library", .libPaths())); ' +
+    'testthat::test_file("r/tests/testthat/test-contract.R", stop_on_failure=TRUE)',
+  ]);
 });

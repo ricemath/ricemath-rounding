@@ -68,7 +68,8 @@ def generate() -> str:
         '"""Decimal rounding with checked float, float32, integer and Fraction inputs."""\n\n'
         "from __future__ import annotations\n\n"
         "from fractions import Fraction\nfrom typing import Any\n\n"
-        "from ._binding import _call, _divide_rounded, _Number, _Real, _rd_batch, _rs_batch, _rm_batch\n"
+        "from ._binding import _call, _divide_rounded, _Number, "
+        "_rd_batch, _Real, _rm_batch, _rs_batch\n"
         "from ._errors import RoundingError, RoundingOverflowError\n"
     )
     names = ["RoundingError", "RoundingOverflowError", "divide_rounded"]
@@ -78,9 +79,11 @@ def generate() -> str:
                 name = row["function"]
                 scalar = name.removesuffix("_batch")
                 second = PARAMETERS[scalar]
-                binding = {"decimals": "_rd_batch", "figures": "_rs_batch", "step": "_rm_batch"}[second]
+                bindings = {"decimals": "_rd_batch", "figures": "_rs_batch", "step": "_rm_batch"}
+                binding = bindings[second]
                 text += (
-                    f"\n\ndef {name}(x: Any, {second}: Any, mode: Any, reading: Any, out: Any) -> None:\n"
+                    f"\n\ndef {name}(x: Any, {second}: Any, "
+                    "mode: Any, reading: Any, out: Any) -> None:\n"
                     '    """Round double buffer rows into a writable double buffer.\n\n'
                     "    All lengths must match. Invalid rows get NaN; all rows are processed.\n"
                     "    RoundingError has the first failed index and the scalar error fields.\n"
