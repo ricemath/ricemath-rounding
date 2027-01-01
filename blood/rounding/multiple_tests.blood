@@ -1,0 +1,13 @@
+namespace ricemath_rounding
+
+priv fn multiple_normal() fails { Error } {
+    assert round_to_multiple(0.3, 0.1, .Down, .Exact)? == 0.2
+    assert round_to_multiple(0.3, 0.1, .Down, .Shortest)? == 0.3
+    assert round_to_multiple_f32(0.7, 0.1, .Down, .Exact)? == 0.6
+    assert round_to_multiple_f32(0.7, 0.1, .Down, .Shortest)? == 0.7
+    assert divide_rounded(7, 2, .HalfEven)? == 4
+    assert divide_rounded(-25, 10, .HalfEven)? == -2
+    assert divide_rounded(-25, 3, .Floor)? == -9
+    assert divide_rounded(15, -2, .Ceiling)? == -7
+}
+test "multiple normal and reading cases" { assert (try multiple_normal()).is_ok() }
