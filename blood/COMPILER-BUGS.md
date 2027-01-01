@@ -145,3 +145,69 @@ multiple rounding and scientific formatting 10,000 times each.
 The standalone case has seven source lines and one manifest line.
 Both reproduce the same perf refusal. The memory limit was not reached.
 Existing library, replay and rejection checks stay enabled.
+
+## Adaptive benchmark checksum refusal
+
+This is a suspected benchmark comparison fault, not a result-bit mismatch.
+The runner compares accumulated sums across different iteration counts.
+
+Minimal complete `bench.blood`:
+
+```blood
+namespace counter
+
+pub fn bench_count(mut b: std.perf.Bencher) -> u64 {
+    let acc = 0u64
+    while b.step() { acc = acc.wrapping_add(1u64.black_box()) }
+    acc
+}
+```
+
+Complete `package.blood`:
+
+```blood
+Package { name: "counter", caps: [] }
+```
+
+Exact commands from the separate folder containing those files:
+
+```sh
+ulimit -v 8388608
+export BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1
+export XDG_CACHE_HOME=/tmp/rounding-blood-improve/cache
+nice -n 10 blood --version
+nice -n 10 blood bench --samples 3 --min-ms 1 --save counter-before
+nice -n 10 blood bench --samples 3 --min-ms 20 --compare counter-before
+```
+
+Version: `blood 0.0.25 (store vintage #e480e909)`.
+Operating system: Ubuntu 26.04.1 LTS. Architecture: x86_64.
+Expected: compare timing for the same increment workload, allowing different run lengths.
+Actual complete messages:
+
+```text
+blood 0.0.25 (store vintage #e480e909)
+name                 median ns/iter  p95 ns/iter  peak RSS
+----------------------------------------------------------
+counter.bench_count            2.92         2.93   2.1 MiB
+bench: 1 benchmark (-O3)
+saved baseline: .blood/bench/counter-before.jsonl
+name                 median ns/iter  p95 ns/iter  peak RSS
+----------------------------------------------------------
+counter.bench_count            2.63         3.63   2.1 MiB
+bench: 1 benchmark (-O3)
+CHECKSUM_MISMATCH counter.bench_count baseline expected=1037653 got=33379669
+```
+
+Workaround: run `blood bench --save` separately for each timing sample.
+Keep the existing benchmark inputs and accumulated result workload intact.
+Use allocation instrumentation for the retained memory improvement.
+Use the independent Rust text replay for all result-bit comparisons.
+Do not treat a failed checksum comparison as a successful speed comparison.
+
+Attempts and sizes: the standalone case has seven source lines and one manifest.
+Different minimum durations force the iteration-count difference in the small case.
+The unchanged rounding benchmarks also report this refusal with default settings.
+The original comparison has eleven benchmarks and unchanged benchmark source.
+Both reserve-only and final comparisons were attempted before separate saves.
+No failing source was added to the workspace. No compiler setting was changed.
