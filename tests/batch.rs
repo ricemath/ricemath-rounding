@@ -205,7 +205,10 @@ fn benchmark_page_has_a_reason_for_each_selected_function() {
     let text = text.unwrap_or_default();
     for name in ["round_decimals", "round_significant", "round_to_multiple"] {
         let prefix = format!("| `{name}` | `{name}_batch` | No | ");
-        assert!(text.lines().any(|line| line.starts_with(&prefix) && line.len() > prefix.len() + 10));
+        assert!(
+            text.lines()
+                .any(|line| line.starts_with(&prefix) && line.len() > prefix.len() + 10)
+        );
     }
     assert!(text.contains("This run measured no speed."));
 }

@@ -320,4 +320,3 @@ _rm_batch = bind_batch(
     (ctypes.c_double, DoubleSlice),
     (_bind, lambda v: v, _mode, _reading, _check),
 )
-

@@ -7,3 +7,5 @@ Focused runner initially selected no Rust tests; retrying with explicit full sel
 Added regression checks for the generated batch exports, scalar number-form examples, the SIMD page, and documented R omissions.
 Existing Rust batch and Python packaging tests passed. Java and C# coverage passed. Corrected generator lint formatting before rerunning expanded checks.
 Python lint and strict type checks passed. Exact-number, number-form, wasm generation, and bibliography checks passed.
+All 13 focused Rust tests passed, including the new SIMD-page check. Expanded binding checks are still running; fixed whitespace found by format checks.
+Expanded binding checks passed: Java, C#, native Python batch plus scalar number forms, and R coverage. No full gate was run, as instructed.
