@@ -1,1 +1,1 @@
-- Use one source for Python batch buffer validation. Check the generated pure package copy. Run shared buffer cases through explicit calls.
+- Document the three C batch exports outside the Java scalar interface. Keep Java header coverage checks active for each export.
