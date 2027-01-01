@@ -1,0 +1,2 @@
+- Add an exact-number check to the gate with an in-memory self-test.
+- The scope has 9 hand-written Rust source files. No hand-written source file is out of the scope.
