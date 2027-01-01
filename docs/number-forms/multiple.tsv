@@ -1,3 +1,3 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-round_to_multiple	yes	native	-	rounded	yes		7.5, 0.5, Mode::Floor, Reading::Exact	uncertain: to do
+round_to_multiple	yes	native	yes	rounded	yes		7.5, 0.5, Mode::Floor, Reading::Exact	uncertain: available for independent measured x and step
 divide_rounded	-	-	-	-	-			no real number

@@ -22,6 +22,8 @@ mod format;
 mod mode;
 mod multiple;
 mod number;
+mod numeric_slope;
+mod uncertain;
 
 pub use decimals::{MAX_DECIMALS, round_decimals};
 pub use error::Error;
@@ -31,3 +33,8 @@ pub use format::{write_fixed, write_scientific};
 pub use mode::{Mode, Reading};
 pub use multiple::{divide_rounded, round_to_multiple, round_to_multiple_ratio};
 pub use number::{ExactNumber, Fraction};
+
+pub use uncertain::{
+    Measured, PropagationError, Uncertain, UncertainError, round_decimals_u, round_significant_u,
+    round_to_multiple_u,
+};

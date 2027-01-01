@@ -60,6 +60,14 @@ The doc comment of each Go function names the Rust function.
 
 The functions are generic. The type set `Float` holds `float32` and `float64`.
 
+## Forms with uncertainty that are not in this language yet
+
+| Rust | Reason |
+| --- | --- |
+| `round_decimals_u` | Not exported. The Go form comes with its own task. |
+| `round_significant_u` | Not exported. The Go form comes with its own task. |
+| `round_to_multiple_u` | Not exported. The Go form comes with its own task. |
+
 ## Errors
 
 Each function returns an `error` as its last value.
