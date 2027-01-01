@@ -1,4 +1,4 @@
-# Blood performance baseline
+# Blood performance measurements
 
 These measurements precede any change to the library implementation.
 They describe fixed inputs, not all possible rounding inputs.
@@ -130,3 +130,141 @@ The profile command exits 1 but still emits allocation instrumentation and stati
 No sampled per-line timing or hardware instruction counts are available.
 See the reproducible environment limitation in `COMPILER-BUGS.md`.
 Do not infer a per-line time distribution from allocation counts.
+
+## Measured implementation improvements
+
+The predecessor row is `ROUNDING-BLOOD-4-FASTER-CODE-WITH-BLOOD-FEATURES-1`.
+Its recorded library identity matches the unchanged source in this work copy:
+`ccbdf96486cedc976d42d0533c57de112313de83edd03ffbdc7e0a7bbd68f62d`.
+The temporary predecessor baseline was unavailable, so it was recreated before edits.
+Task-service lookup by ID was not run: this packet forbids REST API access.
+The local source identity and fresh replay establish the available baseline evidence.
+
+All runs use the environment and compiler stated above, on the same computer.
+All timed versions use one temporary workspace and one cache outside that workspace.
+The baseline source, reserve-only source and final source are copied into that workspace.
+Benchmark source, inputs, black boxes, checksums and comparison workloads stay unchanged.
+Each saved measurement uses the default sampling settings.
+Earlier runs that overlapped correctness checks are excluded from the table below.
+The table uses the last complete record of each saved tag.
+The runner appends records when a tag is reused.
+No test or compiler job runs concurrently with these retained timing samples.
+
+### Separate changes
+
+1. Reserve the complete multiple text capacity before appending digits and exponent.
+   The existing integer digit generation and float parse order stay unchanged.
+   The capacity includes the nonempty digit count, `e` and the signed exponent length.
+   This removes growth allocations in the measured `multiple_text` allocation site.
+2. Change the private `Big.mul_pow` signature from `-> bool` to `fails { Error }`.
+   Propagate capacity failures with `?` at its callers.
+   Keep the same integer operations, capacity checks and public overflow error.
+   This change expresses failure through Blood effects and keeps exclusive `mut` borrows.
+   No public signature changes. No public-name or consumer update is needed.
+
+The first new test traps with `heap_budget_exceeded` on the unchanged implementation.
+The second new test rejects the old Boolean signature because that call does not fail.
+Both pass after their corresponding implementation change.
+The second test checks a zero power and a power that exceeds integer capacity.
+Existing boundary tests still cover both readings, float widths, signed zero,
+subnormals, largest finite values, invalid inputs and public overflow errors.
+
+### Repeated timing results
+
+Times are ns per iteration. Each pair shows both independent medians.
+Every range spans the pair; this also reports every variation above 10 percent.
+Reserve means the capacity change alone. After also includes the private effect change.
+
+| Function | Before pair | Before range | Reserve pair | Reserve range | After pair | After range |
+|---|---:|---:|---:|---:|---:|---:|
+| divide_rounded | 425.3, 414.8 | 414.8–425.3 | 304.0, 449.0 | 304.0–449.0 | 243.1, 305.7 | 243.1–305.7 |
+| round_decimals | 6060.5, 7045.6 | 6060.5–7045.6 | 6083.9, 7624.7 | 6083.9–7624.7 | 5095.9, 7765.6 | 5095.9–7765.6 |
+| round_decimals_f32 | 1352.3, 2752.6 | 1352.3–2752.6 | 1698.2, 2150.6 | 1698.2–2150.6 | 1326.0, 2120.5 | 1326.0–2120.5 |
+| round_significant | 5161.7, 5939.5 | 5161.7–5939.5 | 6009.9, 6184.7 | 6009.9–6184.7 | 7266.2, 6167.4 | 6167.4–7266.2 |
+| round_significant_f32 | 1374.1, 1692.8 | 1374.1–1692.8 | 1661.2, 1666.9 | 1661.2–1666.9 | 1689.7, 1820.8 | 1689.7–1820.8 |
+| round_to_multiple | 9576.2, 10268.4 | 9576.2–10268.4 | 9352.6, 12034.4 | 9352.6–12034.4 | 12066.4, 9988.7 | 9988.7–12066.4 |
+| round_to_multiple_f32 | 9960.1, 10208.5 | 9960.1–10208.5 | 14042.9, 9723.1 | 9723.1–14042.9 | 9300.9, 22596.7 | 9300.9–22596.7 |
+| write_fixed | 9989.4, 5337.7 | 5337.7–9989.4 | 7550.6, 4605.8 | 4605.8–7550.6 | 6174.5, 7867.3 | 6174.5–7867.3 |
+| write_fixed_f32 | 3539.5, 1354.7 | 1354.7–3539.5 | 1806.0, 1343.0 | 1343.0–1806.0 | 1712.5, 1357.7 | 1357.7–1712.5 |
+| write_scientific | 4658.5, 6720.5 | 4658.5–6720.5 | 5926.0, 5869.5 | 5869.5–5926.0 | 4637.5, 7558.0 | 4637.5–7558.0 |
+| write_scientific_f32 | 4007.8, 2465.2 | 2465.2–4007.8 | 1908.4, 2773.0 | 1908.4–2773.0 | 3156.9, 2304.3 | 2304.3–3156.9 |
+
+These timings do not establish a repeatable wall-time gain.
+The multiple f64 ranges overlap across all three versions.
+The final multiple f32 range is much wider than its baseline range.
+Even unchanged functions have large timing variation.
+Do not report a speed-up from the instrumented profile wall times below.
+
+Keep the capacity change for its deterministic allocation reduction, not a timing claim.
+Both repeated benchmark runs report the same allocation counts and bytes per call:
+
+| Multiple form | Before allocations / bytes | Reserve allocations / bytes | After allocations / bytes |
+|---|---:|---:|---:|
+| round_to_multiple | 3 / 168 | 1 / 72 | 1 / 72 |
+| round_to_multiple_f32 | 3 / 168 | 1 / 72 | 1 / 72 |
+
+This is a reduction of two allocations per multiple call (66.7 percent)
+and 96 allocated bytes per call (57.1 percent), with zero buffer copies throughout.
+Unlike the timing differences, these repeated allocation counts have no observed noise.
+The new allocation-budget test enforces at most one allocation for the measured f64 case.
+
+The private effect change is retained for clear failure propagation.
+It has no measured allocation cost and no claimed speed benefit.
+Its f64 timing range is 9988.7–12066.4 ns against 9352.6–12034.4 ns for reserve alone.
+Its f32 range is 9300.9–22596.7 ns against 9723.1–14042.9 ns for reserve alone.
+The larger upper bounds are reported rather than hidden as clarity-related regressions.
+The observed noise does not isolate the effect change as their cause.
+
+### Profile and unsuccessful measurements
+
+The same temporary profile entry shown above was used at each stage.
+The baseline instrumentation reports 50,000 allocations and 2.5 MiB allocated.
+Reserve alone and the final implementation each report 30,000 allocations and 1.6 MiB.
+The multiple site falls from 30,000 allocations to 10,000 for 10,000 calls.
+The unchanged `exact_text` site stays at 20,000 allocations and 937.5 KiB.
+Buffer copies remain zero.
+Instrumented two-run median wall times are 232.84 ms before, 214.56 ms for reserve
+and 214.44 ms after. These are profile results, not evidence of a benchmark speed gain.
+Line sampling still fails with the recorded perf-event restriction.
+No per-line timing claim is made.
+
+Both `blood bench --compare before` attempts report `CHECKSUM_MISMATCH`.
+Their benchmark sums depend on adaptive iteration counts, including unchanged functions.
+A combined `--compare before --save TAG` refuses before saving the new tag.
+The workaround is separate repeated `--save` calls with unchanged benchmark code.
+See `COMPILER-BUGS.md`, section **Adaptive benchmark checksum refusal**, for the complete
+small reproduction, commands, messages, environment and workaround.
+No successful checksum comparison or wall-time speed gain is claimed.
+No other speculative speed change was kept.
+
+Final measurement commands, with the limits and environment stated above:
+
+```sh
+nice -n 10 blood bench --compare before
+nice -n 10 blood bench --save after
+nice -n 10 blood bench --save after-repeat
+nice -n 10 blood profile bench.main --release --lines --alloc --runs 2 --limit 2
+```
+
+The comparison refusal is documented; the separate saves complete successfully.
+The profile emits allocation data and exits 1 for unavailable line sampling.
+
+### Fidelity, consumers and scope
+
+The unchanged Blood step executes 37 tests and compares 91,186 Rust table rows.
+After reserve it executes 38 tests; after effects it executes 39 tests.
+Each implementation stage compares the same 91,186 rows bit for bit.
+All stages reject the three corrupt tables and pass the public-name and example checks.
+Final lint reports zero findings. Both added tests pass separately in 3.04 s and 2.30 s,
+including compiler startup. The existing Node gate tests also pass through `mw-test`.
+The Blood step runs manually; the whole project gate is not run in this task.
+
+The public API, user page, example, replay and benchmark source stay unchanged.
+No `Not ported` line is added. No foreign interface or library link is added.
+The joined change log records the private signature change.
+No task-service, whole-board or logfile read is used. The Petri net is unchanged.
+Only the multiple implementation is revised. Decimal, significant, formatting,
+mode, error and wide-integer implementations are untouched by this task.
+The other measured allocation site, `exact_text`, remains a future tuning candidate.
+The combined task diff remains below 3000 changed lines, 3000 added lines,
+30 files and 30 new files, including the merged benchmark prerequisite.
