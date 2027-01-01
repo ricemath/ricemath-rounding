@@ -179,7 +179,7 @@ fn matlab_generator_omits_only_forms_with_a_plain_export() {
         .args([
             "-I",
             "-c",
-            r#"
+            r"
 import runpy
 from types import SimpleNamespace
 module = runpy.run_path('tools/matlab/gen_mex.py')
@@ -192,7 +192,7 @@ for ending in ('_ratio', '_i64'):
     text = header + '\nint32_t rm_rounding_' + unknown + '(double x, double step);\n'
     parse.__globals__['HEADER'] = SimpleNamespace(read_text=lambda **kwargs: text)
     assert unknown in {f['name'] for f in parse()}, unknown
-"#,
+",
         ])
         .current_dir(&root)
         .output()
