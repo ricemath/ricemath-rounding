@@ -7,6 +7,7 @@
 
 
 
+
 This library rounds a decimal number in the way you choose, and it tells you the rule.
 It works on 32-bit and 64-bit floats and on signed 64-bit whole numbers.
 A COBOL program calls the C library with `CALL`. You need GnuCOBOL 3 or later.
@@ -218,6 +219,9 @@ It includes both float sizes, text size queries and exact 64-bit integer divisio
 
 The gate compiles the example block exactly as shown and checks its output.
 
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

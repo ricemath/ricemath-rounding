@@ -1,0 +1,1 @@
+- Verify the Blood gate and the multiple-rounding replay, and join the change log.
