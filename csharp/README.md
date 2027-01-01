@@ -156,6 +156,14 @@ Values outside that range throw `Input` before the C call.
 
 The `_f32` exports use the `float` overloads.
 The binding has no `ReadOnlySpan` method, no delegate and no `readonly record struct` result.
+The batch ABI takes C slice records and caller-owned output.
+Use the C or Python buffer interface for table calls.
+
+Unsupported: `rm_rounding_round_decimals_batch`: The binding has a scalar call interface.
+
+Unsupported: `rm_rounding_round_significant_batch`: The binding has a scalar call interface.
+
+Unsupported: `rm_rounding_round_to_multiple_batch`: The binding has a scalar call interface.
 
 Unsupported: `rm_rounding_round_to_multiple_ratio`: The forms of this language come with its own task.
 
