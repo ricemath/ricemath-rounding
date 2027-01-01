@@ -47,7 +47,9 @@ A length or null error leaves the result buffer unchanged.
 
 ## Python contract
 
-The Python calls have the Rust batch names and return `None`.
+Both `pyrmathrounding` and `pyrmathrounding_pure` have the Rust batch names.
+The calls return `None`. The pure package uses its scalar functions for each row.
+It uses only the Python standard library. Its batch calls do not cross a C boundary.
 Pass one-dimensional double buffers for `x`, `step`, and `out`.
 Any object with that buffer form is valid. It needs no NumPy dependency.
 Read-only and strided inputs are valid. Output must be writable; it may be strided.

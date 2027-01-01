@@ -1,0 +1,1 @@
+- Add the three batch calls to the pure Python package. Keep the native and pure Python APIs equal. Test result bits, row errors, buffer rules, and overlapping views.
