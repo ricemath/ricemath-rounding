@@ -1,6 +1,7 @@
 namespace ricemath_rounding
 
 priv fn multiple_normal() fails { Error } {
+    assert round_to_multiple(0.7, 0.25, .Up, .Exact)? == 0.75
     assert round_to_multiple(0.3, 0.1, .Down, .Exact)? == 0.2
     assert round_to_multiple(0.3, 0.1, .Down, .Shortest)? == 0.3
     assert round_to_multiple_f32(0.7, 0.1, .Down, .Exact)? == 0.6

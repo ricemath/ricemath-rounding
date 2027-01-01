@@ -110,18 +110,24 @@ test "changed reference input bit" {
     }
 }
 
-// Each new dispatch name must remain required after valid trailer repair.
-test "multiple missing function coverage" {
-    provide { std.sys.Host } {
-        let text = reference() catch { _ => { assert false; return } }
-        for name in ["round_to_multiple", "round_to_multiple_f32", "divide_rounded"] {
-            let rows = ""
-            for line in text.lines() {
-                if !line.starts_with("${name}\t") && !line.starts_with("table\t") { rows.push(line); rows.push("\n") }
-            }
-            assert (try validate(retable(rows))).is_err()
-        }
+// Each missing dispatch is checked separately to keep each test below 30 seconds.
+priv fn missing_multiple(name: str) needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    let text = reference()?
+    let rows = ""
+    for line in text.lines() {
+        if !line.starts_with("${name}\t") && !line.starts_with("table\t") { rows.push(line); rows.push("\n") }
     }
+    assert (try validate(retable(rows))).is_err()
+}
+
+test "missing round_to_multiple coverage" {
+    provide { std.sys.Host } { assert (try missing_multiple("round_to_multiple")).is_ok() }
+}
+test "missing round_to_multiple_f32 coverage" {
+    provide { std.sys.Host } { assert (try missing_multiple("round_to_multiple_f32")).is_ok() }
+}
+test "missing divide_rounded coverage" {
+    provide { std.sys.Host } { assert (try missing_multiple("divide_rounded")).is_ok() }
 }
 
 // Unknown names and incorrect results must fail for every new dispatch path.
