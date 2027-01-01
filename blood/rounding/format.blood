@@ -1,0 +1,152 @@
+namespace ricemath_rounding
+
+/// A caller-supplied text writer. A failure becomes Error.Write.
+pub trait Write {
+    /// Append text or fail with Error.Write. Formatting tests cover a string writer and a failing writer.
+    fn write_str(mut out: Self, text: str) fails { Error }
+}
+
+impl Write for str {
+    fn write_str(mut out: str, text: str) fails { Error } { out.push(text) }
+}
+
+priv fn zeros<W: Write>(mut out: W, count: u64) fails { Error } {
+    for _ in 0..count { out.write_str("0") catch { _ => { fail Error.Write } } }
+}
+
+priv fn digits<W: Write>(mut out: W, d: Digits, from: u64, to: u64, width: u64) fails { Error } {
+    let end = std.num.min(to, d.len)
+    let text = ""
+    if from <= end { for i in from..end { text.push(std.text.from_scalar(d.text[i].to_u32())) } }
+    out.write_str(text) catch { _ => { fail Error.Write } }
+    zeros(mut out, if width > text.len() { width - text.len() } else { 0 })?
+}
+
+fn Digits.round_at(mut d: Digits, negative: bool, cut: u64, mode: Mode) {
+    if cut >= d.len { return }
+    let (half, zero) = Digits.dropped(d, cut)
+    let odd = cut > 0 && d.text[cut - 1] % 2 == 1
+    if increments(mode, negative, odd, half, zero) { Digits.increment(mut d, cut) }
+}
+
+priv fn prepare(x: f64, decimals: u32, reading: Reading) -> Digits fails { Error } {
+    if !std.f64.is_finite(x) { fail .InvalidInput { name: "x", reason: "must be finite" } }
+    if decimals > 1100 { fail .InvalidInput { name: "decimals", reason: "must be at most 1100" } }
+    Digits.of(x.abs(), reading) catch { _ => { fail Error.Overflow { function: "format" } } }
+}
+
+/// Write fixed decimal text with one rounding and trailing zeros.
+/// Fails for nonfinite x, decimals above 1100 or a writer failure.
+/// Example: write_fixed(1.5, 2, .HalfEven, .Exact, mut out) writes 1.50.
+pub fn write_fixed<W: Write>(x: f64, decimals: u32, mode: Mode, reading: Reading, mut out: W) fails { Error } {
+    let d = prepare(x, decimals, reading)?
+    let places = decimals.to_u64()
+    let point = d.point ?? d.len
+    let cut = point + places
+    let negative = (x.to_bits() >> 63) != 0
+    Digits.round_at(mut d, negative, cut, mode)
+    if negative { out.write_str("-") catch { _ => { fail Error.Write } } }
+    let first = if point > 0 { point - 1 } else { 0 }
+    for i in 0..point { if d.text[i] != 48 { first = i; break } }
+    digits(mut out, d, first, point, point - first)?
+    if places > 0 {
+        out.write_str(".") catch { _ => { fail Error.Write } }
+        digits(mut out, d, point, cut, places)?
+    }
+}
+
+/// Write scientific decimal text with one rounding and trailing zeros.
+/// Fails for nonfinite x, decimals above 1100 or a writer failure.
+/// Example: write_scientific(1.5, 2, .HalfEven, .Exact, mut out) writes 1.50e0.
+pub fn write_scientific<W: Write>(x: f64, decimals: u32, mode: Mode, reading: Reading, mut out: W) fails { Error } {
+    let d = prepare(x, decimals, reading)?
+    let places = decimals.to_u64()
+    let point = d.point ?? d.len
+    let negative = (x.to_bits() >> 63) != 0
+    let start = Digits.significant_start(d)
+    let first: u64 = 0
+    let exponent: i64 = 0
+    let carried = false
+    if start is .Some(pos) {
+        first = pos.0
+        exponent = point.to_i64() - first.to_i64() - 1
+        Digits.round_at(mut d, negative, first + places + 1, mode)
+        if first > 0 && d.text[first - 1] != 48 { first -= 1; exponent += 1; carried = true }
+    }
+    if negative { out.write_str("-") catch { _ => { fail Error.Write } } }
+    if start.is_none() || carried {
+        out.write_str(if start.is_none() { "0" } else { "1" }) catch { _ => { fail Error.Write } }
+        if places > 0 {
+            out.write_str(".") catch { _ => { fail Error.Write } }
+            zeros(mut out, places)?
+        }
+    } else {
+        digits(mut out, d, first, first + 1, 1)?
+        if places > 0 {
+            out.write_str(".") catch { _ => { fail Error.Write } }
+            digits(mut out, d, first + 1, first + 1 + places, places)?
+        }
+    }
+    out.write_str("e${exponent}") catch { _ => { fail Error.Write } }
+}
+
+priv fn prepare_f32(x: f32, decimals: u32, reading: Reading) -> Digits fails { Error } {
+    if !std.f32.is_finite(x) { fail .InvalidInput { name: "x", reason: "must be finite" } }
+    if decimals > 1100 { fail .InvalidInput { name: "decimals", reason: "must be at most 1100" } }
+    Digits.of_f32(x.abs(), reading) catch { _ => { fail Error.Overflow { function: "format" } } }
+}
+
+/// Write fixed decimal text with one rounding and trailing zeros.
+/// Fails for nonfinite x, decimals above 1100 or a writer failure.
+/// Example: write_fixed_f32(1.5, 2, .HalfEven, .Exact, mut out) writes 1.50.
+pub fn write_fixed_f32<W: Write>(x: f32, decimals: u32, mode: Mode, reading: Reading, mut out: W) fails { Error } {
+    let d = prepare_f32(x, decimals, reading)?
+    let places = decimals.to_u64()
+    let point = d.point ?? d.len
+    let cut = point + places
+    let negative = (x.to_bits() >> 31) != 0
+    Digits.round_at(mut d, negative, cut, mode)
+    if negative { out.write_str("-") catch { _ => { fail Error.Write } } }
+    let first = if point > 0 { point - 1 } else { 0 }
+    for i in 0..point { if d.text[i] != 48 { first = i; break } }
+    digits(mut out, d, first, point, point - first)?
+    if places > 0 {
+        out.write_str(".") catch { _ => { fail Error.Write } }
+        digits(mut out, d, point, cut, places)?
+    }
+}
+
+/// Write scientific decimal text with one rounding and trailing zeros.
+/// Fails for nonfinite x, decimals above 1100 or a writer failure.
+/// Example: write_scientific_f32(1.5, 2, .HalfEven, .Exact, mut out) writes 1.50e0.
+pub fn write_scientific_f32<W: Write>(x: f32, decimals: u32, mode: Mode, reading: Reading, mut out: W) fails { Error } {
+    let d = prepare_f32(x, decimals, reading)?
+    let places = decimals.to_u64()
+    let point = d.point ?? d.len
+    let negative = (x.to_bits() >> 31) != 0
+    let start = Digits.significant_start(d)
+    let first: u64 = 0
+    let exponent: i64 = 0
+    let carried = false
+    if start is .Some(pos) {
+        first = pos.0
+        exponent = point.to_i64() - first.to_i64() - 1
+        Digits.round_at(mut d, negative, first + places + 1, mode)
+        if first > 0 && d.text[first - 1] != 48 { first -= 1; exponent += 1; carried = true }
+    }
+    if negative { out.write_str("-") catch { _ => { fail Error.Write } } }
+    if start.is_none() || carried {
+        out.write_str(if start.is_none() { "0" } else { "1" }) catch { _ => { fail Error.Write } }
+        if places > 0 {
+            out.write_str(".") catch { _ => { fail Error.Write } }
+            zeros(mut out, places)?
+        }
+    } else {
+        digits(mut out, d, first, first + 1, 1)?
+        if places > 0 {
+            out.write_str(".") catch { _ => { fail Error.Write } }
+            digits(mut out, d, first + 1, first + 1 + places, places)?
+        }
+    }
+    out.write_str("e${exponent}") catch { _ => { fail Error.Write } }
+}
