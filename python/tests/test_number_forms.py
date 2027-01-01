@@ -72,11 +72,9 @@ class NumberForms(unittest.TestCase):
 
     def test_unrepresentable_integer(self) -> None:
         big = 2**53 + 1
-        for name in ("round_to_multiple",):
-            fn = getattr(r, name)
-            for x, step in ((big, 1), (1, big), (-big, 1)):
-                with self.subTest(name=name, x=x, step=step), self.assertRaises(r.RoundingError):
-                    fn(x, step)
+        for x, step in ((big, 1), (1, big), (-big, 1)):
+            with self.subTest(x=x, step=step), self.assertRaises(r.RoundingError):
+                r.round_to_multiple(x, step)
         for args in ((big, 1.0), (1.0, big), (Fraction(big), 1.0)):
             with self.assertRaises(r.RoundingError):
                 r.round_to_multiple(*args)
@@ -94,6 +92,8 @@ class NumberForms(unittest.TestCase):
             ):
                 with self.subTest(name=name), self.assertRaises(r.RoundingError):
                     getattr(r, name)(value, 1)
+        with self.assertRaises(r.RoundingOverflowError):
+            r.round_to_multiple(Fraction(1, 2**62 - 1), Fraction(1, 2**62 - 1))
         for step in (0, Fraction(0), Fraction(-1)):
             with self.assertRaises(r.RoundingError):
                 r.round_to_multiple(Fraction(1), step)

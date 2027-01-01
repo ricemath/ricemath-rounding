@@ -121,29 +121,6 @@ Each function except `divide_rounded` has an `_f32` form for 32-bit floats.
 
 The crate has no `next_...` function, so the package has no iterator function.
 
-## Release notes
-
-Version 0.1.0 adds all the C functions as Python functions, with both float sizes and exact integer division.
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-rounding/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-rounding/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Number types
 
 Python `float` arguments use the plain form. Their results keep the same bits.
@@ -181,3 +158,27 @@ have no ratio or integer form in `docs/number-forms.tsv`. They accept exactly
 representable integers through the plain form and refuse Fraction inputs.
 `divide_rounded` takes only signed 64-bit integers. It has no real number forms.
 There are no list, structure or array inputs in this binding.
+
+
+## Release notes
+
+Version 0.1.0 adds all the C functions as Python functions, with both float sizes and exact integer division.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-rounding/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-rounding/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

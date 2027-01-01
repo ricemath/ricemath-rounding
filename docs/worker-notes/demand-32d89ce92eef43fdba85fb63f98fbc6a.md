@@ -7,3 +7,4 @@ Generated scalar entry points and shared dispatch are written. The C build passe
 All six new number-form tests pass in direct unittest execution. The type check passes. I am making the generated output lint-clean and checking package consumers and assistant descriptions.
 The generated API keeps all existing public names. Integer and Fraction forms use type dispatch. Ruff, mypy, language coverage and assistant checks pass; I added no-import and rounded-ratio contract checks.
 Fixture replay passes (6 tests), wheel backend and loader tests pass (one optional frontend skip), and Python-pure API compatibility passes. Cargo fmt, workspace Clippy and lint standard v1 pass. mw-test still collects no tests with the configured Cargo filter.
+The implementation and compatibility checks pass. I moved Number types before the release notes and added result-ratio overflow coverage. The whole gate remains reserved for merge tests.

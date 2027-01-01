@@ -279,8 +279,6 @@ def _call(
     name, form, ratio = selection
     if any(isinstance(value, bool) for value in values):
         raise _bad("x", "bool is not a real number")
-    if form in ("ratio", "integer"):
-        return _exact_call(values, mode, reading, form)
     single = [_is_float32(value) for value in values]
     if form == "auto" and any(single) and not all(single):
         raise _bad("x", "all real arguments must be float32 together")
