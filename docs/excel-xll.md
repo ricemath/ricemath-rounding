@@ -1,15 +1,15 @@
 # Excel XLL
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-rounding/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-rounding/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-rounding/blob/main/python/ <<cut 1273 chars by kit>>
+**Languages:** [Rust](https://github.com/ricemath/ricemath-rounding/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-rounding/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-rounding/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-rounding/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-rounding/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-rounding/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-rounding/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-rounding/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-rounding/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-rounding/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-rounding/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-rounding/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-rounding/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-rounding/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-rounding/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-rounding/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-rounding/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-rounding/blob/main/vb/README.md)
 
 
 
 
 
 
-The Excel XLL is an add-in for Excel on Windows. It gives you the rounding functions as worksheet functions. You write `=ROUNDING.DECIMALS(A1, 2, 1, 1)` in a cell. The XLL uses the same C library as the other languages, so the results are t <<cut 8 chars by kit>>
+The Excel XLL is an add-in for Excel on Windows. It gives you the rounding functions as worksheet functions. You write `=ROUNDING.DECIMALS(A1, 2, 1, 1)` in a cell. The XLL uses the same C library as the other languages, so the results are the same.
 
-Use the Office.js add-in when you work in Excel on the web or on a Mac. Use the XLL when you work in Excel for Windows (64-bit) and you want speed on large sheets. The two add-ins have the same function names, `ROUNDING.<ID>`. Load only one <<cut 9 chars by kit>>
+Use the Office.js add-in when you work in Excel on the web or on a Mac. Use the XLL when you work in Excel for Windows (64-bit) and you want speed on large sheets. The two add-ins have the same function names, `ROUNDING.<ID>`. Load only one of them.
 
 The XLL is not signed. It is not published. You build it yourself.
 
@@ -219,7 +219,7 @@ Run `tools/gate.sh`. It builds the C library for the `x86_64-pc-windows-gnu` tar
 
 ### The declarations
 
-The XLL has its own declarations of the Excel C API in `excel-xll/src/xll_abi.h`. The text is written new from the public reference. No Microsoft SDK file is in the tree, and none is fetched. Size checks in the build pin the layout of each  <<cut 5 chars by kit>>
+The XLL has its own declarations of the Excel C API in `excel-xll/src/xll_abi.h`. The text is written new from the public reference. No Microsoft SDK file is in the tree, and none is fetched. Size checks in the build pin the layout of each type.
 
 ### Lint and tests
 
@@ -257,8 +257,6 @@ ROUNDING.MULTIPLE(2.675, 0.05, 99, 1) = #NUM!
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-rounding/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-rounding/blob/main/LICENSE-APACHE), at  <<cut 12 chars by kit>>
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-rounding/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-rounding/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 1188 bytes)

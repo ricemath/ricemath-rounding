@@ -1,6 +1,6 @@
 # Java rounding
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-rounding/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-rounding/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-rounding/blob/main/python/ <<cut 1273 chars by kit>>
+**Languages:** [Rust](https://github.com/ricemath/ricemath-rounding/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-rounding/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-rounding/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-rounding/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-rounding/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-rounding/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-rounding/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-rounding/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-rounding/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-rounding/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-rounding/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-rounding/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-rounding/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-rounding/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-rounding/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-rounding/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-rounding/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-rounding/blob/main/vb/README.md)
 
 
 
@@ -136,12 +136,12 @@ The numeric result has the same units as `x`.
 
 | Method | Inputs | Result and rule |
 |---|---|---|
-| `roundDecimals(x, decimals, mode, reading)` | `x`; `int decimals` from -1100 to 1100 | Rounds a number to a chosen count of decimal places. A negative count rounds to tens, hundreds and so on. Returns the nearest `double` or `float` to th <<cut 19 chars by kit>>
-| `roundSignificant(x, figures, mode, reading)` | `x`; `long figures` from 1 to 4294967295 | Rounds a number to a chosen count of significant figures. A count larger than the digits of `x` leaves `x` unchanged. Returns `double` or `float`.  <<cut 1 chars by kit>>
-| `roundToMultiple(x, step, mode, reading)` | `x`; finite positive `step` of the same float type and units | Rounds a number to the nearest multiple of a step. Use it to snap a value to 0.25, 0.05 or any other step greater than zero. Return <<cut 24 chars by kit>>
+| `roundDecimals(x, decimals, mode, reading)` | `x`; `int decimals` from -1100 to 1100 | Rounds a number to a chosen count of decimal places. A negative count rounds to tens, hundreds and so on. Returns the nearest `double` or `float` to the decimal result. |
+| `roundSignificant(x, figures, mode, reading)` | `x`; `long figures` from 1 to 4294967295 | Rounds a number to a chosen count of significant figures. A count larger than the digits of `x` leaves `x` unchanged. Returns `double` or `float`. |
+| `roundToMultiple(x, step, mode, reading)` | `x`; finite positive `step` of the same float type and units | Rounds a number to the nearest multiple of a step. Use it to snap a value to 0.25, 0.05 or any other step greater than zero. Returns `double` or `float`. |
 | `divideRounded(a, b, mode)` | `long a`; nonzero `long b` | Divides one whole number by another and rounds the quotient to a whole number with a mode. Returns `long`. The decision uses the exact remainder. |
 | `writeFixed(x, decimals, mode, reading)` | `x`; `long decimals` from 0 to 1100 | Writes a number as fixed decimal text with a chosen count of places after the point. Returns a `String`. Trailing zeros stay. |
-| `writeScientific(x, decimals, mode, reading)` | `x`; `long decimals` from 0 to 1100 after the first digit | Writes a number in scientific notation with a chosen count of places after the first digit, such as `1.23e3`. Returns a `String`.  <<cut 63 chars by kit>>
+| `writeScientific(x, decimals, mode, reading)` | `x`; `long decimals` from 0 to 1100 after the first digit | Writes a number in scientific notation with a chosen count of places after the first digit, such as `1.23e3`. Returns a `String`. The exponent follows `e`, with no plus sign or leading zeros. |
 
 Invalid inputs raise `INPUT`. A numeric result that does not fit raises `OVERFLOW`.
 Integer division overflows for `Long.MIN_VALUE / -1`.
@@ -181,8 +181,6 @@ Methods can run on more than one thread. They have no shared writable result buf
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-rounding/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-rounding/blob/main/LICENSE-APACHE), at  <<cut 12 chars by kit>>
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-rounding/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-rounding/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 1247 bytes)

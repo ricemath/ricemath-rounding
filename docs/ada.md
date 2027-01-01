@@ -1,6 +1,6 @@
 # Ada library
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-rounding/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-rounding/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-rounding/blob/main/python/ <<cut 1273 chars by kit>>
+**Languages:** [Rust](https://github.com/ricemath/ricemath-rounding/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-rounding/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-rounding/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-rounding/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-rounding/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-rounding/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-rounding/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-rounding/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-rounding/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-rounding/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-rounding/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-rounding/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-rounding/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-rounding/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-rounding/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-rounding/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-rounding/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-rounding/blob/main/vb/README.md)
 
 
 
@@ -373,5 +373,71 @@ procedure Write_Scientific
 **Example:**
 
 ```ada
-Text.Write_Scientific (12345.0, 2, H
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 3426 bytes)
+Text.Write_Scientific (12345.0, 2, Half_Even, Shortest, Buffer, Status);
+```
+
+Printed output:
+
+```text
+write_scientific: 1.23e4
+```
+
+**Method:** The function rounds once after the first digit, then writes the digits and the exponent.
+
+## Errors
+
+No function raises an exception. An `Error` value has a `Kind`:
+
+| Kind | Cause | Fix |
+| --- | --- | --- |
+| `Invalid_Input` | An argument is not allowed. | Read the name and the reason. |
+| `Length` | A length is wrong. | Use the expected length. |
+| `Overflow` | The result does not fit. | Use a smaller value. |
+| `Write` | A buffer is too short. | Pass a longer buffer. |
+
+`Message (Item)` gives the text of the error.
+
+## Number types
+
+- `Real` is `Float` or `Long_Float`.
+- A whole number is `Integer_64`.
+- A count of places is `Integer` or `Unsigned_32`.
+
+## Accuracy
+
+A rounded float is the float nearest to the rounded decimal number.
+The text functions give the exact digits.
+The tests replay the fixtures of `tests/fixtures/`.
+
+## Release notes
+
+Version 0.1.0: the first version. All six functions are ported.
+
+## Help
+
+Write to info@ricemath.com. The page https://ricemath.com/rounding has the rules and examples.
+
+## Technical notes
+
+- `Decimals` rounds on exact decimal digits.
+- `Multiple` uses a buffer of 6144 bits.
+- `ada/tests/src/doc_checks.adb` keeps the code and the output above equal to `ada/examples/rounding_example.adb`.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-rounding/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-rounding/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

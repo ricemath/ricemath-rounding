@@ -1,6 +1,6 @@
 # PHP rounding
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-rounding/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-rounding/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-rounding/blob/main/python/ <<cut 1273 chars by kit>>
+**Languages:** [Rust](https://github.com/ricemath/ricemath-rounding/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-rounding/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-rounding/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-rounding/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-rounding/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-rounding/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-rounding/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-rounding/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-rounding/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-rounding/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-rounding/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-rounding/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-rounding/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-rounding/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-rounding/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-rounding/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-rounding/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-rounding/blob/main/vb/README.md)
 
 
 
@@ -140,12 +140,12 @@ The numeric result has the same units as `x`.
 
 | Method | Inputs | Result and rule |
 |---|---|---|
-| `roundDecimals(x, decimals, mode, reading)` and `roundDecimalsF32(...)` | `x`; `int decimals` from -1100 to 1100 | Rounds a number to a chosen count of decimal places. A negative count rounds to tens, hundreds and so on. Returns the neare <<cut 56 chars by kit>>
-| `roundSignificant(x, figures, mode, reading)` and `roundSignificantF32(...)` | `x`; `int figures` from 1 to 4294967295 | Rounds a number to a chosen count of significant figures. A count larger than the digits of `x` leaves `x` unchanged. <<cut 41 chars by kit>>
-| `roundToMultiple(x, step, mode, reading)` and `roundToMultipleF32(...)` | `x`; finite positive `step` in the units of `x` | Rounds a number to the nearest multiple of a step. Use it to snap a value to 0.25, 0.05 or any other step greater  <<cut 51 chars by kit>>
+| `roundDecimals(x, decimals, mode, reading)` and `roundDecimalsF32(...)` | `x`; `int decimals` from -1100 to 1100 | Rounds a number to a chosen count of decimal places. A negative count rounds to tens, hundreds and so on. Returns the nearest `float` to the decimal result, in the units of `x`. |
+| `roundSignificant(x, figures, mode, reading)` and `roundSignificantF32(...)` | `x`; `int figures` from 1 to 4294967295 | Rounds a number to a chosen count of significant figures. A count larger than the digits of `x` leaves `x` unchanged. Returns a `float` in the units of `x`. |
+| `roundToMultiple(x, step, mode, reading)` and `roundToMultipleF32(...)` | `x`; finite positive `step` in the units of `x` | Rounds a number to the nearest multiple of a step. Use it to snap a value to 0.25, 0.05 or any other step greater than zero. Returns a `float` in the units of `x`. |
 | `divideRounded(a, b, mode)` | `int a`; nonzero `int b` | Divides one whole number by another and rounds the quotient to a whole number with a mode. Returns an `int`. The decision uses the exact remainder. |
 | `writeFixed(x, decimals, mode, reading)` and `writeFixedF32(...)` | `x`; `int decimals` from 0 to 1100 | Writes a number as fixed decimal text with a chosen count of places after the point. Returns a `string`. Trailing zeros stay. |
-| `writeScientific(x, decimals, mode, reading)` and `writeScientificF32(...)` | `x`; `int decimals` from 0 to 1100 after the first digit | Writes a number in scientific notation, such as `1.23e3`. Returns a `string`. The exponent follows `e <<cut 40 chars by kit>>
+| `writeScientific(x, decimals, mode, reading)` and `writeScientificF32(...)` | `x`; `int decimals` from 0 to 1100 after the first digit | Writes a number in scientific notation, such as `1.23e3`. Returns a `string`. The exponent follows `e`, with no plus sign or leading zeros. |
 
 Invalid inputs raise `Input`. A numeric result that does not fit raises `Overflow`.
 Integer division overflows for `PHP_INT_MIN / -1`.
@@ -169,8 +169,6 @@ The file `php/not-in-this-package.tsv` lists any function that the package does 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-rounding/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-rounding/blob/main/LICENSE-APACHE), at  <<cut 12 chars by kit>>
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-rounding/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-rounding/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
-
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 1327 bytes)

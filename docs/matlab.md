@@ -1,6 +1,6 @@
 # MATLAB and Octave library
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-rounding/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-rounding/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-rounding/blob/main/python/ <<cut 1273 chars by kit>>
+**Languages:** [Rust](https://github.com/ricemath/ricemath-rounding/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-rounding/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-rounding/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-rounding/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-rounding/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-rounding/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-rounding/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-rounding/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-rounding/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-rounding/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-rounding/blob/main/fortran/README.md) | [COBOL](https://github.com/ricemath/ricemath-rounding/blob/main/cobol/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-rounding/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-rounding/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-rounding/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-rounding/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-rounding/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-rounding/blob/main/vb/README.md)
 
 
 
@@ -359,5 +359,73 @@ HALF_UP = 1;
 EXACT = 0;
 SHORTEST = 1;
 
-r =
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 3844 bytes)
+r = ricemath.rounding.round_decimals(2.675, 2, HALF_UP, EXACT);
+fprintf('round_decimals exact: %.12g\n', r);
+r = ricemath.rounding.round_decimals(2.675, 2, HALF_UP, SHORTEST);
+fprintf('round_decimals shortest: %.12g\n', r);
+r = ricemath.rounding.round_significant(0.0125, 2, HALF_EVEN, SHORTEST);
+fprintf('round_significant: %.12g\n', r);
+fprintf('write_fixed: %s\n', ricemath.rounding.write_fixed(1.5, 2, HALF_EVEN, EXACT));
+fprintf('divide_rounded: %d\n', ricemath.rounding.divide_rounded(7, 2, HALF_EVEN));
+
+[r, err] = ricemath.rounding.round_decimals(2.5, 2, 9, EXACT);
+if ~isempty(err)
+    fprintf('error: %s status %d\n', err.kind_name, err.status);
+end
+```
+
+<!-- expected output of matlab/examples/example.m -->
+```text
+round_decimals exact: 2.67
+round_decimals shortest: 2.68
+round_significant: 0.012
+write_fixed: 1.50
+divide_rounded: 4
+error: input status 1
+```
+
+The last line is the error case. Mode 9 does not exist.
+
+## Release notes
+
+The package version follows `Cargo.toml`.
+
+## Help
+
+Open an issue in the repository. Read [the C API guide](c-api.md) for the C status codes.
+
+## Technical notes
+
+The functions call one MEX gateway, `ricemath_rounding_mex`, which calls the C library.
+`tools/matlab/gen_mex.py` writes `matlab/generated/`. Do not edit those files by hand.
+
+### Lint and tests
+
+The gate runs these steps:
+
+- `miss_hit` (`mh_style`, `mh_lint`, `mh_metric --ci`) on `matlab/`.
+- The C lint of the gateway `matlab/src/mex_core.c` with `gcc`, `clang-tidy` and `cppcheck`.
+- The generated check: `python3 -I tools/matlab/gen_mex.py --check`.
+- The Octave tests of every `matlab/tests/test_*.m` file, which include the fixture replay.
+
+Write a lint exception only as `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or
+`% mh:ignore_style -- <reason>`.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-rounding/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-rounding/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
