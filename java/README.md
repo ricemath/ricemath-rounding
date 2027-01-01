@@ -150,7 +150,6 @@ Values outside that range raise `INPUT` before conversion.
 
 ## C coverage and memory
 
-<<<<<<< HEAD
 The scalar functions of `capi/include/ricemath_rounding.h` are available.
 The `_f32` exports use the `float` overloads.
 The batch ABI takes C slice records and caller-owned output.
@@ -160,43 +159,7 @@ for table calls. The following C exports have no Java method:
 - Unsupported: `rm_rounding_round_decimals_batch`: `roundDecimalsBatch(...)` takes C slice records.
 - Unsupported: `rm_rounding_round_significant_batch`: `roundSignificantBatch(...)` takes C slice records.
 - Unsupported: `rm_rounding_round_to_multiple_batch`: `roundToMultipleBatch(...)` takes C slice records.
-=======
-The plain functions of `capi/include/ricemath_rounding.h` are available.
-The `_f32` exports use the `float` overloads.
 
 Unsupported: `rm_rounding_round_to_multiple_ratio`: The forms of this language come with its own task.
 
 Unsupported: `rm_rounding_round_to_multiple_i64`: The forms of this language come with its own task.
->>>>>>> c238e8f68940f139e6f2438cef090e29d85f3ceb
-
-The C error detail becomes the fields of `RoundingException`.
-
-Each call uses a confined arena and frees its buffers before it returns or throws.
-No native result memory escapes a call. The library handle stays loaded for the process.
-Methods can run on more than one thread. They have no shared writable result buffers.
-
-## Release notes
-
-- First Java binding: all 11 C exports, both float types and all seven modes.
-- Includes C error details and ordered native library loading.
-
-[Source and releases](https://github.com/ricemath/ricemath-rounding/tree/main/java)
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-rounding/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-rounding/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->

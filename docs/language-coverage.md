@@ -29,7 +29,6 @@ A reason such as "later" fails the check. A row for a function that the folder h
 | matlab | round_to_multiple_f32 | The one function `round_to_multiple` takes `single` and `double` and calls the `_f32` C function for `single`. |
 | matlab | write_fixed_f32 | The one function `write_fixed` takes `single` and `double` and calls the `_f32` C function for `single`. |
 | matlab | write_scientific_f32 | The one function `write_scientific` takes `single` and `double` and calls the `_f32` C function for `single`. |
-<<<<<<< HEAD
 | ada | round_*_batch | This binding has a scalar call interface. The batch ABI takes C slice records and caller-owned output. Use the C or Python buffer interface for table calls. |
 | cobol | round_*_batch | This binding has a scalar call interface. The batch ABI takes C slice records and caller-owned output. Use the C or Python buffer interface for table calls. |
 | csharp | round_*_batch | This binding has a scalar call interface. The batch ABI takes C slice records and caller-owned output. Use the C or Python buffer interface for table calls. |
@@ -42,7 +41,6 @@ A reason such as "later" fails the check. A row for a function that the folder h
 | perl | round_*_batch | This binding has a scalar call interface. The batch ABI takes C slice records and caller-owned output. Use the C or Python buffer interface for table calls. |
 | r | round_*_batch | This binding has a scalar call interface. The batch ABI takes C slice records and caller-owned output. Use the C or Python buffer interface for table calls. |
 | wasm | round_*_batch | This binding has a scalar call interface. The batch ABI takes C slice records and caller-owned output. Use the C or Python buffer interface for table calls. |
-=======
 | --- | round_to_multiple_i64 | The forms of this language come with its own task. |
 | --- | round_to_multiple_ratio | The forms of this language come with its own task. |
 | ada | round_to_multiple_i64 | The forms of this language come with its own task. |
@@ -73,4 +71,3 @@ A reason such as "later" fails the check. A row for a function that the folder h
 | r | round_to_multiple_ratio | The forms of this language come with its own task. |
 | wasm | round_to_multiple_i64 | The forms of this language come with its own task. |
 | wasm | round_to_multiple_ratio | The forms of this language come with its own task. |
->>>>>>> c238e8f68940f139e6f2438cef090e29d85f3ceb
