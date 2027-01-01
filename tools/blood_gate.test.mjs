@@ -4,6 +4,7 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, cpSync } f
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
+import { spawnSync } from 'node:child_process';
 import { validate, testSummary, corruptions } from './blood_gate.mjs';
 
 test('native manifests and source enforcement', () => {
@@ -59,4 +60,33 @@ test('table faults remove, duplicate and change one bit independently', () => {
   assert.equal(removed.split('\n').length, text.split('\n').length - 1);
   assert.equal(duplicated.split('\n').length, text.split('\n').length + 1);
   assert.equal(changed.replace('3ff0000000000001', '3ff0000000000000'), text);
+});
+
+test('missing blood fails without a skip or pass', () => {
+  const part = readFileSync('tools/gate.d/90-blood.sh', 'utf8');
+  for (const have of [
+    'have() { command -v "$1" >/dev/null 2>&1 || { echo "MISSING TOOL: $1"; exit 1; }; }',
+    'have() { command -v "$1" >/dev/null 2>&1; }',
+  ]) {
+    const result = spawnSync('/bin/bash', ['-c', `set -euo pipefail; step() { printf '== %s\\n' "$*"; }; ${have}\n${part}`], { env: { PATH: '/nonexistent' }, encoding: 'utf8' });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stdout + result.stderr, /MISSING TOOL: blood/);
+    assert.doesNotMatch(result.stdout + result.stderr, /\b(skip|skipped|pass|passed)\b/i);
+  }
+});
+
+test('Blood is after language tests and before page checks', () => {
+  const gate = readFileSync('tools/gate.sh', 'utf8');
+  const loop = gate.indexOf('for part in tools/gate.d/');
+  assert.ok(loop > gate.indexOf('step "Visual Basic package tests"'));
+  assert.ok(loop < gate.indexOf('step "user pages have the mark'));
+  const part = readFileSync('tools/gate.d/90-blood.sh', 'utf8');
+  assert.match(part, /^step "Blood/);
+  assert.match(readFileSync('tools/gate_scope.py', 'utf8'), /"blood": \(r"Blood", \("blood\/",\), \("blood",\)\),/);
+  const bugs = readFileSync('blood/COMPILER-BUGS.md', 'utf8');
+  assert.match(bugs, /^# Blood compiler faults\n\nThis file records compiler faults found by this port\.\nBlood developers can use each section to reproduce a fault\./);
+  for (const item of ['Minimal complete source.', 'Complete package.blood.', 'Exact commands.', 'Output from blood --version.', 'Operating system and version.', 'Architecture.', 'Expected output.', 'Complete actual messages.', 'Workaround.', 'Notes on attempts and sizes.']) assert.ok(bugs.includes(`- ${item}`));
+  assert.ok(!bugs.includes('<!-- user-page -->'));
+  const ignore = readFileSync('.gitignore', 'utf8');
+  assert.ok(ignore.includes('/blood/.blood/\n') && ignore.includes('/blood/*/.blood/\n'));
 });

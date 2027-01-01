@@ -103,6 +103,21 @@ def language(title: str) -> str | None:
 
 def sections(text: str) -> list[tuple[str, str]]:
     """Return (title, lines) for the start, for each step and for the end of the gate."""
+    # A task part runs in its own shell. Expose its titles to the scope rules,
+    # while keeping the commands after each first title in their own shell.
+    parts = []
+    for path in sorted((ROOT / "tools/gate.d").glob("[0-9][0-9]-*.sh")):
+        first, _, rest = path.read_text().partition("\n")
+        if STEP.match(first):
+            parts.append(f"{first}\n(\n{rest}\n)\n")
+        else:
+            parts.append(f"(\n{path.read_text()}\n)\n")
+    text = re.sub(
+        r"(?m)^for part in tools/gate\.d/\[0-9\]\[0-9\]-\*\.sh; do\n.*?^done\n",
+        lambda _: "".join(parts),
+        text,
+        flags=re.DOTALL,
+    )
     out = [("", "")]
     for line in text.splitlines(keepends=True):
         match = STEP.match(line)
