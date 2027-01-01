@@ -8,7 +8,13 @@ use std::process::Command;
 #[test]
 fn complete_example_is_selected_after_earlier_snippets() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
-    let gate = fs::read_to_string(root.join("tools/gate.sh")).expect("gate script");
+    let joined = Command::new("python3")
+        .args(["-I", "tools/parts.py", "--show", "tools/gate.sh"])
+        .current_dir(&root)
+        .output()
+        .expect("join gate script");
+    assert!(joined.status.success(), "gate parts must join");
+    let gate = String::from_utf8(joined.stdout).expect("gate script text");
     let script = gate
         .split_once("<<'PYDOC'\n")
         .expect("documentation extraction step")
