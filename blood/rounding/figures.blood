@@ -1,0 +1,37 @@
+namespace ricemath_rounding
+
+/// Round x to a positive number of significant digits.
+/// Fails for nonfinite x, zero figures or overflow.
+/// Example: round_significant(9.99, 2, .HalfEven, .Shortest) is 10.
+pub fn round_significant(x: f64, figures: u32, mode: Mode, reading: Reading) -> f64 fails { Error } {
+    if !std.f64.is_finite(x) { fail .InvalidInput { name: "x", reason: "must be finite" } }
+    if figures == 0 { fail .InvalidInput { name: "figures", reason: "must be positive" } }
+    let d = Digits.of(x.abs(), reading) catch { _ => { fail Error.Overflow { function: "round_significant" } } }
+    let .Some(start) = Digits.significant_start(d) else { return x }
+    let cut = start.0 + figures.to_u64()
+    if cut > 2147483647 || cut >= d.len { return x }
+    let exponent = start.1.to_i32() - cut.to_i32()
+    let negative = (x.to_bits() >> 63) != 0
+    let text = Digits.round_text(mut d, negative, .Some(cut), exponent, mode)
+    let size = std.num.parse_f64(text) catch { _ => { fail Error.Overflow { function: "round_significant" } } }
+    if !std.f64.is_finite(size) { fail .Overflow { function: "round_significant" } }
+    if negative { -size } else { size }
+}
+
+/// Round x to a positive number of significant digits.
+/// Fails for nonfinite x, zero figures or overflow.
+/// Example: round_significant_f32(9.99, 2, .HalfEven, .Shortest) is 10.
+pub fn round_significant_f32(x: f32, figures: u32, mode: Mode, reading: Reading) -> f32 fails { Error } {
+    if !std.f32.is_finite(x) { fail .InvalidInput { name: "x", reason: "must be finite" } }
+    if figures == 0 { fail .InvalidInput { name: "figures", reason: "must be positive" } }
+    let d = Digits.of_f32(x.abs(), reading) catch { _ => { fail Error.Overflow { function: "round_significant" } } }
+    let .Some(start) = Digits.significant_start(d) else { return x }
+    let cut = start.0 + figures.to_u64()
+    if cut > 2147483647 || cut >= d.len { return x }
+    let exponent = start.1.to_i32() - cut.to_i32()
+    let negative = (x.to_bits() >> 31) != 0
+    let text = Digits.round_text(mut d, negative, .Some(cut), exponent, mode)
+    let size = std.num.parse_f32(text) catch { _ => { fail Error.Overflow { function: "round_significant" } } }
+    if !std.f32.is_finite(size) { fail .Overflow { function: "round_significant" } }
+    if negative { -size } else { size }
+}

@@ -1,0 +1,21 @@
+namespace ricemath_rounding
+
+/// The argument rule, buffer length, overflow or writer failure.
+@derive(Eq)
+pub enum Error {
+    InvalidInput { name: str, reason: str },
+    Length { name: str, expected: u64, found: u64 },
+    Overflow { function: str },
+    Write
+}
+
+impl std.Show for Error {
+    fn show(error: Error, mut out: str) {
+        match error {
+            .InvalidInput { name, reason } => out.push("${name}: ${reason}"),
+            .Length { name, expected, found } => out.push("${name}: length ${found}, expected ${expected}"),
+            .Overflow { function } => out.push("${function}: the value does not fit"),
+            .Write => out.push("the writer reported an error")
+        }
+    }
+}

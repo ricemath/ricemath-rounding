@@ -1,0 +1,59 @@
+namespace ricemath_rounding
+
+priv fn decimal_cases() fails { Error } {
+    assert round_decimals(2.5, 0, .HalfEven, .Exact)? == 2.0
+    assert round_decimals_f32(2.5, 0, .HalfEven, .Exact)? == 2.0
+    assert round_decimals(2.675, 2, .HalfUp, .Exact)? == 2.67
+    assert round_decimals(2.675, 2, .HalfUp, .Shortest)? == 2.68
+    assert round_decimals(1250.0, -2, .HalfEven, .Exact)? == 1200.0
+    assert round_decimals_f32(2.675, 2, .HalfUp, .Exact)? == 2.67
+    assert round_decimals_f32(2.675, 2, .HalfUp, .Shortest)? == 2.68
+}
+
+test "decimal exact and shortest cases" {
+    assert (try decimal_cases()).is_ok()
+}
+
+priv fn decimal_edges_f64() fails { Error } {
+    for reading in [Reading.Exact, Reading.Shortest] {
+        for mode in [Mode.HalfEven, Mode.HalfUp, Mode.HalfDown, Mode.Up, Mode.Down, Mode.Ceiling, Mode.Floor] {
+            for x in [0.0f64, -0.0, 1.0, -1.0] {
+                let v: f64 = x
+                assert round_decimals(v, 0, mode, reading)?.to_bits() == v.to_bits()
+            }
+        }
+        let tiny = std.f64.from_bits(1)
+        assert round_decimals(tiny, 1100, .HalfEven, reading)?.to_bits() == tiny.to_bits()
+        assert round_decimals(std.f64.MAX, 1100, .Down, reading)? == std.f64.MAX
+    }
+    for x in [std.f64.NAN, std.f64.INFINITY, std.f64.NEG_INFINITY] {
+        assert (try round_decimals(x, 0, .HalfEven, .Exact)).err() == .Some(Error.InvalidInput { name: "x", reason: "must be finite" })
+    }
+    for places in [1101i32, -1101, -2147483648] {
+        assert (try round_decimals(1.0, places, .HalfEven, .Exact)).err() == .Some(Error.InvalidInput { name: "decimals", reason: "must be from -1100 to 1100" })
+    }
+    assert (try round_decimals(std.f64.MAX, -308, .Up, .Exact)).err() == .Some(Error.Overflow { function: "round_decimals" })
+}
+test "decimal edge and error cases f64" { assert (try decimal_edges_f64()).is_ok() }
+
+priv fn decimal_edges_f32() fails { Error } {
+    for reading in [Reading.Exact, Reading.Shortest] {
+        for mode in [Mode.HalfEven, Mode.HalfUp, Mode.HalfDown, Mode.Up, Mode.Down, Mode.Ceiling, Mode.Floor] {
+            for x in [0.0f32, -0.0, 1.0, -1.0] {
+                let v: f32 = x
+                assert round_decimals_f32(v, 0, mode, reading)?.to_bits() == v.to_bits()
+            }
+        }
+        let tiny = std.f32.from_bits(1)
+        assert round_decimals_f32(tiny, 1100, .HalfEven, reading)?.to_bits() == tiny.to_bits()
+        assert round_decimals_f32(std.f32.MAX, 1100, .Down, reading)? == std.f32.MAX
+    }
+    for x in [std.f32.NAN, std.f32.INFINITY, std.f32.NEG_INFINITY] {
+        assert (try round_decimals_f32(x, 0, .HalfEven, .Exact)).err() == .Some(Error.InvalidInput { name: "x", reason: "must be finite" })
+    }
+    for places in [1101i32, -1101, -2147483648] {
+        assert (try round_decimals_f32(1.0, places, .HalfEven, .Exact)).err() == .Some(Error.InvalidInput { name: "decimals", reason: "must be from -1100 to 1100" })
+    }
+    assert (try round_decimals_f32(std.f32.MAX, -38, .Up, .Exact)).err() == .Some(Error.Overflow { function: "round_decimals" })
+}
+test "decimal edge and error cases f32" { assert (try decimal_edges_f32()).is_ok() }

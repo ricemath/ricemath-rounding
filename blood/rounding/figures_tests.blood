@@ -1,0 +1,59 @@
+namespace ricemath_rounding
+
+
+priv fn figure_edges_f64() fails { Error } {
+    for reading in [Reading.Exact, Reading.Shortest] {
+        assert round_significant(9.99, 2, .HalfEven, reading)? == 10.0
+        assert round_significant(-9.99, 2, .HalfEven, reading)? == -10.0
+        for x in [0.0f64, -0.0] {
+            let v: f64 = x
+            assert round_significant(v, 1, .Up, reading)?.to_bits() == v.to_bits()
+        }
+        for figures in [309u32, 1000u32, 1074u32, 1400u32, 4294967295u32] {
+            assert round_significant(std.f64.MAX, figures, .Down, reading)? == std.f64.MAX
+            let tiny = std.f64.from_bits(1)
+            assert round_significant(tiny, figures, .HalfEven, reading)?.to_bits() == tiny.to_bits()
+        }
+    }
+    assert round_significant(1.25, 2, .Down, .Exact)? == 1.2
+    for x in [std.f64.NAN, std.f64.INFINITY, std.f64.NEG_INFINITY] {
+        assert (try round_significant(x, 0, .Up, .Exact)).err() == .Some(Error.InvalidInput { name: "x", reason: "must be finite" })
+    }
+    for x in [0.0f64, -0.0, 1.0, std.f64.MAX] {
+        assert (try round_significant(x, 0, .Up, .Exact)).err() == .Some(Error.InvalidInput { name: "figures", reason: "must be positive" })
+    }
+    assert (try round_significant(std.f64.MAX, 1, .Up, .Exact)).err() == .Some(Error.Overflow { function: "round_significant" })
+}
+test "significant edge and error cases f64" { assert (try figure_edges_f64()).is_ok() }
+
+priv fn figure_edges_f32() fails { Error } {
+    for reading in [Reading.Exact, Reading.Shortest] {
+        assert round_significant_f32(9.99, 2, .HalfEven, reading)? == 10.0
+        assert round_significant_f32(-9.99, 2, .HalfEven, reading)? == -10.0
+        for x in [0.0f32, -0.0] {
+            let v: f32 = x
+            assert round_significant_f32(v, 1, .Up, reading)?.to_bits() == v.to_bits()
+        }
+        for figures in [309u32, 1000u32, 1074u32, 1400u32, 4294967295u32] {
+            assert round_significant_f32(std.f32.MAX, figures, .Down, reading)? == std.f32.MAX
+            let tiny = std.f32.from_bits(1)
+            assert round_significant_f32(tiny, figures, .HalfEven, reading)?.to_bits() == tiny.to_bits()
+        }
+    }
+    assert round_significant_f32(1.25, 2, .Down, .Exact)? == 1.2
+    for x in [std.f32.NAN, std.f32.INFINITY, std.f32.NEG_INFINITY] {
+        assert (try round_significant_f32(x, 0, .Up, .Exact)).err() == .Some(Error.InvalidInput { name: "x", reason: "must be finite" })
+    }
+    for x in [0.0f32, -0.0, 1.0, std.f32.MAX] {
+        assert (try round_significant_f32(x, 0, .Up, .Exact)).err() == .Some(Error.InvalidInput { name: "figures", reason: "must be positive" })
+    }
+    assert (try round_significant_f32(std.f32.MAX, 1, .Up, .Exact)).err() == .Some(Error.Overflow { function: "round_significant" })
+}
+test "significant edge and error cases f32" { assert (try figure_edges_f32()).is_ok() }
+
+priv fn repeated_exact() fails { Error } {
+    let first = round_significant(1.25, 2, .Down, .Exact)?
+    assert first == 1.2
+    assert round_significant(first, 2, .Down, .Exact)? == 1.1
+}
+test "exact directed result is read again" { assert (try repeated_exact()).is_ok() }

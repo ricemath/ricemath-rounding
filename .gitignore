@@ -33,3 +33,6 @@ __pycache__/
 /tools/lint/baseline.txt
 /docs/bibliography/works.bib
 /docs/pages/bibliography.md
+
+/blood/.blood/
+/blood/*/.blood/

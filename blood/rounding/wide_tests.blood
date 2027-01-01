@@ -1,0 +1,103 @@
+namespace ricemath_rounding
+
+test "wide carry and borrow across words" {
+    let max: u64 = 18446744073709551615
+    let sum = wide_add(Wide { lo: max, hi: 7 }, Wide { lo: 1 })
+    assert sum is .Some(value) && value.lo == 0 && value.hi == 8
+    let difference = wide_sub(Wide { hi: 8 }, Wide { lo: 1 })
+    assert difference is .Some(value) && value.lo == max && value.hi == 7
+}
+
+test "wide largest add and subtract bounds" {
+    let max: u64 = 18446744073709551615
+    let largest = Wide { lo: max, hi: max }
+    assert wide_add(largest, Wide {}) is .Some(value) && value.lo == max && value.hi == max
+    assert wide_add(largest, Wide { lo: 1 }) is .None
+    assert wide_add(Wide { hi: max }, Wide { hi: 1 }) is .None
+    assert wide_sub(Wide {}, Wide { lo: 1 }) is .None
+    assert wide_sub(Wide { lo: max }, Wide { hi: 1 }) is .None
+    assert wide_sub(largest, largest) is .Some(value) && value.lo == 0 && value.hi == 0
+}
+
+test "wide full product and Rust limb carry" {
+    let max: u64 = 18446744073709551615
+    let product = wide_product(max, max)
+    assert product.lo == 1 && product.hi == max - 1
+    let zero = wide_product(0, max)
+    assert zero.lo == 0 && zero.hi == 0
+    let limb = wide_product(4294967295, max)
+    assert limb.hi == 4294967294 && limb.lo == 18446744069414584321
+    // The largest carry from a previous 32-bit limb is factor - 1.
+    let current = wide_add(limb, Wide { lo: max - 1 })
+    assert current is .Some(value) && value.lo == 18446744069414584319 && value.hi == 4294967295
+    if current is .Some(value) {
+        let carry = wide_shr32(value)
+        assert carry.hi == 0 && carry.lo == max - 1
+        assert value.lo.to_u32() == 4294967295
+    }
+}
+
+test "wide exact and nonexact division boundaries" {
+    let max: u64 = 18446744073709551615
+    let exact = wide_div_rem(Wide { lo: max, hi: max }, max)
+    assert exact is .Some(value) && value.0.lo == 1 && value.0.hi == 1 && value.1 == 0
+    let nonexact = wide_div_rem(Wide { hi: 1 }, 3)
+    assert nonexact is .Some(value) && value.0.hi == 0 && value.0.lo == 6148914691236517205 && value.1 == 1
+    let largest = wide_div_rem(Wide { lo: max, hi: max }, 1)
+    assert largest is .Some(value) && value.0.lo == max && value.0.hi == max && value.1 == 0
+    let small = wide_div_rem(Wide { lo: 1 }, max)
+    assert small is .Some(value) && value.0.lo == 0 && value.0.hi == 0 && value.1 == 1
+    let zero = wide_div_rem(Wide {}, max)
+    assert zero is .Some(value) && value.0.lo == 0 && value.0.hi == 0 && value.1 == 0
+    assert wide_div_rem(Wide { lo: 1 }, 0) is .None
+}
+
+test "wide division preserves the high remainder bit" {
+    let max: u64 = 18446744073709551615
+    let result = wide_div_rem(Wide { lo: max, hi: max }, 9223372036854775809)
+    assert result is .Some(value) && value.0.hi == 1 && value.0.lo == max - 3 && value.1 == 3
+}
+
+test "signed magnitude conversion at Rust i64 bounds" {
+    assert wide_signed(0, false) == .Some(0)
+    assert wide_signed(0, true) == .Some(0)
+    assert wide_signed(9223372036854775807, false) == .Some(9223372036854775807)
+    assert wide_signed(9223372036854775808, false) is .None
+    assert wide_signed(9223372036854775808, true) == .Some(-9223372036854775807 - 1)
+    assert wide_signed(9223372036854775809, true) is .None
+    assert wide_signed(18446744073709551615, false) is .None
+    assert wide_signed(18446744073709551615, true) is .None
+}
+
+test "wide products agree with bounded native products" {
+    for a in [0u64, 1, 2, 2147483648, 4294967295] {
+        for b in [0u64, 1, 2, 2147483648, 4294967295] {
+            let product = wide_product(a, b)
+            assert product.hi == 0 && product.lo == a * b
+        }
+    }
+    let cross = wide_product(4294967296, 4294967296)
+    assert cross.hi == 1 && cross.lo == 0
+    let shifted = wide_shr32(Wide { hi: 18446744073709551615, lo: 18446744073709551615 })
+    assert shifted.hi == 4294967295 && shifted.lo == 18446744073709551615
+    let zero = wide_shr32(Wide {})
+    assert zero.hi == 0 && zero.lo == 0
+}
+
+test "wide division identities across word boundaries" {
+    for divisor in [1u64, 2, 3, 4294967296, 9223372036854775808, 18446744073709551615] {
+        for quotient in [0u64, 1, 2, 4294967295, 9223372036854775808, 18446744073709551615] {
+            let product = wide_product(divisor, quotient)
+            let exact = wide_div_rem(product, divisor)
+            assert exact is .Some(value) && value.0.hi == 0 && value.0.lo == quotient && value.1 == 0
+            let dividend = wide_add(product, Wide { lo: divisor - 1 })
+            assert dividend is .Some(_)
+            if dividend is .Some(number) {
+                let result = wide_div_rem(number, divisor)
+                assert result is .Some(value) && value.0.hi == 0 && value.0.lo == quotient && value.1 == divisor - 1
+                let restored = wide_sub(number, product)
+                assert restored is .Some(value) && value.hi == 0 && value.lo == divisor - 1
+            }
+        }
+    }
+}

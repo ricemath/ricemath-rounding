@@ -1,0 +1,98 @@
+namespace ricemath_rounding
+
+// The two words replace the u128 temporary in Rust Big.mul_u64.
+// No helper is part of the public rounding API.
+@derive(Copy)
+priv struct Wide {
+    lo: u64 = 0,
+    hi: u64 = 0
+}
+
+// Check each high-word addition after propagating the low-word carry.
+@overflow(wrap)
+priv fn wide_add(a: Wide, b: Wide) -> Option<Wide> {
+    let lo = a.lo + b.lo
+    let hi = a.hi + b.hi
+    if hi < a.hi { return .None }
+    if lo < a.lo {
+        let next = hi + 1
+        if next == 0 { return .None }
+        hi = next
+    }
+    .Some(Wide { lo, hi })
+}
+
+// Subtract in word order, as in Rust Big.sub.
+@overflow(wrap)
+priv fn wide_sub(a: Wide, b: Wide) -> Option<Wide> {
+    if a.hi < b.hi { return .None }
+    let hi = a.hi - b.hi
+    if a.lo < b.lo {
+        if hi == 0 { return .None }
+        hi -= 1
+    }
+    .Some(Wide { lo: a.lo - b.lo, hi })
+}
+
+// Split each factor into 32-bit pieces. Each intermediate fits in u64.
+// The full result fits in two words, even when both factors are u64::MAX.
+priv fn wide_product(a: u64, b: u64) -> Wide {
+    let mask: u64 = 4294967295
+    let a0 = a & mask
+    let a1 = a >> 32
+    let b0 = b & mask
+    let b1 = b >> 32
+    let low = a0 * b0
+    let first = a1 * b0 + (low >> 32)
+    let middle = (first & mask) + a0 * b1
+    Wide {
+        lo: (middle << 32) | (low & mask),
+        hi: a1 * b1 + (first >> 32) + (middle >> 32)
+    }
+}
+
+// Rust stores the low 32 bits as a limb, then shifts the carry by 32.
+priv fn wide_shr32(value: Wide) -> Wide {
+    Wide { lo: (value.lo >> 32) | (value.hi << 32), hi: value.hi >> 32 }
+}
+
+// Unsigned quotient and remainder, with no signed MIN / -1 trap.
+// A zero divisor is rejected before any arithmetic. The caller can retain
+// Rust's input, rounding, and signed-range check order for divide_rounded.
+priv fn wide_div_rem(value: Wide, divisor: u64) -> Option<(Wide, u64)> {
+    if divisor == 0 { return .None }
+    let quotient = Wide {}
+    let rest: u64 = 0
+    let i: u64 = 128
+    while i > 0 {
+        i -= 1
+        let bit = if i >= 64 { (value.hi >> (i - 64)) & 1 } else { (value.lo >> i) & 1 }
+        let high = rest >> 63
+        rest = (rest << 1) | bit
+        quotient.hi = (quotient.hi << 1) | (quotient.lo >> 63)
+        quotient.lo <<= 1
+        if high != 0 {
+            // The true remainder has a 65th bit. Subtract the divisor
+            // without a checked-word underflow. The new remainder fits.
+            rest = (18446744073709551615u64 - divisor) + rest + 1
+            quotient.lo |= 1
+        } else if rest >= divisor {
+            rest -= divisor
+            quotient.lo |= 1
+        }
+    }
+    .Some((quotient, rest))
+}
+
+// Replace i128::from(quotient), optional negation, then i64::try_from.
+// Call only after the quotient has been rounded. Never negate i64::MIN.
+priv fn wide_signed(size: u64, negative: bool) -> Option<i64> {
+    let limit: u64 = 9223372036854775808
+    if negative {
+        if size > limit { return .None }
+        if size == limit { return .Some(-9223372036854775807 - 1) }
+        return .Some(-size.to_i64())
+    }
+    if size >= limit { return .None }
+    .Some(size.to_i64())
+}
