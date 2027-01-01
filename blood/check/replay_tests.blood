@@ -109,3 +109,66 @@ test "changed reference input bit" {
         assert (try validate(changed)).is_err()
     }
 }
+
+// Select three real Rust rows per function and all four Error rows.
+// Full-table replay remains separate; mutation tests need only this coverage set.
+priv fn multiple_reference() -> str needs { std.sys.Fs } {
+    let text = reference() catch { _ => { assert false; return "" } }
+    let counts: [u64; 12] = [0; 12]
+    let rows = ""
+    for line in text.lines() {
+        let fields = line.split("\t")
+        if fields.len() != 7 { continue }
+        let i = function_index(fields[0]) catch { _ => { assert false; return "" } }
+        let limit: u64 = if i == 8 { 4 } else { 3 }
+        if counts[i] < limit { rows.push(line); rows.push("\n"); counts[i] += 1 }
+    }
+    let compact = retable(rows)
+    assert (try validate(compact)).is_ok()
+    compact
+}
+
+// Each missing dispatch is checked separately to keep each test below 30 seconds.
+priv fn missing_multiple(name: str) needs { std.sys.Fs } {
+    let text = multiple_reference()
+    let rows = ""
+    for line in text.lines() {
+        if !line.starts_with("${name}\t") && !line.starts_with("table\t") { rows.push(line); rows.push("\n") }
+    }
+    assert (try validate(retable(rows))).is_err()
+}
+
+test "missing round_to_multiple coverage" {
+    provide { std.sys.Host } { missing_multiple("round_to_multiple") }
+}
+test "missing round_to_multiple_f32 coverage" {
+    provide { std.sys.Host } { missing_multiple("round_to_multiple_f32") }
+}
+test "missing divide_rounded coverage" {
+    provide { std.sys.Host } { missing_multiple("divide_rounded") }
+}
+
+// Unknown names and incorrect results must fail for every new dispatch path.
+test "multiple unknown function and incorrect result" {
+    provide { std.sys.Host } {
+        let text = multiple_reference()
+        for name in ["round_to_multiple", "round_to_multiple_f32", "divide_rounded"] {
+            let found = false
+            for line in text.lines() {
+                if line.starts_with("${name}\t") {
+                    let fields = line.split("\t")
+                    let end = line.len() - fields[6].len()
+                    let changed = "${line[0..end]}incorrect"
+                    let actual = replay_row(changed) catch { _ => { assert false; return } }
+                    assert actual != "incorrect"
+                    assert (try validate(text.replace(line, changed))).is_err()
+                    let unknown = line.replace(name, "unknown")
+                    assert (try replay_row(unknown)).is_err()
+                    found = true
+                    break
+                }
+            }
+            assert found
+        }
+    }
+}

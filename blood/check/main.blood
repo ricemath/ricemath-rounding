@@ -85,6 +85,25 @@ priv fn replay_row(line: str) -> str fails { Bad } {
     if fields[0] == "Error" { return error_row(fields)? }
     let m = mode(fields[3])?
     let r = reading(fields[4])?
+    if fields[0] == "divide_rounded" {
+        if fields[4] != "0" || fields[5] != "0" { fail .Table }
+        let a = std.num.parse_i64(fields[1]) catch { _ => { fail Bad.Table } }
+        let b = std.num.parse_i64(fields[2]) catch { _ => { fail Bad.Table } }
+        let value = ricemath_rounding.divide_rounded(a, b, m) catch { e => { return error_name(e) } }
+        return "${value}"
+    }
+    if fields[0] == "round_to_multiple" || fields[0] == "round_to_multiple_f32" {
+        if fields[5] != "0" { fail .Table }
+        let single = fields[0].ends_with("_f32")
+        let a = hex(fields[1], if single { 8 } else { 16 })?
+        let b = hex(fields[2], if single { 8 } else { 16 })?
+        if single {
+            let value = ricemath_rounding.round_to_multiple_f32(std.f32.from_bits(a.to_u32()), std.f32.from_bits(b.to_u32()), m, r) catch { e => { return error_name(e) } }
+            return encoded(value.to_bits().to_u64(), 8)
+        }
+        let value = ricemath_rounding.round_to_multiple(std.f64.from_bits(a), std.f64.from_bits(b), m, r) catch { e => { return error_name(e) } }
+        return encoded(value.to_bits(), 16)
+    }
     let p = std.num.parse_i64(fields[2]) catch { _ => { fail Bad.Table } }
     let decimal = fields[0] == "round_decimals" || fields[0] == "round_decimals_f32"
     if decimal {
@@ -148,7 +167,8 @@ priv fn function_index(name: str) -> u64 fails { Bad } {
         "round_significant" => 2, "round_significant_f32" => 3,
         "write_fixed" => 4, "write_fixed_f32" => 5,
         "write_scientific" => 6, "write_scientific_f32" => 7,
-        "Error" => 8, _ => { fail Bad.Table }
+        "round_to_multiple" => 9, "round_to_multiple_f32" => 10,
+        "divide_rounded" => 11, "Error" => 8, _ => { fail Bad.Table }
     }
 }
 
@@ -160,7 +180,7 @@ priv fn validate(text: str) -> u64 fails { Bad } {
     if trailer.len() != 3 || trailer[0] != "table" { fail .Table }
     if number(trailer[1])? != lines.len() - 1 { fail .Table }
     let checksum: u64 = 0
-    let counts: [u64; 9] = [0; 9]
+    let counts: [u64; 12] = [0; 12]
     let seen = Set.new<str>()
     let variants = Set.new<str>()
     let count: u64 = 0
@@ -186,7 +206,7 @@ priv fn validate(text: str) -> u64 fails { Bad } {
         }
     }
     if !ended || counts[8] != 4 { fail .Table }
-    for i in 0..8 { if counts[i] < 3 { fail .Table } }
+    for i in 0..12 { if i != 8 && counts[i] < 3 { fail .Table } }
     count
 }
 
