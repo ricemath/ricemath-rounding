@@ -168,7 +168,7 @@ are refused. The existing `_f32` names also accept Python floats. A finite input
 above the range of f32 is refused.
 
 Integer and Fraction arguments together select the ratio form when it exists.
-The `_ratio` and `_i64` endings also select these forms. The C ratio fields must
+The Python function keeps the same name. The C ratio fields must
 fit signed 64-bit integers. The ratio form rounds each input once to f64, then
 returns the exact Fraction of the rounded float result. It is a rounded ratio
 form, not exact arithmetic on the input fractions. A result whose ratio does

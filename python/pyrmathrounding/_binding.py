@@ -270,9 +270,9 @@ def _exact_call(values: tuple[Any, ...], mode: str, reading: str, form: str) -> 
 
 
 def _call(
-    selection: tuple[str, str], values: tuple[Any, ...], parameter: Any, mode: str, reading: str
+    selection: tuple[str, str, str], values: tuple[Any, ...], parameter: Any, mode: str, reading: str
 ) -> Any:
-    name, form = selection
+    name, form, ratio = selection
     if any(isinstance(value, bool) for value in values):
         raise _bad("x", "bool is not a real number")
     if form in ("ratio", "integer"):
@@ -282,7 +282,7 @@ def _call(
         raise _bad("x", "all real arguments must be float32 together")
     if (
         form == "auto"
-        and name == "round_to_multiple"
+        and ratio != "-"
         and all(isinstance(v, (int, Fraction)) for v in values)
     ):
         return _exact_call(values, mode, reading, "ratio")
@@ -290,7 +290,7 @@ def _call(
     for argument, original in zip(("x", "step"), values, strict=False):
         value = original
         if isinstance(value, Fraction):
-            if form != "auto" or name != "round_to_multiple":
+            if form != "auto" or ratio == "-":
                 raise _bad(argument, "this function has no ratio form")
             value = value.numerator if value.denominator == 1 else float(value)
         converted.append(

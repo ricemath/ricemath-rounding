@@ -39,7 +39,7 @@ class NumberForms(unittest.TestCase):
                         if form != "f32":
                             self.assertIn(f"`{name}`", page)
                         continue
-                    fn = getattr(r, name + suffix)
+                    fn = getattr(r, name + suffix) if form == "f32" else getattr(r, name)
                     if form == "f32":
                         single_x = ctypes.c_float(x).value
                         single_param = (
@@ -70,7 +70,7 @@ class NumberForms(unittest.TestCase):
 
     def test_unrepresentable_integer(self) -> None:
         big = 2**53 + 1
-        for name in ("round_to_multiple", "round_to_multiple_ratio", "round_to_multiple_i64"):
+        for name in ("round_to_multiple",):
             fn = getattr(r, name)
             for x, step in ((big, 1), (1, big), (-big, 1)):
                 with self.subTest(name=name, x=x, step=step), self.assertRaises(r.RoundingError):
@@ -97,7 +97,7 @@ class NumberForms(unittest.TestCase):
                 r.round_to_multiple(Fraction(1), step)
         for value in (2**63, Fraction(1, 2**63)):
             with self.assertRaises(r.RoundingError):
-                r.round_to_multiple_ratio(value, 1)
+                r.round_to_multiple(value, 1)
 
     def test_mixed_types_and_missing_forms(self) -> None:
         self.assertIsInstance(r.round_to_multiple(3, 0.5), float)
