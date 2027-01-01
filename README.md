@@ -37,11 +37,7 @@ ricemath-rounding = { version = "0.1.0", default-features = false }
 
 The default `std` feature implements `std::error::Error` for the crate's error type. There are no other selectable features.
 
-If the registry does not have this version, build it from the source:
-
-```sh
-cargo build --release
-```
+There is no release yet, so the command does not find the crate. Use a clone of the repository until then.
 
 ## Quick start
 
