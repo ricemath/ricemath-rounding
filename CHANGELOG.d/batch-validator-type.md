@@ -1,0 +1,1 @@
+- Reference the buffer validator protocol directly in the type cast. Keep one validator source for both Python packages.
