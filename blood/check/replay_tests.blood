@@ -110,9 +110,27 @@ test "changed reference input bit" {
     }
 }
 
+// Select three real Rust rows per function and all four Error rows.
+// Full-table replay remains separate; mutation tests need only this coverage set.
+priv fn multiple_reference() -> str needs { std.sys.Fs } {
+    let text = reference() catch { _ => { assert false; return "" } }
+    let counts: [u64; 12] = [0; 12]
+    let rows = ""
+    for line in text.lines() {
+        let fields = line.split("\t")
+        if fields.len() != 7 { continue }
+        let i = function_index(fields[0]) catch { _ => { assert false; return "" } }
+        let limit: u64 = if i == 8 { 4 } else { 3 }
+        if counts[i] < limit { rows.push(line); rows.push("\n"); counts[i] += 1 }
+    }
+    let compact = retable(rows)
+    assert (try validate(compact)).is_ok()
+    compact
+}
+
 // Each missing dispatch is checked separately to keep each test below 30 seconds.
 priv fn missing_multiple(name: str) needs { std.sys.Fs } {
-    let text = reference() catch { _ => { assert false; return } }
+    let text = multiple_reference()
     let rows = ""
     for line in text.lines() {
         if !line.starts_with("${name}\t") && !line.starts_with("table\t") { rows.push(line); rows.push("\n") }
@@ -133,7 +151,7 @@ test "missing divide_rounded coverage" {
 // Unknown names and incorrect results must fail for every new dispatch path.
 test "multiple unknown function and incorrect result" {
     provide { std.sys.Host } {
-        let text = reference() catch { _ => { assert false; return } }
+        let text = multiple_reference()
         for name in ["round_to_multiple", "round_to_multiple_f32", "divide_rounded"] {
             let found = false
             for line in text.lines() {
