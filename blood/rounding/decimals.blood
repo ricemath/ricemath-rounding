@@ -96,7 +96,7 @@ fn Digits.write_decimal(mut d: Digits, s: str) fails { Error } {
         let e = std.num.parse_i32(s[end + 1..s.len()]) catch { _ => { fail Error.Write } }
         let point = (d.point ?? d.len).to_i64() + e.to_i64()
         if point < 1 {
-            let pad = (1 - point).to_u64()
+            let pad = (2 - point).to_u64()
             if d.len + pad > 1400 { fail .Write }
             let i = d.len
             while i > 1 { i -= 1; d.text[i + pad] = d.text[i] }
