@@ -1,0 +1,1 @@
+- Generate Python scalar forms from the number forms table. Select float32 without importing numpy. Add checked integer and Fraction input dispatch for multiple rounding.
