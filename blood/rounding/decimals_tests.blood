@@ -1,6 +1,8 @@
 namespace ricemath_rounding
 
 priv fn decimal_cases() fails { Error } {
+    assert round_decimals(2.5, 0, .HalfEven, .Exact)? == 2.0
+    assert round_decimals_f32(2.5, 0, .HalfEven, .Exact)? == 2.0
     assert round_decimals(2.675, 2, .HalfUp, .Exact)? == 2.67
     assert round_decimals(2.675, 2, .HalfUp, .Shortest)? == 2.68
     assert round_decimals(1250.0, -2, .HalfEven, .Exact)? == 1200.0

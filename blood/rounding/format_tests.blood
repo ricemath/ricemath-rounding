@@ -3,6 +3,12 @@ namespace ricemath_rounding
 
 priv fn format_edges_f64() fails { Error } {
     let out = ""
+    write_fixed(1.5, 2, .HalfEven, .Exact, mut out)?
+    assert out == "1.50"
+    out.clear()
+    write_scientific(1.5, 2, .HalfEven, .Exact, mut out)?
+    assert out == "1.50e0"
+    out.clear()
     write_fixed(0.0, 2, .HalfEven, .Exact, mut out)?
     assert out == "0.00"
     out.clear()
@@ -55,6 +61,12 @@ test "format edge and error cases f64" { assert (try format_edges_f64()).is_ok()
 
 priv fn format_edges_f32() fails { Error } {
     let out = ""
+    write_fixed_f32(1.5, 2, .HalfEven, .Exact, mut out)?
+    assert out == "1.50"
+    out.clear()
+    write_scientific_f32(1.5, 2, .HalfEven, .Exact, mut out)?
+    assert out == "1.50e0"
+    out.clear()
     write_fixed_f32(0.0, 2, .HalfEven, .Exact, mut out)?
     assert out == "0.00"
     out.clear()

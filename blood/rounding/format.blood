@@ -2,6 +2,7 @@ namespace ricemath_rounding
 
 /// A caller-supplied text writer. A failure becomes Error.Write.
 pub trait Write {
+    /// Append text or fail with Error.Write. Formatting tests cover a string writer and a failing writer.
     fn write_str(mut out: Self, text: str) fails { Error }
 }
 

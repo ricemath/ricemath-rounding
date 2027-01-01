@@ -35,4 +35,3 @@ pub fn round_significant_f32(x: f32, figures: u32, mode: Mode, reading: Reading)
     if !std.f32.is_finite(size) { fail .Overflow { function: "round_significant" } }
     if negative { -size } else { size }
 }
-
