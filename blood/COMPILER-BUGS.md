@@ -78,3 +78,70 @@ The small case has six source lines and one manifest line.
 The original case had five library source files and four test source files.
 No memory limit was reached. No foreign code is needed.
 The failing case stays outside the port workspace.
+
+## Line sampling unavailable with restricted perf events
+
+This is an environment limitation. It is not evidence of a compiler defect.
+A small standalone package reproduces it without the rounding library.
+
+Minimal complete source in `main.blood`:
+
+```blood
+namespace profile_repro
+
+pub fn main() {
+    let acc = 0u64
+    for i in 0..1000000 { acc = acc.wrapping_add(i.black_box()) }
+    let _ = acc.black_box()
+}
+```
+
+Complete `package.blood`:
+
+```blood
+Package { name: "profile_repro", caps: [] }
+```
+
+Exact commands from the folder with those two files:
+
+```sh
+ulimit -v 8388608
+export BLOOD_TOOLCHAIN_AUTO=0 BLOOD_OFFLINE=1
+export XDG_CACHE_HOME=/tmp/rounding-blood-measure/cache
+nice -n 10 blood --version
+nice -n 10 blood profile profile_repro.main --release --lines --runs 2 --limit 1
+```
+
+The cache path must be outside the package. Use an available temporary folder.
+Version output: `blood 0.0.25 (store vintage #e480e909)`.
+Operating system: Ubuntu 26.04.1 LTS. Architecture: x86_64.
+Expected output: a sampled per-line time report and exit status zero.
+Actual exit status: 1. Complete actual profile messages:
+
+```text
+profile profile_repro.main  cpu=intel-f6m79  mode=release  def=3fbdc904  std=default (ok)
+profiler_unavailable: perf record exited with status 255: Missing support for build id in kernel mmap events. (kernel.perf_event_paranoid=4); tried --all-user --user-callchains and cpu-clock:u; run `sudo sysctl kernel.perf_event_paranoid=1` (or `-1` for kernel stacks), install with `apt install linux-tools-common linux-tools-$(uname -r)` (or `dnf install perf`; on WSL 2, use `linux-tools-generic` or build `perf` from the WSL 2 kernel), or build libprof.so (not bundled in releases) from a Blood source checkout with `sh tools/prof/build.sh` (set PROF_DIR=<checkout>/target/prof; searched in PROF_DIR, next to blood, and target/prof/libprof.so) for --sampler=sigprof
+run (med of 2 +1w): wall 1.91ms  rss 1.5MiB  text 55.9KiB  stripped 90.8KiB  load 86.80/88
+pmu: insns n/a  cycles n/a  ipc n/a  br-miss n/a  l1d n/a  dtlb n/a  llc n/a
+stalls & mem: fe n/a  be n/a  stlf n/a  allocs 0  buf-copies 0  regime=UNKNOWN
+
+STATIC FUNCTIONS (top 1 of 1, objdump=/usr/bin/llvm-objdump-21)
+  1210B  vec=1B  frame=0B  spills=1  traps=10  std.rt.rt_lossy_decode
+
+FINDINGS (1 total, 31 objects)
+ 1. LoopTrap std.rt.arena_grow (std/rt/arena.blood) count=15: surviving trap/bounds_check call in machine code (15)
+    fix: slice src[start..end] once before loop or add requires bound
+```
+
+Workaround: benchmark medians and allocation instrumentation still work.
+The rounding profile with `--lines --alloc` reports runtime allocation sites,
+but emits the same sampling refusal and exits 1. Its findings are in `PERFORMANCE.md`.
+There is no available workaround for sampled line times in this environment.
+No compiler, tool installation or kernel setting was changed.
+No foreign code was added to the Blood workspace.
+
+Attempts and sizes: the original temporary entry has 16 lines and calls
+multiple rounding and scientific formatting 10,000 times each.
+The standalone case has seven source lines and one manifest line.
+Both reproduce the same perf refusal. The memory limit was not reached.
+Existing library, replay and rejection checks stay enabled.
