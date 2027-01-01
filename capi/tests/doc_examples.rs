@@ -134,3 +134,40 @@ fn java_coverage_accepts_documented_number_forms() {
         assert!(String::from_utf8_lossy(&rejected.stderr).contains("AssertionError"));
     }
 }
+
+#[test]
+fn csharp_coverage_accepts_only_documented_omissions() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+    let built = Command::new("dotnet")
+        .args([
+            "build",
+            "csharp/tests/RiceMath.Rounding.Tests.csproj",
+            "--nologo",
+            "-v",
+            "q",
+            "-warnaserror",
+        ])
+        .current_dir(&root)
+        .output()
+        .expect("build C# coverage test");
+    assert!(
+        built.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&built.stdout),
+        String::from_utf8_lossy(&built.stderr)
+    );
+    let checked = Command::new("dotnet")
+        .args([
+            "target/csharp/bin/RiceMath.Rounding.Tests/Debug/net10.0/RiceMath.Rounding.Tests.dll",
+            "--coverage-only",
+        ])
+        .current_dir(&root)
+        .output()
+        .expect("run C# coverage regression tests");
+    assert!(
+        checked.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&checked.stdout),
+        String::from_utf8_lossy(&checked.stderr)
+    );
+}
