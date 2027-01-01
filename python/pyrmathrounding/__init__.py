@@ -5,11 +5,11 @@ from __future__ import annotations
 
 from fractions import Fraction
 
-from ._binding import _call, _divide_rounded, _Number
+from ._binding import _call, _divide_rounded, _Number, _Real
 from ._errors import RoundingError, RoundingOverflowError
 
 
-def round_decimals(x: _Number, decimals: int, mode: str = "half_even", reading: str = "exact") -> float:
+def round_decimals(x: _Real, decimals: int, mode: str = "half_even", reading: str = "exact") -> float:
     """Round x to decimal places.
 
     Counts are integers. Real arguments use the selected number form.
@@ -20,7 +20,7 @@ def round_decimals(x: _Number, decimals: int, mode: str = "half_even", reading: 
     return float(_call(("round_decimals", "auto", "-"), (x,), decimals, mode, reading))
 
 
-def round_decimals_f32(x: _Number, decimals: int, mode: str = "half_even", reading: str = "exact") -> float:
+def round_decimals_f32(x: _Real, decimals: int, mode: str = "half_even", reading: str = "exact") -> float:
     """Round x to decimal places.
 
     Use the 32-bit form. Refuse finite input outside its range.
@@ -31,7 +31,7 @@ def round_decimals_f32(x: _Number, decimals: int, mode: str = "half_even", readi
     return float(_call(("round_decimals", "f32", "-"), (x,), decimals, mode, reading))
 
 
-def round_significant(x: _Number, figures: int, mode: str = "half_even", reading: str = "exact") -> float:
+def round_significant(x: _Real, figures: int, mode: str = "half_even", reading: str = "exact") -> float:
     """Round x to significant figures.
 
     Counts are integers. Real arguments use the selected number form.
@@ -42,7 +42,7 @@ def round_significant(x: _Number, figures: int, mode: str = "half_even", reading
     return float(_call(("round_significant", "auto", "-"), (x,), figures, mode, reading))
 
 
-def round_significant_f32(x: _Number, figures: int, mode: str = "half_even", reading: str = "exact") -> float:
+def round_significant_f32(x: _Real, figures: int, mode: str = "half_even", reading: str = "exact") -> float:
     """Round x to significant figures.
 
     Use the 32-bit form. Refuse finite input outside its range.
@@ -53,7 +53,7 @@ def round_significant_f32(x: _Number, figures: int, mode: str = "half_even", rea
     return float(_call(("round_significant", "f32", "-"), (x,), figures, mode, reading))
 
 
-def write_fixed(x: _Number, decimals: int, mode: str = "half_even", reading: str = "exact") -> str:
+def write_fixed(x: _Real, decimals: int, mode: str = "half_even", reading: str = "exact") -> str:
     """Write fixed decimal text.
 
     Counts are integers. Real arguments use the selected number form.
@@ -64,7 +64,7 @@ def write_fixed(x: _Number, decimals: int, mode: str = "half_even", reading: str
     return str(_call(("write_fixed", "auto", "-"), (x,), decimals, mode, reading))
 
 
-def write_fixed_f32(x: _Number, decimals: int, mode: str = "half_even", reading: str = "exact") -> str:
+def write_fixed_f32(x: _Real, decimals: int, mode: str = "half_even", reading: str = "exact") -> str:
     """Write fixed decimal text.
 
     Use the 32-bit form. Refuse finite input outside its range.
@@ -75,7 +75,7 @@ def write_fixed_f32(x: _Number, decimals: int, mode: str = "half_even", reading:
     return str(_call(("write_fixed", "f32", "-"), (x,), decimals, mode, reading))
 
 
-def write_scientific(x: _Number, decimals: int, mode: str = "half_even", reading: str = "exact") -> str:
+def write_scientific(x: _Real, decimals: int, mode: str = "half_even", reading: str = "exact") -> str:
     """Write scientific text.
 
     Counts are integers. Real arguments use the selected number form.
@@ -86,7 +86,7 @@ def write_scientific(x: _Number, decimals: int, mode: str = "half_even", reading
     return str(_call(("write_scientific", "auto", "-"), (x,), decimals, mode, reading))
 
 
-def write_scientific_f32(x: _Number, decimals: int, mode: str = "half_even", reading: str = "exact") -> str:
+def write_scientific_f32(x: _Real, decimals: int, mode: str = "half_even", reading: str = "exact") -> str:
     """Write scientific text.
 
     Use the 32-bit form. Refuse finite input outside its range.
@@ -109,7 +109,7 @@ def round_to_multiple(x: _Number, step: _Number, mode: str = "half_even", readin
     return value if isinstance(value, Fraction) else float(value)
 
 
-def round_to_multiple_f32(x: _Number, step: _Number, mode: str = "half_even", reading: str = "exact") -> float:
+def round_to_multiple_f32(x: _Real, step: _Real, mode: str = "half_even", reading: str = "exact") -> float:
     """Round x to a multiple of step.
 
     Use the 32-bit form. Refuse finite input outside its range.

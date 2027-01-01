@@ -31,7 +31,7 @@ DOCS = {
 def wrapper(name: str, form: str, suffix: str, ratio: str) -> str:
     """Write one scalar wrapper with its existing argument names and defaults."""
     second = PARAMETERS[name]
-    real = "_Number"
+    real = "_Real" if ratio == "-" or form == "f32" else "_Number"
     result = "str" if name.startswith("write_") else "float"
     if form == "auto" and name == "round_to_multiple":
         result = "float | Fraction"
@@ -68,7 +68,7 @@ def generate() -> str:
         '"""Decimal rounding with checked float, float32, integer and Fraction inputs."""\n\n'
         "from __future__ import annotations\n\n"
         "from fractions import Fraction\n\n"
-        "from ._binding import _call, _divide_rounded, _Number\n"
+        "from ._binding import _call, _divide_rounded, _Number, _Real\n"
         "from ._errors import RoundingError, RoundingOverflowError\n"
     )
     names = ["RoundingError", "RoundingOverflowError", "divide_rounded"]

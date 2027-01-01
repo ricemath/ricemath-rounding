@@ -154,7 +154,8 @@ not fit the C fields is an overflow error. A zero denominator is refused by
 A Python float beside a Fraction selects the plain form.
 
 `round_decimals`, `round_significant`, `write_fixed` and `write_scientific`
-have no ratio or integer form in `docs/number-forms.tsv`. They accept exactly
+have no ratio or integer form in `docs/number-forms.tsv`. Their C entry points
+accept only floating point real inputs. They accept exactly
 representable integers through the plain form and refuse Fraction inputs.
 `divide_rounded` takes only signed 64-bit integers. It has no real number forms.
 There are no list, structure or array inputs in this binding.

@@ -192,7 +192,8 @@ class _Float32(Protocol):
         ...
 
 
-_Number = float | int | Fraction | _Float32
+_Real = float | int | _Float32
+_Number = _Real | Fraction
 
 
 def _is_float32(value: object) -> bool:
