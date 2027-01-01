@@ -15,7 +15,7 @@ test "decimal exact and shortest cases" {
 priv fn decimal_edges_f64() fails { Error } {
     for reading in [Reading.Exact, Reading.Shortest] {
         for mode in [Mode.HalfEven, Mode.HalfUp, Mode.HalfDown, Mode.Up, Mode.Down, Mode.Ceiling, Mode.Floor] {
-            for x in [0.0, -0.0, 1.0, -1.0] {
+            for x in [0.0f64, -0.0, 1.0, -1.0] {
                 let v: f64 = x
                 assert round_decimals(v, 0, mode, reading)?.to_bits() == v.to_bits()
             }
@@ -37,7 +37,7 @@ test "decimal edge and error cases f64" { assert (try decimal_edges_f64()).is_ok
 priv fn decimal_edges_f32() fails { Error } {
     for reading in [Reading.Exact, Reading.Shortest] {
         for mode in [Mode.HalfEven, Mode.HalfUp, Mode.HalfDown, Mode.Up, Mode.Down, Mode.Ceiling, Mode.Floor] {
-            for x in [0.0, -0.0, 1.0, -1.0] {
+            for x in [0.0f32, -0.0, 1.0, -1.0] {
                 let v: f32 = x
                 assert round_decimals_f32(v, 0, mode, reading)?.to_bits() == v.to_bits()
             }

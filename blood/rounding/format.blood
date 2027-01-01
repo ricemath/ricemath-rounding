@@ -21,7 +21,7 @@ priv fn format_digits<W: Write>(mut out: W, d: Digits, from: u64, to: u64, width
     zeros(mut out, if width > text.len() { width - text.len() } else { 0 })?
 }
 
-priv fn Digits.round_at(mut d: Digits, negative: bool, cut: u64, mode: Mode) {
+fn Digits.round_at(mut d: Digits, negative: bool, cut: u64, mode: Mode) {
     if cut >= d.len { return }
     let (half, zero) = d.dropped(cut)
     let odd = cut > 0 && d.text[cut - 1] % 2 == 1
