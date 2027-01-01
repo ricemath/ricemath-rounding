@@ -1,0 +1,10 @@
+namespace ricemath_rounding
+
+/// The argument rule, buffer length, overflow or writer failure.
+@derive(Eq, Show)
+pub enum Error {
+    InvalidInput { name: str, reason: str },
+    Length { name: str, expected: u64, found: u64 },
+    Overflow { function: str },
+    Write
+}

@@ -1,0 +1,22 @@
+namespace ricemath_rounding
+
+/// The rule used when digits are dropped.
+@derive(Copy, Eq, Show)
+pub enum Mode { HalfEven, HalfUp, HalfDown, Up, Down, Ceiling, Floor }
+
+/// The decimal value read from a binary float.
+@derive(Copy, Eq, Show)
+pub enum Reading { Exact, Shortest }
+
+/// True when the retained magnitude must increase by one unit.
+priv fn Mode.increments(self: Mode, negative: bool, odd: bool, half: std.Ordering, zero: bool) -> bool {
+    match self {
+        .HalfEven => half == .Greater || (half == .Equal && odd),
+        .HalfUp => half != .Less,
+        .HalfDown => half == .Greater,
+        .Up => !zero,
+        .Down => false,
+        .Ceiling => !zero && !negative,
+        .Floor => !zero && negative
+    }
+}
