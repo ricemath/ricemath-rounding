@@ -7,7 +7,7 @@ pub fn bench_round_decimals(mut b: std.perf.Bencher) -> u64 {
     let acc = 0u64
     while b.step() {
         let value = ricemath_rounding.round_decimals(2.675f64.black_box(), 2, .HalfEven, .Exact) catch { _ => { return 0 } }
-        acc = acc.wrapping_add(value.to_bits().to_u64().black_box())
+        acc = acc.wrapping_add(value.to_bits().black_box())
     }
     acc
 }
@@ -27,7 +27,7 @@ pub fn bench_round_significant(mut b: std.perf.Bencher) -> u64 {
     let acc = 0u64
     while b.step() {
         let value = ricemath_rounding.round_significant(2.675f64.black_box(), 2, .HalfEven, .Exact) catch { _ => { return 0 } }
-        acc = acc.wrapping_add(value.to_bits().to_u64().black_box())
+        acc = acc.wrapping_add(value.to_bits().black_box())
     }
     acc
 }
@@ -46,8 +46,8 @@ pub fn bench_round_significant_f32(mut b: std.perf.Bencher) -> u64 {
 pub fn bench_round_to_multiple(mut b: std.perf.Bencher) -> u64 {
     let acc = 0u64
     while b.step() {
-        let value = ricemath_rounding.round_to_multiple(2.675f64.black_box(), 0.05f64, .HalfEven, .Exact) catch { _ => { return 0 } }
-        acc = acc.wrapping_add(value.to_bits().to_u64().black_box())
+        let value = ricemath_rounding.round_to_multiple(0.3f64.black_box(), 0.05f64, .HalfEven, .Exact) catch { _ => { return 0 } }
+        acc = acc.wrapping_add(value.to_bits().black_box())
     }
     acc
 }
@@ -56,7 +56,7 @@ pub fn bench_round_to_multiple(mut b: std.perf.Bencher) -> u64 {
 pub fn bench_round_to_multiple_f32(mut b: std.perf.Bencher) -> u64 {
     let acc = 0u64
     while b.step() {
-        let value = ricemath_rounding.round_to_multiple_f32(2.675f32.black_box(), 0.05f32, .HalfEven, .Exact) catch { _ => { return 0 } }
+        let value = ricemath_rounding.round_to_multiple_f32(0.3f32.black_box(), 0.05f32, .HalfEven, .Exact) catch { _ => { return 0 } }
         acc = acc.wrapping_add(value.to_bits().to_u64().black_box())
     }
     acc
