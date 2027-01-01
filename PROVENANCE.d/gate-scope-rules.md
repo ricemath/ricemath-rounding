@@ -1,0 +1,1 @@
+| tools/gate_scope.py scope rules: language folders, NEEDS, tests/-only change, tools/gate.d and lint parts by language name, pages that no step reads; modelled on tools/gate_scope.py of the public repository ricemath/ricemath-psychro, branch dev-001 (merge 0f24005d3); rules ported, code written new | MIT OR Apache-2.0 | tools/gate_scope.py |
