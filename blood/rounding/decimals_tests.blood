@@ -27,7 +27,7 @@ priv fn decimal_edges_f64() fails { Error } {
     for x in [std.f64.NAN, std.f64.INFINITY, std.f64.NEG_INFINITY] {
         assert (try round_decimals(x, 0, .HalfEven, .Exact)).err() == .Some(Error.InvalidInput { name: "x", reason: "must be finite" })
     }
-    for places in [1101, -1101, -2147483648] {
+    for places in [1101i32, -1101, -2147483648] {
         assert (try round_decimals(1.0, places, .HalfEven, .Exact)).err() == .Some(Error.InvalidInput { name: "decimals", reason: "must be from -1100 to 1100" })
     }
     assert (try round_decimals(std.f64.MAX, -38, .Up, .Exact)).err() == .Some(Error.Overflow { function: "round_decimals" })
@@ -49,7 +49,7 @@ priv fn decimal_edges_f32() fails { Error } {
     for x in [std.f32.NAN, std.f32.INFINITY, std.f32.NEG_INFINITY] {
         assert (try round_decimals_f32(x, 0, .HalfEven, .Exact)).err() == .Some(Error.InvalidInput { name: "x", reason: "must be finite" })
     }
-    for places in [1101, -1101, -2147483648] {
+    for places in [1101i32, -1101, -2147483648] {
         assert (try round_decimals_f32(1.0, places, .HalfEven, .Exact)).err() == .Some(Error.InvalidInput { name: "decimals", reason: "must be from -1100 to 1100" })
     }
     assert (try round_decimals_f32(std.f32.MAX, -38, .Up, .Exact)).err() == .Some(Error.Overflow { function: "round_decimals" })

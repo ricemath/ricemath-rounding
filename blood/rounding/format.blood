@@ -23,9 +23,9 @@ priv fn format_digits<W: Write>(mut out: W, d: Digits, from: u64, to: u64, width
 
 fn Digits.round_at(mut d: Digits, negative: bool, cut: u64, mode: Mode) {
     if cut >= d.len { return }
-    let (half, zero) = d.dropped(cut)
+    let (half, zero) = Digits.dropped(d, cut)
     let odd = cut > 0 && d.text[cut - 1] % 2 == 1
-    if increments(mode, negative, odd, half, zero) { d.increment(cut) }
+    if increments(mode, negative, odd, half, zero) { Digits.increment(mut d, cut) }
 }
 
 priv fn prepare(x: f64, decimals: u32, reading: Reading) -> Digits fails { Error } {
@@ -43,7 +43,7 @@ pub fn write_fixed<W: Write>(x: f64, decimals: u32, mode: Mode, reading: Reading
     let point = d.point ?? d.len
     let cut = point + places
     let negative = (x.to_bits() >> 63) != 0
-    d.round_at(negative, cut, mode)
+    Digits.round_at(mut d, negative, cut, mode)
     if negative { out.write_str("-") catch { _ => { fail Error.Write } } }
     let first = if point > 0 { point - 1 } else { 0 }
     for i in 0..point { if d.text[i] != 48 { first = i; break } }
@@ -62,14 +62,14 @@ pub fn write_scientific<W: Write>(x: f64, decimals: u32, mode: Mode, reading: Re
     let places = decimals.to_u64()
     let point = d.point ?? d.len
     let negative = (x.to_bits() >> 63) != 0
-    let start = d.significant_start()
+    let start = Digits.significant_start(d)
     let first: u64 = 0
     let exponent: i64 = 0
     let carried = false
     if start is .Some(pos) {
         first = pos.0
         exponent = point.to_i64() - first.to_i64() - 1
-        d.round_at(negative, first + places + 1, mode)
+        Digits.round_at(mut d, negative, first + places + 1, mode)
         if first > 0 && d.text[first - 1] != 48 { first -= 1; exponent += 1; carried = true }
     }
     if negative { out.write_str("-") catch { _ => { fail Error.Write } } }
@@ -104,7 +104,7 @@ pub fn write_fixed_f32<W: Write>(x: f32, decimals: u32, mode: Mode, reading: Rea
     let point = d.point ?? d.len
     let cut = point + places
     let negative = (x.to_bits() >> 31) != 0
-    d.round_at(negative, cut, mode)
+    Digits.round_at(mut d, negative, cut, mode)
     if negative { out.write_str("-") catch { _ => { fail Error.Write } } }
     let first = if point > 0 { point - 1 } else { 0 }
     for i in 0..point { if d.text[i] != 48 { first = i; break } }
@@ -123,14 +123,14 @@ pub fn write_scientific_f32<W: Write>(x: f32, decimals: u32, mode: Mode, reading
     let places = decimals.to_u64()
     let point = d.point ?? d.len
     let negative = (x.to_bits() >> 31) != 0
-    let start = d.significant_start()
+    let start = Digits.significant_start(d)
     let first: u64 = 0
     let exponent: i64 = 0
     let carried = false
     if start is .Some(pos) {
         first = pos.0
         exponent = point.to_i64() - first.to_i64() - 1
-        d.round_at(negative, first + places + 1, mode)
+        Digits.round_at(mut d, negative, first + places + 1, mode)
         if first > 0 && d.text[first - 1] != 48 { first -= 1; exponent += 1; carried = true }
     }
     if negative { out.write_str("-") catch { _ => { fail Error.Write } } }
