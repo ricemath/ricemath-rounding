@@ -5,3 +5,4 @@ The whole gate is reserved for merge tests by the run instructions.
 The table and C header are present. Only multiple rounding has ratio and integer forms; I added failing coverage and boundary tests first.
 Generated scalar entry points and shared dispatch are written. The C build passed. mw-test selected the Python test as a Cargo filter and collected zero tests; I am checking direct unittest execution and lint next.
 All six new number-form tests pass in direct unittest execution. The type check passes. I am making the generated output lint-clean and checking package consumers and assistant descriptions.
+The generated API keeps all existing public names. Integer and Fraction forms use type dispatch. Ruff, mypy, language coverage and assistant checks pass; I added no-import and rounded-ratio contract checks.

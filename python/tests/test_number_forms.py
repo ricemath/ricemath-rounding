@@ -5,11 +5,13 @@ import ctypes
 import importlib
 import importlib.util
 import math
+import subprocess
 import sys
 import unittest
 from fractions import Fraction
 from pathlib import Path
 
+RUN = subprocess.run
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "python"))
 import pyrmathrounding as r
@@ -109,6 +111,47 @@ class NumberForms(unittest.TestCase):
             self.assertEqual(getattr(r, name)(2, 2), getattr(r, name)(2.0, 2))
             with self.assertRaises(r.RoundingError):
                 getattr(r, name)(2**53 + 1, 2)
+
+    def test_rounded_ratio_contract(self) -> None:
+        for mode in ("half_even", "half_up", "half_down", "up", "down", "ceiling", "floor"):
+            for reading in ("exact", "shortest"):
+                x, step = Fraction(1, 3), Fraction(1, 10)
+                got = r.round_to_multiple(x, step, mode, reading)
+                self.assertEqual(
+                    got, Fraction(r.round_to_multiple(float(x), float(step), mode, reading))
+                )
+                self.assertIsInstance(got, Fraction)
+        for x, step in ((Fraction(2**53 + 1), 1), (1, Fraction(2**53 + 1))):
+            with self.assertRaises(r.RoundingError):
+                r.round_to_multiple(x, step)
+        for x, step in ((-0.0, 1.0), (0.0, 1.0)):
+            self.assertEqual(math.copysign(1, r.round_to_multiple(x, step)), math.copysign(1, x))
+
+    def test_no_numpy_import(self) -> None:
+        script = """
+import builtins
+import sys
+sys.path.insert(0, "python")
+original = builtins.__import__
+def guarded(name, *args, **kwargs):
+    if name.split(".")[0] == "numpy":
+        raise AssertionError("numpy must not be imported")
+    return original(name, *args, **kwargs)
+builtins.__import__ = guarded
+import pyrmathrounding as r
+assert r.round_to_multiple(7.5, 0.5) == 7.5
+assert r.round_to_multiple(7, 2) == 8
+assert "numpy" not in sys.modules
+"""
+        result = RUN(
+            [sys.executable, "-I", "-c", script],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=10,
+        )
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_f32_range(self) -> None:
         for name in (

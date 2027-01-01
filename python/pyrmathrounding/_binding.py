@@ -270,7 +270,11 @@ def _exact_call(values: tuple[Any, ...], mode: str, reading: str, form: str) -> 
 
 
 def _call(
-    selection: tuple[str, str, str], values: tuple[Any, ...], parameter: Any, mode: str, reading: str
+    selection: tuple[str, str, str],
+    values: tuple[Any, ...],
+    parameter: Any,
+    mode: str,
+    reading: str,
 ) -> Any:
     name, form, ratio = selection
     if any(isinstance(value, bool) for value in values):
@@ -280,12 +284,10 @@ def _call(
     single = [_is_float32(value) for value in values]
     if form == "auto" and any(single) and not all(single):
         raise _bad("x", "all real arguments must be float32 together")
-    if (
-        form == "auto"
-        and ratio != "-"
-        and all(isinstance(v, (int, Fraction)) for v in values)
-    ):
-        return _exact_call(values, mode, reading, "ratio")
+    if form == "auto" and ratio != "-" and all(isinstance(v, (int, Fraction)) for v in values):
+        return _exact_call(
+            values, mode, reading, "integer" if all(isinstance(v, int) for v in values) else "ratio"
+        )
     converted = []
     for argument, original in zip(("x", "step"), values, strict=False):
         value = original

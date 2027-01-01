@@ -16,10 +16,13 @@ PARAMETERS = {
 }
 DOCS = {
     "round_decimals": "Round x to decimal places. Example: round_decimals(2.5, 0) gives 2.0.",
-    "round_significant": ("Round x to significant figures. "
-                          "Example: round_significant(125.0, 2) gives 120.0."),
-    "round_to_multiple": ("Round x to a multiple of step. "
-                          "Example: round_to_multiple(7.0, 5.0) gives 5.0."),
+    "round_significant": (
+        "Round x to significant figures. "
+        "Example: round_significant(125.0, 2) gives 120.0."
+    ),
+    "round_to_multiple": (
+        "Round x to a multiple of step. Example: round_to_multiple(7.0, 5.0) gives 5.0."
+    ),
     "write_fixed": 'Write fixed decimal text. Example: write_fixed(2.5, 0) gives "2".',
     "write_scientific": 'Write scientific text. Example: write_scientific(0.5, 0) gives "5e-1".',
 }
@@ -38,10 +41,14 @@ def wrapper(name: str, form: str, suffix: str, ratio: str) -> str:
     detail = "Counts are integers. Real arguments use the selected number form."
     if form == "f32":
         detail = "Use the 32-bit form. Refuse finite input outside its range."
-    call = f'_call(("{name}", "{form}", "{ratio}"), {values}, {parameter}, mode, reading)'
+    call = (
+        f'_call(("{name}", "{form}", "{ratio}"), {values}, {parameter}, mode, reading)'
+    )
     if result == "float | Fraction":
-        body = (f"    value = {call}\n"
-                "    return value if isinstance(value, Fraction) else float(value)\n")
+        body = (
+            f"    value = {call}\n"
+            "    return value if isinstance(value, Fraction) else float(value)\n"
+        )
     else:
         body = f"    return {result}({call})\n"
     return (
@@ -70,7 +77,8 @@ def generate() -> str:
             if row["f64"] == "-":
                 continue
             for column, form, suffix in (
-                ("f64", "auto", ""), ("f32", "f32", "_f32"),
+                ("f64", "auto", ""),
+                ("f32", "f32", "_f32"),
             ):
                 if row[column] != "-":
                     text += "\n" + wrapper(row["function"], form, suffix, row["ratio"])
@@ -91,7 +99,9 @@ def main() -> None:
     text = generate()
     if sys.argv[1:] == ["--check"]:
         if OUTPUT.read_text(encoding="utf-8") != text:
-            sys.exit("Python number forms are stale; run tools/gen_python_forms.py --write")
+            sys.exit(
+                "Python number forms are stale; run tools/gen_python_forms.py --write"
+            )
     elif sys.argv[1:] == ["--write"]:
         OUTPUT.write_text(text, encoding="utf-8")
     else:
