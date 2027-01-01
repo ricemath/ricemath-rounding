@@ -59,8 +59,12 @@ def parse() -> list[dict]:
     """Return one record per bound function, in header order."""
     text = HEADER.read_text(encoding="utf-8")
     funcs: dict[str, dict] = {}
+    exports = {m.group(1)[len(PREFIX) :] for m in PROTO.finditer(text)}
     for match in PROTO.finditer(text):
         full = match.group(1)[len(PREFIX) :]
+        # The forms of this language come with its own task.
+        if any(full.endswith(end) and full[: -len(end)] in exports for end in ("_ratio", "_i64")):
+            continue
         single = full.endswith("_f32")
         name = full[:-4] if single else full
         params = [p.strip() for p in match.group(2).split(",")]
