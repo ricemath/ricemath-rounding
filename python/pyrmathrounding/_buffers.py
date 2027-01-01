@@ -15,4 +15,3 @@ def doubles(value: Any, *, writable: bool = False) -> memoryview:
     if writable and view.readonly:
         raise TypeError("output buffer must be writable")
     return view
-
