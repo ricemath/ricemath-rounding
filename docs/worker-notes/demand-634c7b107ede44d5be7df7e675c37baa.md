@@ -6,3 +6,5 @@ The C example selector is already fixed; Java coverage still rejects the new rat
 Added a focused Java coverage regression; the first mw-test call selected zero tests, so switched to --test.
 Java now accepts only explicitly documented unsupported exports; the existing wrappers still require page entries.
 Focused test launcher selection rewrote Cargo arguments; retrying with --full and explicit test files.
+C documentation and Java coverage tests pass in 2.49 seconds. Added negative checks for both exclusions and the plain method page entry.
+All 26 focused C tests pass, including fixtures, forms, pointer contracts and Java exclusion negative cases. Lint checks are running.

@@ -76,11 +76,14 @@ fn java_coverage_accepts_documented_number_forms() {
     compile
         .args(["--release", "22", "-Xlint:all", "-Werror", "-d"])
         .arg(&folder);
-    for entry in fs::read_dir(root.join("java/src/main/java/com/ricemath/rounding"))
-        .expect("Java sources")
+    for entry in
+        fs::read_dir(root.join("java/src/main/java/com/ricemath/rounding")).expect("Java sources")
     {
         let path = entry.expect("Java source").path();
-        if path.extension().is_some_and(|extension| extension == "java") {
+        if path
+            .extension()
+            .is_some_and(|extension| extension == "java")
+        {
             compile.arg(path);
         }
     }
@@ -105,4 +108,29 @@ fn java_coverage_accepts_documented_number_forms() {
         "{}",
         String::from_utf8_lossy(&checked.stderr)
     );
+
+    fs::create_dir_all(folder.join("capi/include")).expect("temporary header folder");
+    fs::create_dir_all(folder.join("java")).expect("temporary page folder");
+    let header =
+        fs::read_to_string(root.join("capi/include/ricemath_rounding.h")).expect("C header");
+    let page = fs::read_to_string(root.join("java/README.md")).expect("Java page");
+    fs::write(folder.join("capi/include/ricemath_rounding.h"), &header)
+        .expect("temporary C header");
+    for name in [
+        "rm_rounding_round_to_multiple_ratio",
+        "rm_rounding_round_to_multiple_i64",
+        "roundToMultiple(",
+    ] {
+        fs::write(folder.join("java/README.md"), page.replace(name, "missing"))
+            .expect("page without one coverage entry");
+        let rejected = Command::new("java")
+            .args(["--enable-native-access=ALL-UNNAMED", "-cp"])
+            .arg(&folder)
+            .args(["com.ricemath.rounding.ReplayTest", "--coverage-only"])
+            .current_dir(&folder)
+            .output()
+            .expect("check incomplete Java page");
+        assert!(!rejected.status.success(), "missing {name} must fail");
+        assert!(String::from_utf8_lossy(&rejected.stderr).contains("AssertionError"));
+    }
 }
