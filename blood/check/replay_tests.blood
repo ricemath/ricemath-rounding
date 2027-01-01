@@ -111,8 +111,8 @@ test "changed reference input bit" {
 }
 
 // Each missing dispatch is checked separately to keep each test below 30 seconds.
-priv fn missing_multiple(name: str) needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
-    let text = reference()?
+priv fn missing_multiple(name: str) needs { std.sys.Fs } {
+    let text = reference() catch { _ => { assert false; return } }
     let rows = ""
     for line in text.lines() {
         if !line.starts_with("${name}\t") && !line.starts_with("table\t") { rows.push(line); rows.push("\n") }
@@ -121,13 +121,13 @@ priv fn missing_multiple(name: str) needs { std.sys.Fs } fails { std.sys.IoError
 }
 
 test "missing round_to_multiple coverage" {
-    provide { std.sys.Host } { assert (try missing_multiple("round_to_multiple")).is_ok() }
+    provide { std.sys.Host } { missing_multiple("round_to_multiple") }
 }
 test "missing round_to_multiple_f32 coverage" {
-    provide { std.sys.Host } { assert (try missing_multiple("round_to_multiple_f32")).is_ok() }
+    provide { std.sys.Host } { missing_multiple("round_to_multiple_f32") }
 }
 test "missing divide_rounded coverage" {
-    provide { std.sys.Host } { assert (try missing_multiple("divide_rounded")).is_ok() }
+    provide { std.sys.Host } { missing_multiple("divide_rounded") }
 }
 
 // Unknown names and incorrect results must fail for every new dispatch path.
