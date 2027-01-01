@@ -1,6 +1,6 @@
 // Given isolated inputs, when native rules run, then each violation is rejected.
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, cpSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, cpSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -115,4 +115,34 @@ test('public names and the page example are checked', () => {
     writeFileSync(file, `// Not ported: ghost: reason\n${readFileSync(file, 'utf8')}`);
     assert.deepEqual(missingNames(root), ['ghost']);
   } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+// Given the public API, when coverage is inspected, then each result has a live benchmark.
+test('benchmark coverage uses fixed inputs and returns live results', () => {
+  const folder = 'blood/rounding';
+  const names = readdirSync(folder).filter(n => n.endsWith('.blood') && !n.endsWith('_tests.blood'))
+    .flatMap(n => [...readFileSync(join(folder, n), 'utf8').matchAll(/^pub fn (\w+)/gm)].map(m => m[1]));
+  const source = readFileSync('blood/bench/bench.blood', 'utf8');
+  assert.ok(names.length <= 40);
+  assert.deepEqual([...source.matchAll(/^pub fn bench_(\w+)\(mut b: std\.perf\.Bencher\) -> u64/gm)].map(m => m[1]).sort(), names.sort());
+  for (const name of names) {
+    const body = source.split(`pub fn bench_${name}(`)[1].split('\n}\n')[0];
+    assert.ok(body.includes(`ricemath_rounding.${name}(`));
+    assert.match(body, /while b\.step\(\)/);
+    assert.match(body, /black_box\(\)/);
+    assert.match(body, /\n    acc\n?$/);
+  }
+});
+
+// Given the gate runner, when benchmarks are added, then they are only checked.
+test('benchmark gate compiles without running or timing benchmarks', () => {
+  const runner = readFileSync('tools/blood_gate.mjs', 'utf8');
+  assert.match(runner, /limited\('blood', 'check', 'bench'\)/);
+  assert.doesNotMatch(runner, /limited\('blood', '(?:bench|profile)'/);
+  assert.doesNotMatch(runner, /LD_LIBRARY_PATH|DYLD_LIBRARY_PATH|cargo[^\n]*build[^\n]*capi|timeout/);
+  const manifest = readFileSync('blood/bench/package.blood', 'utf8');
+  assert.match(manifest, /name: "bench"/);
+  assert.match(manifest, /deps: \[Dep \{ name: "ricemath_rounding" \}\]/);
+  assert.match(manifest, /caps: \[\]/);
+  assert.doesNotMatch(manifest, /ffi/);
 });
