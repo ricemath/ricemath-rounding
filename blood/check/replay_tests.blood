@@ -1,0 +1,7 @@
+namespace check
+
+// The replay parser must reject malformed rows before it calls a rounding function.
+test "reject malformed reference rows" {
+    assert (try replay_row("unknown\t0\t0\t0\t0\t0\t0")).is_err()
+    assert (try replay_row("round_decimals\t0\t0\t0\t0\t0\t0")).is_err()
+}
