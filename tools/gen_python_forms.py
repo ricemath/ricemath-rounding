@@ -6,7 +6,54 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "python/pyrmathrounding/__init__.py"
-DOCS = {"round_decimals": 'Round ``x`` to ``decimals`` decimal places (a negative count rounds left of the point).\n\nUnits: ``decimals`` is a count of digits. Example: ``round_decimals(2.675, 2, "half_even", "shortest")`` gives ``2.68``.\nRaises ``RoundingError`` for bad input and ``RoundingOverflowError`` when the result does not fit.', "round_decimals_f32": "The 32-bit form of ``round_decimals``. Units: digits. Example: ``round_decimals_f32(0.5, 0)`` gives ``0.0``.", "round_significant": "Round ``x`` to ``figures`` significant figures.\n\nUnits: ``figures`` is a count of digits. Example: ``round_significant(1234.5, 2)`` gives ``1200.0``.", "round_significant_f32": "The 32-bit form of ``round_significant``. Example: ``round_significant_f32(1234.5, 2)`` gives ``1200.0``.", "round_to_multiple": "Round ``x`` to a multiple of ``step`` (same unit as ``x``).\n\nExample: ``round_to_multiple(7.0, 5.0)`` gives ``5.0``.", "round_to_multiple_f32": "The 32-bit form of ``round_to_multiple``. Example: ``round_to_multiple_f32(7.0, 5.0)`` gives ``5.0``.", "write_fixed": 'Write ``x`` as fixed decimal text with ``decimals`` places (digits).\n\nExample: ``write_fixed(2.5, 0)`` gives ``"2"``.', "write_fixed_f32": 'The 32-bit form of ``write_fixed``. Example: ``write_fixed_f32(2.5, 0)`` gives ``"2"``.', "write_scientific": 'Write ``x`` as scientific decimal text with ``decimals`` places (digits).\n\nExample: ``write_scientific(0.5, 0)`` gives ``"5e-1"``.', "write_scientific_f32": 'The 32-bit form of ``write_scientific``. Example: ``write_scientific_f32(0.5, 0)`` gives ``"5e-1"``.', "divide_rounded": 'Divide ``a`` by ``b`` (64-bit integers) and round the quotient with ``mode``.\n\nExample: ``divide_rounded(7, 2, "half_even")`` gives ``4``.'}
+DOCS = {
+    "round_decimals": (
+        "Round ``x`` to ``decimals`` decimal places (a negative count rounds left of the point).\n"
+        "\n"
+        'Units: ``decimals`` is a count of digits. Example: ``round_decimals(2.675, 2, "half_even", "shortest")`` gives ``2.68``.\n'
+        "Raises ``RoundingError`` for bad input and ``RoundingOverflowError`` when the result does not fit.\n"
+    ),
+    "round_decimals_f32": (
+        "The 32-bit form of ``round_decimals``. Units: digits. Example: ``round_decimals_f32(0.5, 0)`` gives ``0.0``.\n"
+    ),
+    "round_significant": (
+        "Round ``x`` to ``figures`` significant figures.\n"
+        "\n"
+        "Units: ``figures`` is a count of digits. Example: ``round_significant(1234.5, 2)`` gives ``1200.0``.\n"
+    ),
+    "round_significant_f32": (
+        "The 32-bit form of ``round_significant``. Example: ``round_significant_f32(1234.5, 2)`` gives ``1200.0``.\n"
+    ),
+    "round_to_multiple": (
+        "Round ``x`` to a multiple of ``step`` (same unit as ``x``).\n"
+        "\n"
+        "Example: ``round_to_multiple(7.0, 5.0)`` gives ``5.0``.\n"
+    ),
+    "round_to_multiple_f32": (
+        "The 32-bit form of ``round_to_multiple``. Example: ``round_to_multiple_f32(7.0, 5.0)`` gives ``5.0``.\n"
+    ),
+    "write_fixed": (
+        "Write ``x`` as fixed decimal text with ``decimals`` places (digits).\n"
+        "\n"
+        'Example: ``write_fixed(2.5, 0)`` gives ``"2"``.\n'
+    ),
+    "write_fixed_f32": (
+        'The 32-bit form of ``write_fixed``. Example: ``write_fixed_f32(2.5, 0)`` gives ``"2"``.\n'
+    ),
+    "write_scientific": (
+        "Write ``x`` as scientific decimal text with ``decimals`` places (digits).\n"
+        "\n"
+        'Example: ``write_scientific(0.5, 0)`` gives ``"5e-1"``.\n'
+    ),
+    "write_scientific_f32": (
+        'The 32-bit form of ``write_scientific``. Example: ``write_scientific_f32(0.5, 0)`` gives ``"5e-1"``.\n'
+    ),
+    "divide_rounded": (
+        "Divide ``a`` by ``b`` (64-bit integers) and round the quotient with ``mode``.\n"
+        "\n"
+        'Example: ``divide_rounded(7, 2, "half_even")`` gives ``4``.\n'
+    ),
+}
 PARAMETERS = {
     "round_decimals": "decimals",
     "round_significant": "figures",
@@ -19,7 +66,7 @@ PARAMETERS = {
 def wrapper(name: str, form: str, suffix: str) -> str:
     """Write one scalar wrapper with its existing argument names and defaults."""
     second = PARAMETERS[name]
-    real = "int" if form == "integer" else "_b._Number"
+    real = "int" if form == "integer" else "_Number"
     result = "str" if name.startswith("write_") else "float"
     if form in ("ratio", "integer"):
         result = "Fraction"
@@ -30,41 +77,48 @@ def wrapper(name: str, form: str, suffix: str) -> str:
     doc = DOCS.get(name + suffix, DOCS[name])
     doc += "\n\nRaises RoundingError for invalid input or an unsupported number form."
     if suffix in ("_ratio", "_i64"):
-        doc = ("The ratio form of round_to_multiple. Integers must fit f64 without rounding. "
-               "Ratios round once to f64. Returns that result as a Fraction. "
-               "Raises RoundingError for invalid input and RoundingOverflowError for overflow. "
-               "Example: round_to_multiple_ratio(3, 2) gives Fraction(4, 1).")
+        doc = (
+            "The ratio form of round_to_multiple. Integers must fit f64 without rounding. "
+            "Ratios round once to f64. Returns that result as a Fraction.\n\n"
+            "Raises RoundingError for invalid input and RoundingOverflowError for overflow. "
+            "Example: round_to_multiple_ratio(3, 2) gives Fraction(4, 1)."
+        )
     return (
         f'\ndef {name}{suffix}({args}, mode: str = "half_even", reading: str = "exact") -> {result}:\n'
         f'    """{doc}"""\n'
-        f'    return _b._call("{name}", {values}, {parameter}, mode, reading, "{form}")\n'
+        f'    return cast({result}, _call(("{name}", "{form}"), {values}, {parameter}, mode, reading))\n'
     )
 
 
 def generate() -> str:
     """Return the complete module; a dash in the table never creates a form."""
     text = (
-        '# @generated by tools/gen_python_forms.py. Do not edit.\n'
+        "# @generated by tools/gen_python_forms.py. Do not edit.\n"
         '"""Decimal rounding with checked float, float32, integer and Fraction inputs."""\n\n'
-        'from __future__ import annotations\n\n'
-        'from fractions import Fraction\n\n'
-        'from . import _binding as _b\n'
-        'from ._errors import RoundingError, RoundingOverflowError\n'
+        "from __future__ import annotations\n\n"
+        "from fractions import Fraction\n"
+        "from typing import cast\n\n"
+        "from ._binding import _Number, _call, _divide_rounded\n"
+        "from ._errors import RoundingError, RoundingOverflowError\n"
     )
     names = ["RoundingError", "RoundingOverflowError", "divide_rounded"]
     with (ROOT / "docs/number-forms.tsv").open(encoding="utf-8") as source:
         for row in csv.DictReader(source, delimiter="\t"):
             if row["f64"] == "-":
                 continue
-            for column, form, suffix in (("f64", "auto", ""), ("f32", "f32", "_f32"),
-                                         ("ratio", "ratio", "_ratio"), ("integer", "integer", "_i64")):
+            for column, form, suffix in (
+                ("f64", "auto", ""),
+                ("f32", "f32", "_f32"),
+                ("ratio", "ratio", "_ratio"),
+                ("integer", "integer", "_i64"),
+            ):
                 if row[column] != "-":
                     text += "\n" + wrapper(row["function"], form, suffix)
                     names.append(row["function"] + suffix)
     text += (
         '\n\ndef divide_rounded(a: int, b: int, mode: str = "half_even") -> int:\n'
         f'    """{DOCS["divide_rounded"]}"""\n'
-        '    return _b._divide_rounded(a, b, mode)\n'
+        "    return _divide_rounded(a, b, mode)\n"
     )
     return text + "\n\n__all__ = " + repr(sorted(names)) + "\n"
 
@@ -74,7 +128,9 @@ def main() -> None:
     text = generate()
     if sys.argv[1:] == ["--check"]:
         if OUTPUT.read_text(encoding="utf-8") != text:
-            sys.exit("Python number forms are stale; run tools/gen_python_forms.py --write")
+            sys.exit(
+                "Python number forms are stale; run tools/gen_python_forms.py --write"
+            )
     elif sys.argv[1:] == ["--write"]:
         OUTPUT.write_text(text, encoding="utf-8")
     else:

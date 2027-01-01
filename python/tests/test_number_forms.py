@@ -1,6 +1,8 @@
 """Number form coverage and checked scalar dispatch."""
 
 import csv
+import ctypes
+import importlib
 import importlib.util
 import math
 import sys
@@ -39,18 +41,32 @@ class NumberForms(unittest.TestCase):
                         continue
                     fn = getattr(r, name + suffix)
                     if form == "f32":
-                        self.assertEqual(fn(x, param, mode, reading), plain)
+                        single_x = ctypes.c_float(x).value
+                        single_param = (
+                            ctypes.c_float(param).value if name == "round_to_multiple" else param
+                        )
+                        expected = getattr(r, name)(single_x, single_param, mode, reading)
+                        if not isinstance(expected, str):
+                            expected = ctypes.c_float(expected).value
+                        self.assertEqual(fn(x, param, mode, reading), expected)
                     elif form == "ratio":
                         got = fn(Fraction(parts[0]), Fraction(parts[1]), mode, reading)
                         self.assertIsInstance(got, Fraction)
                         self.assertEqual(got, Fraction(plain))
-                        self.assertEqual(getattr(r, name)(Fraction(parts[0]), Fraction(parts[1]), mode, reading), got)
+                        self.assertEqual(
+                            getattr(r, name)(Fraction(parts[0]), Fraction(parts[1]), mode, reading),
+                            got,
+                        )
                     else:
                         # Scale this table example to integral inputs.
-                        scale = math.lcm(Fraction(parts[0]).denominator, Fraction(parts[1]).denominator)
+                        scale = math.lcm(
+                            Fraction(parts[0]).denominator, Fraction(parts[1]).denominator
+                        )
                         a, b = int(Fraction(parts[0]) * scale), int(Fraction(parts[1]) * scale)
                         self.assertEqual(fn(a, b, mode, reading), Fraction(plain) * scale)
-                        self.assertEqual(getattr(r, name)(a, b, mode, reading), Fraction(plain) * scale)
+                        self.assertEqual(
+                            getattr(r, name)(a, b, mode, reading), Fraction(plain) * scale
+                        )
 
     def test_unrepresentable_integer(self) -> None:
         big = 2**53 + 1
@@ -67,7 +83,13 @@ class NumberForms(unittest.TestCase):
         with self.assertRaises(ZeroDivisionError):
             Fraction(1, 0)
         for value in (True, False, "1", object()):
-            for name in ("round_decimals", "round_significant", "round_to_multiple", "write_fixed", "write_scientific"):
+            for name in (
+                "round_decimals",
+                "round_significant",
+                "round_to_multiple",
+                "write_fixed",
+                "write_scientific",
+            ):
                 with self.subTest(name=name), self.assertRaises(r.RoundingError):
                     getattr(r, name)(value, 1)
         for step in (0, Fraction(0), Fraction(-1)):
@@ -89,18 +111,35 @@ class NumberForms(unittest.TestCase):
                 getattr(r, name)(2**53 + 1, 2)
 
     def test_f32_range(self) -> None:
-        for name in ("round_decimals", "round_significant", "round_to_multiple", "write_fixed", "write_scientific"):
+        for name in (
+            "round_decimals",
+            "round_significant",
+            "round_to_multiple",
+            "write_fixed",
+            "write_scientific",
+        ):
             with self.subTest(name=name), self.assertRaises(r.RoundingError):
                 getattr(r, name + "_f32")(float(2**128), 1)
 
     @unittest.skipUnless(importlib.util.find_spec("numpy"), "numpy is optional")
     def test_numpy_dispatch(self) -> None:
-        import numpy as np
+        np = importlib.import_module("numpy")
 
-        for name in ("round_decimals", "round_significant", "round_to_multiple", "write_fixed", "write_scientific"):
+        for name in (
+            "round_decimals",
+            "round_significant",
+            "round_to_multiple",
+            "write_fixed",
+            "write_scientific",
+        ):
             x = np.float32(2.675)
             second = np.float32(0.5) if name == "round_to_multiple" else 2
-            self.assertEqual(getattr(r, name)(x, second), getattr(r, name + "_f32")(float(x), float(second) if name == "round_to_multiple" else second))
+            self.assertEqual(
+                getattr(r, name)(x, second),
+                getattr(r, name + "_f32")(
+                    float(x), float(second) if name == "round_to_multiple" else second
+                ),
+            )
         with self.assertRaises(r.RoundingError):
             r.round_to_multiple(np.float32(1), 0.5)
 

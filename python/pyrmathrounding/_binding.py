@@ -63,9 +63,10 @@ def _float(name: str, value: Any) -> float:
         result = float(value)
         if isinstance(value, int) and int(result) != value:
             raise _bad(name, "integer must fit in a float without rounding")
-        return result
     except OverflowError:
         raise _bad(name, "must fit in a float") from None
+    else:
+        return result
 
 
 def _check(status: int, info: Detail) -> None:
@@ -88,7 +89,14 @@ def _rounder(
 ) -> Callable[[float, Any, str, str], float]:
     function = _bind(
         symbol,
-        [ctype, ctype2, ctypes.c_int32, ctypes.c_int32, ctypes.POINTER(ctype), ctypes.POINTER(Detail)],
+        [
+            ctype,
+            ctype2,
+            ctypes.c_int32,
+            ctypes.c_int32,
+            ctypes.POINTER(ctype),
+            ctypes.POINTER(Detail),
+        ],
     )
 
     def call(x: float, a: Any, mode: str, reading: str) -> float:
@@ -127,7 +135,9 @@ def _writer(symbol: str, ctype: Any) -> Callable[[float, int, str, str], str]:
         _check(function(xv, d, m, r, None, 0, ctypes.byref(needed), ctypes.byref(info)), info)
         size = needed.value
         buffer = ctypes.create_string_buffer(size + 1)
-        _check(function(xv, d, m, r, buffer, size + 1, ctypes.byref(needed), ctypes.byref(info)), info)
+        _check(
+            function(xv, d, m, r, buffer, size + 1, ctypes.byref(needed), ctypes.byref(info)), info
+        )
         return buffer.raw[: needed.value].decode("ascii")
 
     return call
@@ -136,7 +146,9 @@ def _writer(symbol: str, ctype: Any) -> Callable[[float, int, str, str], str]:
 _rd = _rounder("rm_rounding_round_decimals", ctypes.c_double, "decimals", _I32, ctypes.c_int32)
 _rd32 = _rounder("rm_rounding_round_decimals_f32", ctypes.c_float, "decimals", _I32, ctypes.c_int32)
 _rs = _rounder("rm_rounding_round_significant", ctypes.c_double, "figures", _U32, ctypes.c_uint32)
-_rs32 = _rounder("rm_rounding_round_significant_f32", ctypes.c_float, "figures", _U32, ctypes.c_uint32)
+_rs32 = _rounder(
+    "rm_rounding_round_significant_f32", ctypes.c_float, "figures", _U32, ctypes.c_uint32
+)
 _rm = _rounder("rm_rounding_round_to_multiple", ctypes.c_double, "step", None, ctypes.c_double)
 _rm32 = _rounder("rm_rounding_round_to_multiple_f32", ctypes.c_float, "step", None, ctypes.c_float)
 _wf = _writer("rm_rounding_write_fixed", ctypes.c_double)
@@ -145,9 +157,14 @@ _ws = _writer("rm_rounding_write_scientific", ctypes.c_double)
 _ws32 = _writer("rm_rounding_write_scientific_f32", ctypes.c_float)
 _divide = _bind(
     "rm_rounding_divide_rounded",
-    [ctypes.c_int64, ctypes.c_int64, ctypes.c_int32, ctypes.POINTER(ctypes.c_int64), ctypes.POINTER(Detail)],
+    [
+        ctypes.c_int64,
+        ctypes.c_int64,
+        ctypes.c_int32,
+        ctypes.POINTER(ctypes.c_int64),
+        ctypes.POINTER(Detail),
+    ],
 )
-
 
 
 def _divide_rounded(a: int, b: int, mode: str = "half_even") -> int:
@@ -199,11 +216,25 @@ class _Ratio(ctypes.Structure):
 
 _ratio = _bind(
     "rm_rounding_round_to_multiple_ratio",
-    [_Ratio, _Ratio, ctypes.c_int32, ctypes.c_int32, ctypes.POINTER(_Ratio), ctypes.POINTER(Detail)],
+    [
+        _Ratio,
+        _Ratio,
+        ctypes.c_int32,
+        ctypes.c_int32,
+        ctypes.POINTER(_Ratio),
+        ctypes.POINTER(Detail),
+    ],
 )
 _integer = _bind(
     "rm_rounding_round_to_multiple_i64",
-    [ctypes.c_int64, ctypes.c_int64, ctypes.c_int32, ctypes.c_int32, ctypes.POINTER(_Ratio), ctypes.POINTER(Detail)],
+    [
+        ctypes.c_int64,
+        ctypes.c_int64,
+        ctypes.c_int32,
+        ctypes.c_int32,
+        ctypes.POINTER(_Ratio),
+        ctypes.POINTER(Detail),
+    ],
 )
 _FUNCTIONS = {
     "round_decimals": (_rd, _rd32),
@@ -218,24 +249,30 @@ def _as_ratio(name: str, value: Any) -> _Ratio:
     if isinstance(value, bool) or not isinstance(value, (int, Fraction)):
         raise _bad(name, "must be an integer or Fraction")
     fraction = Fraction(value)
-    return _Ratio(_int(name, fraction.numerator, _I64), _int(name, fraction.denominator, (1, _I64[1])))
+    return _Ratio(
+        _int(name, fraction.numerator, _I64), _int(name, fraction.denominator, (1, _I64[1]))
+    )
 
 
 def _exact_call(values: tuple[Any, ...], mode: str, reading: str, form: str) -> Fraction:
     info, out = Detail(), _Ratio()
+    args: list[Any]
     if form == "integer":
         args = [_int(name, value, _I64) for name, value in zip(("x", "step"), values, strict=True)]
         function = _integer
     else:
         args = [_as_ratio(name, value) for name, value in zip(("x", "step"), values, strict=True)]
         function = _ratio
-    _check(function(*args, _mode(mode), _reading(reading), ctypes.byref(out), ctypes.byref(info)), info)
+    _check(
+        function(*args, _mode(mode), _reading(reading), ctypes.byref(out), ctypes.byref(info)), info
+    )
     return Fraction(out.num, out.den)
 
 
 def _call(
-    name: str, values: tuple[Any, ...], parameter: Any, mode: str, reading: str, form: str
+    selection: tuple[str, str], values: tuple[Any, ...], parameter: Any, mode: str, reading: str
 ) -> Any:
+    name, form = selection
     if any(isinstance(value, bool) for value in values):
         raise _bad("x", "bool is not a real number")
     if form in ("ratio", "integer"):
@@ -243,17 +280,23 @@ def _call(
     single = [_is_float32(value) for value in values]
     if form == "auto" and any(single) and not all(single):
         raise _bad("x", "all real arguments must be float32 together")
-    if form == "auto" and name == "round_to_multiple" and all(isinstance(v, (int, Fraction)) for v in values):
+    if (
+        form == "auto"
+        and name == "round_to_multiple"
+        and all(isinstance(v, (int, Fraction)) for v in values)
+    ):
         return _exact_call(values, mode, reading, "ratio")
     converted = []
-    for argument, value in zip(("x", "step"), values, strict=False):
+    for argument, original in zip(("x", "step"), values, strict=False):
+        value = original
         if isinstance(value, Fraction):
             if form != "auto" or name != "round_to_multiple":
                 raise _bad(argument, "this function has no ratio form")
-            if value.denominator == 1:
-                value = value.numerator
-            else:
-                value = float(value)
-        converted.append(_scalar(argument, value, ctypes.c_float if form == "f32" or all(single) else ctypes.c_double))
+            value = value.numerator if value.denominator == 1 else float(value)
+        converted.append(
+            _scalar(
+                argument, value, ctypes.c_float if form == "f32" or all(single) else ctypes.c_double
+            )
+        )
     function = _FUNCTIONS[name][int(form == "f32" or all(single))]
     return function(converted[0], converted[1] if len(values) == 2 else parameter, mode, reading)
