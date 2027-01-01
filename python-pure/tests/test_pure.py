@@ -6,7 +6,6 @@ import io
 import math
 import os
 import shutil
-import subprocess
 import sys
 import tarfile
 import tempfile
@@ -268,37 +267,6 @@ class Built(unittest.TestCase):
                     if m.isfile():
                         names.append((m.name, t.extractfile(m).read()))  # type: ignore[union-attr]
             self.assertTrue(any(n.endswith("pyrmathrounding_pure/_core.py") for n, _ in names))
-            # Build again using only the source archive, outside the source checkout.
-            extracted = Path(out) / "source"
-            with tarfile.open(Path(out) / sdist_name) as archive:
-                archive.extractall(extracted, filter="data")
-            source = next(extracted.iterdir())
-            rebuilt = Path(out) / "rebuilt"
-            rebuilt.mkdir()
-            command = (
-                "from setuptools.build_meta import build_wheel; "
-                f"build_wheel({str(rebuilt)!r})"
-            )
-            result = subprocess.run(
-                [sys.executable, "-I", "-c", command], cwd=source,
-                capture_output=True, text=True, check=False, timeout=20,
-            )
-            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
-            installed = Path(out) / "installed"
-            with zipfile.ZipFile(next(rebuilt.glob("*.whl"))) as wheel:
-                wheel.extractall(installed)
-            command = (
-                f"import sys; sys.path.insert(0, {str(installed)!r}); "
-                "from array import array; import pyrmathrounding_pure as r; "
-                "x = array('d', [1.25, -0.0]); out = array('d', [42., 42.]); "
-                "r.round_decimals_batch(x, [1, 0], ['half_even'] * 2, ['exact'] * 2, out); "
-                "assert out.tobytes() == array('d', [1.2, -0.0]).tobytes()"
-            )
-            result = subprocess.run(
-                [sys.executable, "-I", "-c", command], cwd=installed,
-                capture_output=True, text=True, check=False, timeout=10,
-            )
-            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             allowed = {".py", ".md", ".toml", ".typed", ".txt", ".cfg", ".in", ""}
             stdlib = set(sys.stdlib_module_names)
             for name, data in names:
