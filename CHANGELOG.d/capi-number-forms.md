@@ -1,0 +1,1 @@
+- Add `_ratio` and `_i64` forms of `round_to_multiple` to the C library, written by `tools/gen_capi_forms.py`; add the `rm_ratio` struct.

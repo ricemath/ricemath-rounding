@@ -13,6 +13,7 @@ typedef struct rm_rounding_detail {
     uint8_t reason[80];
 } rm_rounding_detail;
 
+<<<<<<< HEAD
 typedef struct rm_rounding_double_slice {
     const double * data;
     size_t len;
@@ -32,6 +33,12 @@ typedef struct rm_rounding_double_output {
     double * data;
     size_t len;
 } rm_rounding_double_output;
+=======
+typedef struct rm_ratio {
+    int64_t num;
+    int64_t den;
+} rm_ratio;
+>>>>>>> c238e8f68940f139e6f2438cef090e29d85f3ceb
 
 int32_t rm_rounding_round_decimals(double x, int32_t decimals, int32_t mode, int32_t reading, double * out, rm_rounding_detail * info);
 int32_t rm_rounding_round_decimals_f32(float x, int32_t decimals, int32_t mode, int32_t reading, float * out, rm_rounding_detail * info);
@@ -44,9 +51,14 @@ int32_t rm_rounding_write_fixed_f32(float x, uint32_t decimals, int32_t mode, in
 int32_t rm_rounding_write_scientific(double x, uint32_t decimals, int32_t mode, int32_t reading, uint8_t * out, size_t capacity, size_t * needed, rm_rounding_detail * info);
 int32_t rm_rounding_write_scientific_f32(float x, uint32_t decimals, int32_t mode, int32_t reading, uint8_t * out, size_t capacity, size_t * needed, rm_rounding_detail * info);
 int32_t rm_rounding_divide_rounded(int64_t a, int64_t b, int32_t mode, int64_t * out, rm_rounding_detail * info);
+<<<<<<< HEAD
 int32_t rm_rounding_round_decimals_batch(rm_rounding_double_slice x, rm_rounding_int_slice decimals, rm_rounding_int_slice mode, rm_rounding_int_slice reading, rm_rounding_double_output out, size_t * failed, rm_rounding_detail * info);
 int32_t rm_rounding_round_significant_batch(rm_rounding_double_slice x, rm_rounding_uint_slice figures, rm_rounding_int_slice mode, rm_rounding_int_slice reading, rm_rounding_double_output out, size_t * failed, rm_rounding_detail * info);
 int32_t rm_rounding_round_to_multiple_batch(rm_rounding_double_slice x, rm_rounding_double_slice step, rm_rounding_int_slice mode, rm_rounding_int_slice reading, rm_rounding_double_output out, size_t * failed, rm_rounding_detail * info);
+=======
+int32_t rm_rounding_round_to_multiple_ratio(rm_ratio x, rm_ratio step, int32_t mode, int32_t reading, rm_ratio * out, rm_rounding_detail * info);
+int32_t rm_rounding_round_to_multiple_i64(int64_t x, int64_t step, int32_t mode, int32_t reading, rm_ratio * out, rm_rounding_detail * info);
+>>>>>>> c238e8f68940f139e6f2438cef090e29d85f3ceb
 
 #ifdef __cplusplus
 }

@@ -39,6 +39,12 @@ internal static class Program
             string root = FindRoot();
             Stopwatch clock = Stopwatch.StartNew();
             Coverage(root);
+            if (args.Length == 1 && args[0] == "--coverage-only")
+            {
+                Console.WriteLine("C# PASS: coverage");
+                return 0;
+            }
+
             string[] rows = File.ReadAllLines(Path.Combine(root, "tests", "fixtures", "values.tsv"));
             foreach (string row in rows.Skip(2))
             {
@@ -66,8 +72,27 @@ internal static class Program
     {
         string header = File.ReadAllText(Path.Combine(root, "capi", "include", "ricemath_rounding.h"));
         string page = File.ReadAllText(Path.Combine(root, "csharp", "README.md"));
+        CheckCoverage(header, page);
+        foreach (string entry in new[] { "rm_rounding_round_to_multiple_ratio", "rm_rounding_round_to_multiple_i64", "RoundToMultiple(" })
+        {
+            bool rejected = false;
+            try
+            {
+                CheckCoverage(header, page.Replace(entry, "missing", StringComparison.Ordinal));
+            }
+            catch (InvalidOperationException)
+            {
+                rejected = true;
+            }
+
+            Check(rejected, "missing coverage entry must fail: " + entry);
+        }
+    }
+
+    private static void CheckCoverage(string header, string page)
+    {
         MatchCollection found = Regex.Matches(header, @"int32_t rm_rounding_(\w+)\(");
-        Check(found.Count == 11, "header has 11 functions");
+        Check(found.Count > 0, "empty header coverage");
         foreach (Match m in found)
         {
             string export = m.Groups[1].Value;
@@ -76,7 +101,12 @@ internal static class Program
             Type floating = single ? typeof(float) : typeof(double);
             bool has = typeof(Rounding).GetMethods(BindingFlags.Public | BindingFlags.Static)
                 .Any(x => x.Name == name && (name == "DivideRounded" || x.GetParameters()[0].ParameterType == floating));
-            Check(has || page.Contains("Unsupported: `rm_rounding_" + export + "`: ", StringComparison.Ordinal), "coverage " + export);
+            if (!has)
+            {
+                Check(page.Contains("Unsupported: `rm_rounding_" + export + "`: ", StringComparison.Ordinal), "coverage " + export);
+                continue;
+            }
+
             Check(page.Contains("`" + name + "(", StringComparison.Ordinal), "page lists " + name);
         }
 

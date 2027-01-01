@@ -154,10 +154,12 @@ Values outside that range throw `Input` before the C call.
 
 ## C coverage and memory
 
-Every function of `capi/include/ricemath_rounding.h` has a method.
-The `_f32` exports use the `float` overloads. There are no unsupported functions.
-The header has no slice, callback or struct result functions,
-so the binding has no `ReadOnlySpan` method, no delegate and no `readonly record struct` result.
+The `_f32` exports use the `float` overloads.
+The binding has no `ReadOnlySpan` method, no delegate and no `readonly record struct` result.
+
+Unsupported: `rm_rounding_round_to_multiple_ratio`: The forms of this language come with its own task.
+
+Unsupported: `rm_rounding_round_to_multiple_i64`: The forms of this language come with its own task.
 
 Each call frees its buffers before it returns or throws.
 Methods can run on more than one thread. They have no shared writable result buffers.

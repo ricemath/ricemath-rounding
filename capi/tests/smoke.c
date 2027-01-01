@@ -302,7 +302,25 @@ static void fresh_points(void) {
     printf("C: replayed %zu fresh points; all 11 surfaces, writer capacities and input errors passed\n", count);
 }
 
+static void number_forms(void) {
+    rm_ratio r = {-1, -1};
+    rm_ratio x = {15, 2};
+    rm_ratio step = {1, 2};
+    rm_rounding_detail detail;
+    assert(rm_rounding_round_to_multiple_ratio(x, step, 6, 0, &r, NULL) == 0);
+    assert(r.num == 15 && r.den == 2);
+    assert(rm_rounding_round_to_multiple_i64(7, 2, 6, 0, &r, NULL) == 0);
+    assert(r.num == 6 && r.den == 1);
+    /* 2^53 + 1 does not go through double: an error, and the output stays. */
+    r.num = -1;
+    assert(rm_rounding_round_to_multiple_i64(INT64_C(9007199254740993), 2, 6, 0, &r, &detail) == 1);
+    assert(r.num == -1 && strcmp((const char *)detail.argument, "x") == 0);
+    x.den = 0;
+    assert(rm_rounding_round_to_multiple_ratio(x, step, 6, 0, &r, NULL) == 1);
+}
+
 int main(void) {
+    number_forms();
     fresh_points();
     scalar_exports();
     text_exports();

@@ -4,22 +4,47 @@
 use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
+use std::process::Command;
 
 /// The start of each function name of the C header.
 const PREFIX: &str = "rm_rounding_";
 /// Endings of a second form of a function. The plain function has the test.
-const FORMS: [&str; 5] = ["_u", "_propagate", "_f32", "_batch", "_exact"];
+const FORMS: [&str; 7] = [
+    "_u",
+    "_propagate",
+    "_f32",
+    "_batch",
+    "_exact",
+    "_ratio",
+    "_i64",
+];
 
+#[cfg(test)]
 fn read(name: &str) -> String {
+    if name == "docs/bibliography/functions.toml"
+        && Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("tools/parts.py")
+            .is_file()
+    {
+        let output = Command::new("python3")
+            .args(["-I", "tools/parts.py", "--show", name])
+            .current_dir(env!("CARGO_MANIFEST_DIR"))
+            .output()
+            .expect("join function register");
+        assert!(output.status.success(), "function register must join");
+        return String::from_utf8(output.stdout).expect("function register text");
+    }
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join(name);
     fs::read_to_string(path).unwrap_or_default()
 }
 
+#[cfg(test)]
 fn words(text: &str) -> impl Iterator<Item = &str> {
     text.split(|c: char| !c.is_alphanumeric() && c != '_')
 }
 
 /// The plain functions of the C header and of the register of the sources; empty in the crate package.
+#[cfg(test)]
 fn plain_functions() -> BTreeSet<String> {
     let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("capi/include");
     let header: String = fs::read_dir(folder)
@@ -65,6 +90,7 @@ fn plain_functions() -> BTreeSet<String> {
         .collect()
 }
 
+#[cfg(test)]
 fn missing(text: &str) -> Vec<String> {
     let there: BTreeSet<&str> = words(text).collect();
     plain_functions()

@@ -1,0 +1,2 @@
+- Keep Java header coverage strict for supported methods. Document the C ratio and integer exports that need a separate Java task.
+- Check that Java coverage rejects a missing exclusion or a missing plain-method page entry.

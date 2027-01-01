@@ -14,10 +14,14 @@ TYPES = {
     "usize": "size_t",
     "u8": "uint8_t",
     "Detail": "rm_rounding_detail",
+<<<<<<< HEAD
     "DoubleSlice": "rm_rounding_double_slice",
     "IntSlice": "rm_rounding_int_slice",
     "UintSlice": "rm_rounding_uint_slice",
     "DoubleOutput": "rm_rounding_double_output",
+=======
+    "Ratio": "rm_ratio",
+>>>>>>> c238e8f68940f139e6f2438cef090e29d85f3ceb
 }
 
 
@@ -49,6 +53,7 @@ def slice_layouts(source: str) -> list[str]:
 def header() -> str:
     """Read export signatures and the detail layout from the Rust source."""
     source = (ROOT / "capi/src/lib.rs").read_text(encoding="utf-8")
+    forms = (ROOT / "capi/src/forms.rs").read_text(encoding="utf-8")
     layout = re.search(r"pub struct Detail \{(.*?)\n\}", source, re.DOTALL)
     if layout is None:
         message = "missing Detail layout"
@@ -74,10 +79,17 @@ def header() -> str:
         *fields,
         "} rm_rounding_detail;",
         "",
+        "typedef struct rm_ratio {",
+        "    int64_t num;",
+        "    int64_t den;",
+        "} rm_ratio;",
+        "",
     ]
     lines.extend(slice_layouts(source))
     exports = re.findall(
-        r'pub unsafe extern "C" fn (rm_rounding_\w+)\((.*?)\) -> i32', source, re.DOTALL,
+        r'pub unsafe extern "C" fn (rm_rounding_\w+)\((.*?)\) -> i32',
+        source + forms,
+        re.DOTALL,
     )
     if not exports:
         message = "no C exports found"
