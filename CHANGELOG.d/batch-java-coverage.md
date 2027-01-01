@@ -1,0 +1,1 @@
+- Document the three C batch exports outside the Java scalar interface. Keep Java header coverage checks active for each export.

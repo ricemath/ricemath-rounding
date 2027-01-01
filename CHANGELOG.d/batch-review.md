@@ -1,0 +1,1 @@
+- Use one source for Python batch buffer validation. Check the generated pure package copy. Run shared buffer cases through explicit calls.

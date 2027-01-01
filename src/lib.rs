@@ -14,6 +14,7 @@
 #![no_std]
 #![forbid(unsafe_code)]
 
+mod batch;
 mod decimals;
 mod error;
 mod figures;
@@ -25,6 +26,9 @@ mod number;
 mod numeric_slope;
 mod uncertain;
 
+pub use batch::{
+    BatchError, round_decimals_batch, round_significant_batch, round_to_multiple_batch,
+};
 pub use decimals::{MAX_DECIMALS, round_decimals};
 pub use error::Error;
 pub use figures::round_significant;

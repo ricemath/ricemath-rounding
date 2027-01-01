@@ -1,0 +1,1 @@
+- Load the canonical buffer validator in the source checkout. Stage it only in built pure Python distributions, with no copied function in the repository. Keep both distributions self-contained.

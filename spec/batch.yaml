@@ -1,0 +1,29 @@
+name: batch
+module: batch
+status: implemented
+functions:
+  - round_decimals_batch
+  - round_significant_batch
+  - round_to_multiple_batch
+signatures: |
+  round_decimals_batch(x: &[f64], decimals: &[i32], mode: &[Mode], reading: &[Reading], out: &mut [f64]) -> Result<(), BatchError>
+  round_significant_batch(x: &[f64], figures: &[u32], mode: &[Mode], reading: &[Reading], out: &mut [f64]) -> Result<(), BatchError>
+  round_to_multiple_batch(x: &[f64], step: &[f64], mode: &[Mode], reading: &[Reading], out: &mut [f64]) -> Result<(), BatchError>
+summary: Call the scalar function for each row and retain its exact bits.
+fixture: Compare directly with scalar calls; no separate fixture values.
+formula: |
+  out[i] is the scalar result at row i, or f64::NAN on a scalar error.
+  Return the first failed index and its scalar error after all rows are written.
+range_note: |
+  All slices must have the length of x. Empty slices are valid.
+  A length error leaves output unchanged and has no index.
+  Other ranges and errors are those of each scalar function.
+citations: No outside source; the existing scalar function is the definition.
+validation:
+  - test: tests/batch.rs
+    rule: Scalar bits at lengths 0, 1, 63, 64, 65, and 200; every mode and both readings.
+  - test: tests/batch.rs
+    rule: Isolated NaN, infinity, invalid argument, overflow, first error, and each length error.
+  - test: python/tests/test_batch.py
+    rule: C ABI and Python buffer calls retain scalar bits and errors.
+types: f64 slices with caller-owned output; no allocation and no_std.

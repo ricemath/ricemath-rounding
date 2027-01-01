@@ -1,0 +1,2 @@
+- Keep the C batch slice records and exact number forms in one generated header. Keep the MATLAB gateway scalar. List all batch omissions in the Java and C# pages, and check the shared Python buffer helper syntax.
+- Keep batch exports in generated Python entry points and preserve the scalar number forms. Check R batch omissions and the SIMD decision page.

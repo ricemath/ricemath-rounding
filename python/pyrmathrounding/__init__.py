@@ -4,9 +4,43 @@
 from __future__ import annotations
 
 from fractions import Fraction
+from typing import Any
 
-from ._binding import _call, _divide_rounded, _Number, _Real
+from ._binding import _call, _divide_rounded, _Number, _rd_batch, _Real, _rm_batch, _rs_batch
 from ._errors import RoundingError, RoundingOverflowError
+
+
+def round_decimals_batch(x: Any, decimals: Any, mode: Any, reading: Any, out: Any) -> None:
+    """Round double buffer rows into a writable double buffer.
+
+    All lengths must match. Invalid rows get NaN; all rows are processed.
+    RoundingError has the first failed index and the scalar error fields.
+    Length errors leave output unchanged. Strided buffers are valid.
+    Example: use array('d', [1.25]) for x.
+    """
+    _rd_batch(x, decimals, mode, reading, out)
+
+
+def round_significant_batch(x: Any, figures: Any, mode: Any, reading: Any, out: Any) -> None:
+    """Round double buffer rows into a writable double buffer.
+
+    All lengths must match. Invalid rows get NaN; all rows are processed.
+    RoundingError has the first failed index and the scalar error fields.
+    Length errors leave output unchanged. Strided buffers are valid.
+    Example: use array('d', [1.25]) for x.
+    """
+    _rs_batch(x, figures, mode, reading, out)
+
+
+def round_to_multiple_batch(x: Any, step: Any, mode: Any, reading: Any, out: Any) -> None:
+    """Round double buffer rows into a writable double buffer.
+
+    All lengths must match. Invalid rows get NaN; all rows are processed.
+    RoundingError has the first failed index and the scalar error fields.
+    Length errors leave output unchanged. Strided buffers are valid.
+    Example: use array('d', [1.25]) for x.
+    """
+    _rm_batch(x, step, mode, reading, out)
 
 
 def round_decimals(x: _Real, decimals: int, mode: str = "half_even", reading: str = "exact") -> float:
@@ -129,4 +163,4 @@ def divide_rounded(a: int, b: int, mode: str = "half_even") -> int:
     return _divide_rounded(a, b, mode)
 
 
-__all__ = ["RoundingError", "RoundingOverflowError", "divide_rounded", "round_decimals", "round_decimals_f32", "round_significant", "round_significant_f32", "round_to_multiple", "round_to_multiple_f32", "write_fixed", "write_fixed_f32", "write_scientific", "write_scientific_f32"]
+__all__ = ["RoundingError", "RoundingOverflowError", "divide_rounded", "round_decimals", "round_decimals_batch", "round_decimals_f32", "round_significant", "round_significant_batch", "round_significant_f32", "round_to_multiple", "round_to_multiple_batch", "round_to_multiple_f32", "write_fixed", "write_fixed_f32", "write_scientific", "write_scientific_f32"]

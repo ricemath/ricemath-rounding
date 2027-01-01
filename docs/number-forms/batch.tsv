@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+round_decimals_batch	yes	-	-	-	-			Batch f64 output with row errors; use the scalar forms for other number types.
+round_significant_batch	yes	-	-	-	-			Batch f64 output with row errors; use the scalar forms for other number types.
+round_to_multiple_batch	yes	-	-	-	-			Batch f64 output with row errors; use the scalar forms for other number types.

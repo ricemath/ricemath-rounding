@@ -10,8 +10,10 @@ from __future__ import annotations
 
 from decimal import Decimal
 from fractions import Fraction
-from typing import TypeVar, cast
+from typing import Any, TypeVar, cast
 
+from ._batch import run as _run_batch
+from ._batch import values as _batch_values
 from ._core import do_decimals, do_divide, do_multiple, do_significant, do_write
 from ._errors import RoundingError, RoundingOverflowError
 
@@ -20,10 +22,13 @@ __all__ = [
     "RoundingOverflowError",
     "divide_rounded",
     "round_decimals",
+    "round_decimals_batch",
     "round_decimals_f32",
     "round_significant",
+    "round_significant_batch",
     "round_significant_f32",
     "round_to_multiple",
+    "round_to_multiple_batch",
     "round_to_multiple_f32",
     "write_fixed",
     "write_fixed_f32",
@@ -106,3 +111,33 @@ def divide_rounded(a: int, b: int, mode: str = "half_even") -> int:
     Example: ``divide_rounded(7, 2, "half_even")`` gives ``4``.
     """
     return do_divide(a, b, mode)
+
+
+def round_decimals_batch(x: Any, decimals: Any, mode: Any, reading: Any, out: Any) -> None:
+    """Round double-buffer rows into writable double storage, with equal lengths.
+
+    Invalid rows get NaN. After all writes, raise the first scalar error with its
+    ``index``. Length and buffer errors leave output unchanged. Views may overlap.
+    Example: x = array('d', [1.25]), decimals = [1], mode = ['half_even'],
+    reading = ['exact'], out = array('d', [0.0]); the output becomes [1.2].
+    """
+    _run_batch(x, decimals, mode, reading, out, round_decimals)
+
+
+def round_significant_batch(x: Any, figures: Any, mode: Any, reading: Any, out: Any) -> None:
+    """Round significant figures with the buffer and error rules of round_decimals_batch.
+
+    Example: x = array('d', [1.25]), figures = [2], mode = ['half_even'],
+    reading = ['exact'], out = array('d', [0.0]); the output becomes [1.2].
+    """
+    _run_batch(x, figures, mode, reading, out, round_significant)
+
+
+def round_to_multiple_batch(x: Any, step: Any, mode: Any, reading: Any, out: Any) -> None:
+    """Round multiples with the buffer and error rules of round_decimals_batch.
+
+    The step is a double buffer. Example: x = array('d', [1.25]),
+    step = array('d', [0.5]), mode = ['half_even'], reading = ['exact'],
+    out = array('d', [0.0]); the output becomes [1.0].
+    """
+    _run_batch(x, _batch_values(step), mode, reading, out, round_to_multiple)

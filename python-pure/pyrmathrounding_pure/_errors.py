@@ -13,6 +13,7 @@ class RoundingError(ValueError):
     """
 
     def __init__(self, kind: str, name: str, reason: str) -> None:
+        self.index: int | None = None
         self.kind, self.name, self.reason = kind, name, reason
         super().__init__(f"{name}: {reason}")
 

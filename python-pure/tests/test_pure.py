@@ -213,7 +213,7 @@ class SamePackage(unittest.TestCase):
         theirs = parse_api(ROOT / "python/pyrmathrounding/__init__.py")
         ours = parse_api(PURE / "pyrmathrounding_pure/__init__.py")
         self.assertEqual(ours, theirs)
-        self.assertEqual(len(ours), 11)
+        self.assertEqual(len(ours), 14)
         original = ast.parse((ROOT / "python/pyrmathrounding/__init__.py").read_text(encoding="utf-8"))
         names = next(
             ast.literal_eval(n.value) for n in original.body
@@ -243,8 +243,11 @@ class Built(unittest.TestCase):
         from setuptools import build_meta  # type: ignore[import-untyped]
 
         with tempfile.TemporaryDirectory() as out, tempfile.TemporaryDirectory() as work:
-            tree = Path(work) / "tree"
+            tree = Path(work) / "tree/python-pure"
             shutil.copytree(PURE, tree, ignore=shutil.ignore_patterns("build", "dist", "*.egg-info", "__pycache__"))
+            canonical = tree.parent / "python/pyrmathrounding/_buffers.py"
+            canonical.parent.mkdir(parents=True)
+            shutil.copyfile(ROOT / "python/pyrmathrounding/_buffers.py", canonical)
             old = Path.cwd()
             os.chdir(tree)
             try:
@@ -283,7 +286,8 @@ class Built(unittest.TestCase):
                             modules = [node.module]
                         for module in modules:
                             top = module.split(".")[0]
-                            self.assertTrue(top in stdlib or top == "pyrmathrounding_pure", (name, module))
+                            build_import = base == "setup.py" and top == "setuptools"
+                            self.assertTrue(top in stdlib or top == "pyrmathrounding_pure" or build_import, (name, module))
                             self.assertNotIn(top, {"ctypes", "cffi", "subprocess", "urllib", "socket"}, name)
 
 

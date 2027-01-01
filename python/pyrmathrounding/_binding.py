@@ -14,6 +14,7 @@ from fractions import Fraction
 from itertools import starmap
 from typing import TYPE_CHECKING, Any, Protocol
 
+from ._batch import DoubleSlice, IntSlice, UintSlice, bind_batch
 from ._errors import KINDS, RoundingError, make_error
 from ._lib import LIB, Detail
 
@@ -302,3 +303,20 @@ def _call(
         )
     function = _FUNCTIONS[name][int(form == "f32" or all(single))]
     return function(converted[0], converted[1] if len(values) == 2 else parameter, mode, reading)
+
+
+_rd_batch = bind_batch(
+    "rm_rounding_round_decimals_batch",
+    (ctypes.c_int32, IntSlice),
+    (_bind, lambda v: _int("decimals", v, _I32), _mode, _reading, _check),
+)
+_rs_batch = bind_batch(
+    "rm_rounding_round_significant_batch",
+    (ctypes.c_uint32, UintSlice),
+    (_bind, lambda v: _int("figures", v, _U32), _mode, _reading, _check),
+)
+_rm_batch = bind_batch(
+    "rm_rounding_round_to_multiple_batch",
+    (ctypes.c_double, DoubleSlice),
+    (_bind, lambda v: v, _mode, _reading, _check),
+)

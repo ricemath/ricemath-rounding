@@ -1,0 +1,1 @@
+- Store the pure Python buffer validator as regular Python source so source checks do not parse a link target as code. Keep the same buffer rules and batch calls.

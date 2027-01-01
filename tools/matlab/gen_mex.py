@@ -62,7 +62,9 @@ def parse() -> list[dict]:
     exports = {m.group(1)[len(PREFIX) :] for m in PROTO.finditer(text)}
     for match in PROTO.finditer(text):
         full = match.group(1)[len(PREFIX) :]
-        # The forms of this language come with its own task.
+        # The gateway binds scalar floats, not slice records or exact forms.
+        if full.endswith("_batch"):
+            continue
         if any(full.endswith(end) and full[: -len(end)] in exports for end in ("_ratio", "_i64")):
             continue
         single = full.endswith("_f32")

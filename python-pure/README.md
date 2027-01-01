@@ -35,6 +35,14 @@ Each function also takes `int`, `fractions.Fraction` and `decimal.Decimal` for `
 type, with no rounding other than the requested one. For these types the reading is always the exact value.
 `bool`, NaN and infinite `Decimal` are rejected. The `_f32` forms take floats only (an `int` is read as a float).
 
+## Batch calls
+
+`round_decimals_batch`, `round_significant_batch`, and `round_to_multiple_batch`
+take one input buffer per numeric column and write to a caller's double buffer.
+They have the same signatures as the native package. See the
+[buffer and error rules](../docs/benchmarks.md#python-contract).
+The pure package calls its scalar function for each row. It uses no C library.
+
 ## Install
 
 ```text

@@ -154,8 +154,15 @@ Values outside that range raise `INPUT` before conversion.
 
 ## C coverage and memory
 
-The plain functions of `capi/include/ricemath_rounding.h` are available.
+The scalar functions of `capi/include/ricemath_rounding.h` are available.
 The `_f32` exports use the `float` overloads.
+The batch ABI takes C slice records and caller-owned output.
+This Java binding has a scalar call interface. Use the C or Python buffer interface
+for table calls. The following C exports have no Java method:
+
+- Unsupported: `rm_rounding_round_decimals_batch`: `roundDecimalsBatch(...)` takes C slice records.
+- Unsupported: `rm_rounding_round_significant_batch`: `roundSignificantBatch(...)` takes C slice records.
+- Unsupported: `rm_rounding_round_to_multiple_batch`: `roundToMultipleBatch(...)` takes C slice records.
 
 Unsupported: `rm_rounding_round_to_multiple_ratio`: The forms of this language come with its own task.
 

@@ -7,4 +7,5 @@ src/lib.rs
 src/mode.rs
 src/multiple.rs
 src/number.rs
+python-pure/pyrmathrounding_pure/_batch.py
 python/pyrmathrounding/_binding.py
