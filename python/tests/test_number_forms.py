@@ -184,4 +184,4 @@ assert "numpy" not in sys.modules
 
 
 if __name__ == "__main__":
-    unittest.main()
+    unittest.main(defaultTest=NumberForms.__name__)

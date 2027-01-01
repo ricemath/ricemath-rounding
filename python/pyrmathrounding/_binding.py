@@ -11,6 +11,7 @@ import ctypes
 import math
 import sys
 from fractions import Fraction
+from itertools import starmap
 from typing import TYPE_CHECKING, Any, Protocol
 
 from ._errors import KINDS, RoundingError, make_error
@@ -262,7 +263,7 @@ def _exact_call(values: tuple[Any, ...], mode: str, reading: str, form: str) -> 
         args = [_int(name, value, _I64) for name, value in zip(("x", "step"), values, strict=True)]
         function = _integer
     else:
-        args = [_as_ratio(name, value) for name, value in zip(("x", "step"), values, strict=True)]
+        args = list(starmap(_as_ratio, zip(("x", "step"), values, strict=True)))
         function = _ratio
     _check(
         function(*args, _mode(mode), _reading(reading), ctypes.byref(out), ctypes.byref(info)), info
