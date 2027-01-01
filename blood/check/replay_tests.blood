@@ -135,7 +135,8 @@ test "multiple unknown function and incorrect result" {
                     let fields = line.split("\t")
                     let end = line.len() - fields[6].len()
                     let changed = "${line[0..end]}incorrect"
-                    assert (try replay_row(changed)) != .Ok("incorrect")
+                    let actual = replay_row(changed) catch { _ => { assert false; return } }
+                    assert actual != "incorrect"
                     assert (try validate(text.replace(line, changed))).is_err()
                     let unknown = line.replace(name, "unknown")
                     assert (try replay_row(unknown)).is_err()

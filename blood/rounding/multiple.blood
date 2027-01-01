@@ -117,6 +117,7 @@ fn Big.divmod(b: Big, divisor: Big, k: u64) -> (Big, Big) {
     (quotient, rest)
 }
 
+@derive(Copy)
 priv struct Parts { mantissa: u64 = 0, exponent: i32 = 0 }
 priv fn binary_parts(bits: u64) -> Parts {
     let field = ((bits >> 52) & 2047).to_i32()
