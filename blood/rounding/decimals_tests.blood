@@ -1,0 +1,15 @@
+namespace ricemath_rounding
+
+test "native float text prerequisites" {
+    let exact = std.text.fmt_f64_fixed(2.675, 1074)
+    assert exact.starts_with("2.67499999999999982236431605997495353221893310546875")
+    let short = ""
+    std.text.push_f64_shortest(mut short, 2.675)
+    assert short == "2.675"
+    let single: f32 = 2.675
+    let exact_single = std.text.fmt_f32_fixed(single, 1074)
+    assert exact_single.starts_with("2.6749999523162841796875")
+    let short_single = ""
+    std.text.push_f32_shortest(mut short_single, single)
+    assert short_single == "2.675"
+}

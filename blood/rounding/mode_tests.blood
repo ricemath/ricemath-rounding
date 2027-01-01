@@ -1,12 +1,12 @@
 namespace ricemath_rounding
 
 test "rounding mode tie rules" {
-    assert Mode.HalfEven.increments(false, true, .Equal, false)
-    assert !Mode.HalfEven.increments(false, false, .Equal, false)
-    assert Mode.HalfUp.increments(false, false, .Equal, false)
-    assert !Mode.HalfDown.increments(false, true, .Equal, false)
-    assert Mode.Up.increments(false, false, .Less, false)
-    assert !Mode.Down.increments(false, true, .Greater, false)
-    assert Mode.Ceiling.increments(false, false, .Less, false)
-    assert Mode.Floor.increments(true, false, .Less, false)
+    assert increments(Mode.HalfEven, false, true, .Equal, false)
+    assert !increments(Mode.HalfEven, false, false, .Equal, false)
+    assert increments(Mode.HalfUp, false, false, .Equal, false)
+    assert !increments(Mode.HalfDown, false, true, .Equal, false)
+    assert increments(Mode.Up, false, false, .Less, false)
+    assert !increments(Mode.Down, false, true, .Greater, false)
+    assert increments(Mode.Ceiling, false, false, .Less, false)
+    assert increments(Mode.Floor, true, false, .Less, false)
 }

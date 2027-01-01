@@ -9,7 +9,7 @@ pub enum Mode { HalfEven, HalfUp, HalfDown, Up, Down, Ceiling, Floor }
 pub enum Reading { Exact, Shortest }
 
 /// True when the retained magnitude must increase by one unit.
-priv fn Mode.increments(mode: Mode, negative: bool, odd: bool, half: std.Ordering, zero: bool) -> bool {
+priv fn increments(mode: Mode, negative: bool, odd: bool, half: std.Ordering, zero: bool) -> bool {
     match mode {
         .HalfEven => half == .Greater || (half == .Equal && odd),
         .HalfUp => half != .Less,
