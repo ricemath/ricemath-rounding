@@ -14,6 +14,7 @@ test('native manifests and source enforcement', () => {
     cpSync('Cargo.toml', join(root, 'Cargo.toml'));
     assert.ok(validate(root) > 0);
     const cases = [
+      ['blood/workspace.blood', s => s.replace('"rounding", "check"', '"check", "rounding"')],
       ['blood/workspace.blood', s => s.replace(', toolchain: "0.0.25"', '')],
       ['blood/rounding/package.blood', s => s.replace('0.1.0', '9.9.9')],
       ['blood/rounding/package.blood', s => s.replace('caps: []', 'caps: [.Fs]')],
@@ -30,6 +31,10 @@ test('native manifests and source enforcement', () => {
       writeFileSync(path, change(clean));
       assert.throws(() => validate(root), error => error.message.includes(file), file);
       writeFileSync(path, clean);
+    }
+    for (const file of ['blood/workspace.blood', 'blood/rounding/package.blood']) {
+      const path = join(root, file);
+      writeFileSync(path, `${readFileSync(path, 'utf8')}\n// extern std.sys.Fs\n`);
     }
     const file = join(root, 'blood/rounding/error.blood');
     writeFileSync(file, `${readFileSync(file, 'utf8')}\n// extern std.sys.Fs exp(1)\n/* extern /* nested */ std.sys.Fs */\n`);

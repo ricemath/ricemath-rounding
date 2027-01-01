@@ -17,8 +17,8 @@ Each fault section must have these parts:
 - Notes on attempts and sizes.
 
 One suspected compiler fault has a minimal case below.
-The fixed text formatter has a documented limit of 18 decimal places.
 The port uses integer digit conversion to produce exact text.
+The text formatters accept up to 1100 decimal places, as in Rust.
 
 ## Cross-file method lookup on a private type
 

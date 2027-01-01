@@ -232,6 +232,7 @@ def self_test() -> int:
             ([], None),
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
             (["perl/a.pm", "r/b.R"], {"perl", "r"}),
+            (["blood/rounding/decimals.blood", "docs/blood.md"], {"blood"}),
         )
         if kept(files) != want
     ]
@@ -243,6 +244,9 @@ def self_test() -> int:
             errors.append(f"{lang}: its own step is left out")
         if "GATE GREEN (SCOPED)" not in short:
             errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
+        blood_steps = [title for title, _ in sections(short) if title.startswith("Blood")]
+        if len(blood_steps) != (1 if lang == "blood" else 0):
+            errors.append(f"{lang}: wrong number of Blood steps")
     print("\n".join(errors) or "gate_scope self-test: ok")
     return 1 if errors else 0
 
