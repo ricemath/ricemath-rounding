@@ -1,6 +1,7 @@
 // Check the bindings affected by the combined batch and exact-form C header.
 import assert from 'node:assert/strict';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, realpathSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
@@ -61,5 +62,41 @@ test('R coverage accounts for batch omissions and keeps scalar exports', { timeo
   run('Rscript', ['--vanilla', '-e',
     'Sys.setenv(ROUNDING_REPO=getwd()); .libPaths(c("target/r-library", .libPaths())); ' +
     'testthat::test_file("r/tests/testthat/test-contract.R", stop_on_failure=TRUE)',
+  ]);
+});
+
+
+test('Kotlin coverage accounts for the batch slice ABI', { timeout: 59000 }, () => {
+  const output = 'target/kotlin-batch-coverage';
+  mkdirSync(new URL(`../${output}`, import.meta.url), { recursive: true });
+  run('javac', [
+    '--release', '22', '-Xlint:all', '-Werror', '-d', output,
+    'java/src/main/java/com/ricemath/rounding/Rounding.java',
+    'java/src/main/java/com/ricemath/rounding/NativeLibrary.java',
+    'java/src/main/java/com/ricemath/rounding/RoundingException.java',
+  ]);
+  run('kotlinc', [
+    '-Werror', '-jvm-target', '22', '-cp', output, '-d', output,
+    'kotlin/src/main/kotlin/com/ricemath/rounding/kotlin/Rounding.kt',
+    'kotlin/src/test/kotlin/TestMain.kt',
+  ]);
+  const compiler = spawnSync('which', ['kotlinc'], { encoding: 'utf8' });
+  assert.equal(compiler.status, 0);
+  const home = dirname(dirname(realpathSync(compiler.stdout.trim())));
+  run('java', ['-cp', `${output}:${join(home, 'lib/kotlin-stdlib.jar')}`,
+    'TestMainKt', 'coverage']);
+});
+
+test('PHP coverage accounts for the batch slice ABI', { timeout: 59000 }, () => {
+  run('php', ['php/tests/coverage.php']);
+});
+
+
+test('Swift coverage accounts for the batch slice ABI', { timeout: 59000 }, () => {
+  const library = join(root, 'target/release');
+  run('swift', [
+    'test', '--package-path', 'swift', '--scratch-path', 'target/swift-batch-coverage',
+    '-Xswiftc', '-warnings-as-errors', '-Xlinker', '-L', '-Xlinker', library,
+    '-Xlinker', '-rpath', '-Xlinker', library, '--filter', 'CoverageTests',
   ]);
 });
