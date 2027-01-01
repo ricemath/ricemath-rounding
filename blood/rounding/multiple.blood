@@ -23,7 +23,7 @@ fn Big.bit_len(b: Big) -> u64 {
     (top - 1) * 32 + n
 }
 fn Big.bit(b: Big, index: u64) -> bool {
-    index < 6144 && ((b.limbs[index / 32] >> (index % 32)) & 1) != 0
+    index < 6144 && ((b.limbs[index / 32] >> (index % 32).to_u32()) & 1) != 0
 }
 fn Big.shl(mut b: Big, count: u64) -> bool {
     let len = b.bit_len()
@@ -31,7 +31,7 @@ fn Big.shl(mut b: Big, count: u64) -> bool {
     if len + count > 6144 { return false }
     let old = b.limbs
     let words = count / 32
-    let bits = count % 32
+    let bits = (count % 32).to_u32()
     for i in 0..192 {
         let low: u32 = if i >= words { old[i - words] } else { 0 }
         let high: u32 = if i > words { old[i - words - 1] } else { 0 }
@@ -111,7 +111,7 @@ fn Big.divmod(b: Big, divisor: Big, k: u64) -> (Big, Big) {
         rest.double_in(b.bit(i), k)
         if rest.compare(divisor, k) != .Less {
             rest.sub(divisor, k)
-            quotient.limbs[i / 32] |= 1u32 << (i % 32)
+            quotient.limbs[i / 32] |= 1u32 << (i % 32).to_u32()
         }
     }
     (quotient, rest)
