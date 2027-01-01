@@ -10,6 +10,7 @@
 
 
 
+
 The package `ricemath.rounding` rounds a number with a rule that you choose.
 It calls the C library of this project, so a result has the same bits as the Rust result.
 It rounds to decimal places, to significant figures, and to a multiple of a step.

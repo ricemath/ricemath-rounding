@@ -10,6 +10,7 @@
 
 
 
+
 Decimal rounding of floats with a stated rule. It is a Python package over the C library of
 `ricemath-rounding`. It has no dependency. It needs Python 3.10 or later. It is on PyPI.
 

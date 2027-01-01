@@ -10,6 +10,7 @@
 
 
 
+
 The C library uses the same rounding rules as the Rust library.
 It does not allocate. It has no shared mutable state or thread-local state.
 Each thread supplies its own output regions.

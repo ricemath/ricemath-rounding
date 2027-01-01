@@ -7,6 +7,7 @@
 
 
 
+
 Round decimal numbers with a rule you choose. Use `Double`, `Float` or whole `Int64` numbers.
 The package `RiceMathRounding` is a thin layer over the C library of this project. It does no calculation of its own.
 It is for Swift 6 on Linux. The parts for iPhone and Mac are not in this release.

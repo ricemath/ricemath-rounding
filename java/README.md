@@ -10,6 +10,7 @@
 
 
 
+
 Round decimal numbers with a rule you choose. Use `float`, `double` or whole `long` numbers.
 The package `com.ricemath.rounding` calls the C library. It needs Java 22 or later.
 It has no third-party dependency. The Maven Central jar holds the C library for six platforms.

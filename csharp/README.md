@@ -10,6 +10,7 @@
 
 
 
+
 Round decimal numbers with a rule you choose. Use `float`, `double` or whole `long` numbers.
 The assembly `RiceMath.Rounding` calls the C library. It needs .NET 10 or later.
 It has no third-party package.

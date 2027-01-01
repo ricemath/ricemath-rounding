@@ -10,6 +10,7 @@
 
 
 
+
 ## In plain words
 
 The Ada crate `ricemath_rounding` rounds a number in the way you choose. It tells you the rule.

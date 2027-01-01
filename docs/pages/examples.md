@@ -5,6 +5,7 @@
 
 
 
+
 Each example below is a program in the folder `examples/`. The gate runs each program and compares its output with the text on this page.
 
 ## A price with tax

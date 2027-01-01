@@ -10,6 +10,7 @@
 
 
 
+
 The Excel XLL is an add-in for Excel on Windows. It gives you the rounding functions as worksheet functions. You write `=ROUNDING.DECIMALS(A1, 2, 1, 1)` in a cell. The XLL uses the same C library as the other languages, so the results are the same.
 
 Use the Office.js add-in when you work in Excel on the web or on a Mac. Use the XLL when you work in Excel for Windows (64-bit) and you want speed on large sheets. The two add-ins have the same function names, `ROUNDING.<ID>`. Load only one of them.

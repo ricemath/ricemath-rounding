@@ -44,7 +44,10 @@ PAGES = (
     "r/README.md", "java/README.md", "csharp/README.md", "fortran/README.md", "cobol/README.md",
     "kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md", "blood/README.md",
 )
-TAIL = re.compile(r"^(---|<!-- user-page -->|\[?https://justanyone\.com.*|\*\*\[justanyone\.com\].*|Copyright \(c\).*|)$")
+TAIL = re.compile(
+    r"^(---|<!-- user-page -->|\[?https://justanyone\.com.*"
+    r"|\*\*\[justanyone\.com\].*|Copyright \(c\).*|)$"
+)
 
 
 def language_line() -> str:

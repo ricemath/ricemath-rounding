@@ -8,6 +8,7 @@
 
 
 
+
 This library rounds a decimal number in the way you choose, and it tells you the rule. It works on `f32` and `f64` numbers and on whole numbers (`i64`).
 
 **What you can do with it:**

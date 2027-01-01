@@ -9,6 +9,7 @@
 
 
 
+
 The Go package `rounding` rounds a decimal number in the way you choose.
 It is pure Go and uses only the standard library. It needs Go 1.24 or newer.
 

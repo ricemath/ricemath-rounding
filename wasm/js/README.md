@@ -10,6 +10,7 @@
 
 
 
+
 Decimal rounding of numbers with a stated rule. It runs in Node and in web pages through WebAssembly.
 It has seven modes, including banker's rounding. It reads the exact binary value of a number, or its shortest decimal text.
 

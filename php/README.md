@@ -7,6 +7,7 @@
 
 
 
+
 Round decimal numbers with a rule you choose. Use `float`, `double` or whole `int` numbers.
 The package `ricemath/rounding` calls the C library with the PHP FFI extension.
 It needs PHP 8.2 or later and `ext-ffi`. It has no other package.

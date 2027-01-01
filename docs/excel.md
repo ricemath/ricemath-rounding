@@ -10,6 +10,7 @@
 
 
 
+
 The Excel add-in gives you rounding functions in a worksheet cell.
 Each function uses the same rounding rules as the Rust library.
 You choose how a tie such as 2.5 is rounded, and you choose how the number is read.
