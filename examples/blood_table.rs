@@ -1,0 +1,471 @@
+//! Compute the native Blood replay table. This example reads no files.
+//!
+//! Columns are name, input bits, precision, mode, reading, writer kind, result.
+//! Error rows use the same columns for the variant and its fields. A final
+//! computed count makes a removed row detectable. No expected output is stored.
+
+use core::fmt::{self, Write as _};
+use std::collections::BTreeSet;
+use std::io::{self, Write};
+
+use ricemath_rounding::{
+    Error, Float, Mode, Reading, round_decimals, round_significant, write_fixed, write_scientific,
+};
+
+type Failure = Box<dyn core::error::Error>;
+
+trait Bits: Float {
+    const SUFFIX: &'static str;
+    fn encoded(self) -> String;
+}
+impl Bits for f64 {
+    const SUFFIX: &'static str = "";
+    fn encoded(self) -> String {
+        format!("{:016x}", self.to_bits())
+    }
+}
+impl Bits for f32 {
+    const SUFFIX: &'static str = "_f32";
+    fn encoded(self) -> String {
+        format!("{:08x}", self.to_bits())
+    }
+}
+
+struct Failing;
+impl fmt::Write for Failing {
+    fn write_str(&mut self, _: &str) -> fmt::Result {
+        Err(fmt::Error)
+    }
+}
+
+fn error_name(error: Error) -> String {
+    match error {
+        Error::InvalidInput { .. } => "InvalidInput".into(),
+        Error::Length { .. } => "Length".into(),
+        Error::Overflow { .. } => "Overflow".into(),
+        Error::Write => "Write".into(),
+        other => other.to_string(),
+    }
+}
+
+#[derive(Default)]
+struct Table {
+    keys: BTreeSet<String>,
+}
+impl Table {
+    fn row(&mut self, out: &mut impl Write, key: String, result: &str) -> io::Result<()> {
+        if self.keys.insert(key.clone()) {
+            writeln!(out, "{key}\t{result}")?;
+        }
+        Ok(())
+    }
+
+    fn case<T: Bits>(
+        &mut self,
+        out: &mut impl Write,
+        function: &str,
+        x: T,
+        precision: i64,
+        mode: Mode,
+        reading: Reading,
+    ) -> Result<(), Failure> {
+        let name = format!("{function}{}", T::SUFFIX);
+        let mode_number = match mode {
+            Mode::HalfEven => 0,
+            Mode::HalfUp => 1,
+            Mode::HalfDown => 2,
+            Mode::Up => 3,
+            Mode::Down => 4,
+            Mode::Ceiling => 5,
+            Mode::Floor => 6,
+        };
+        let reading_number = u8::from(reading == Reading::Shortest);
+        let key = format!(
+            "{name}\t{}\t{precision}\t{mode_number}\t{reading_number}",
+            x.encoded()
+        );
+        let result = match function {
+            "round_decimals" => {
+                round_decimals(x, i32::try_from(precision)?, mode, reading).map(Bits::encoded)
+            }
+            "round_significant" => {
+                round_significant(x, u32::try_from(precision)?, mode, reading).map(Bits::encoded)
+            }
+            _ => {
+                let mut text = String::new();
+                let result = if function == "write_fixed" {
+                    write_fixed(x, u32::try_from(precision)?, mode, reading, &mut text)
+                } else {
+                    write_scientific(x, u32::try_from(precision)?, mode, reading, &mut text)
+                };
+                result.map(|()| text)
+            }
+        };
+        self.row(out, format!("{key}\t0"), &result.unwrap_or_else(error_name))?;
+        if function.starts_with("write_") {
+            let result = if function == "write_fixed" {
+                write_fixed(x, u32::try_from(precision)?, mode, reading, &mut Failing)
+            } else {
+                write_scientific(x, u32::try_from(precision)?, mode, reading, &mut Failing)
+            };
+            self.row(
+                out,
+                format!("{key}\t1"),
+                &result.map(|()| String::new()).unwrap_or_else(error_name),
+            )?;
+        }
+        Ok(())
+    }
+}
+
+const MODES: [Mode; 7] = [
+    Mode::HalfEven,
+    Mode::HalfUp,
+    Mode::HalfDown,
+    Mode::Up,
+    Mode::Down,
+    Mode::Ceiling,
+    Mode::Floor,
+];
+
+fn cases<T: Bits>(table: &mut Table, out: &mut impl Write) -> Result<(), Failure> {
+    // The input sets below come from values.tsv and tests/{decimals,figures,format}.rs.
+    // The Cartesian products include every fixture input; extra combinations test edges.
+    for (function, inputs, precisions) in INPUTS {
+        for text in *inputs {
+            let x = T::parse(text).ok_or("invalid source input")?;
+            for precision in *precisions {
+                for mode in MODES {
+                    for reading in [Reading::Exact, Reading::Shortest] {
+                        table.case(out, function, x, *precision, mode, reading)?;
+                    }
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+fn emit(out: &mut impl Write) -> Result<usize, Failure> {
+    let mut table = Table::default();
+    cases::<f64>(&mut table, out)?;
+    cases::<f32>(&mut table, out)?;
+    for (key, error) in [
+        (
+            "InvalidInput\tx\tmust be finite\t0\t0",
+            Error::InvalidInput {
+                name: "x",
+                reason: "must be finite",
+            },
+        ),
+        (
+            "Length\tout\t3,1\t0\t0",
+            Error::Length {
+                name: "out",
+                expected: 3,
+                found: 1,
+            },
+        ),
+        (
+            "Overflow\tround_decimals\t-\t0\t0",
+            Error::Overflow {
+                function: "round_decimals",
+            },
+        ),
+        ("Write\t-\t-\t0\t0", Error::Write),
+    ] {
+        table.row(out, format!("Error\t{key}"), &error.to_string())?;
+    }
+    let count = table.keys.len();
+    writeln!(out, "table\t{count}")?;
+    Ok(count)
+}
+
+fn main() -> Result<(), Failure> {
+    emit(&mut io::BufWriter::new(io::stdout().lock()))?;
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rust_reference_encoding_and_coverage() -> Result<(), Failure> {
+        let mut output = Vec::new();
+        let count = emit(&mut output)?;
+        let text = String::from_utf8(output)?;
+        assert_eq!(text.lines().count(), count + 1);
+        assert!(text.ends_with(&format!("table\t{count}\n")));
+        for name in [
+            "round_decimals",
+            "round_significant",
+            "write_fixed",
+            "write_scientific",
+        ] {
+            for suffix in ["", "_f32"] {
+                let prefix = format!("{name}{suffix}\t");
+                let rows: Vec<_> = text
+                    .lines()
+                    .filter(|line| line.starts_with(&prefix))
+                    .collect();
+                assert!(rows.len() >= 3);
+                for row in rows {
+                    let fields: Vec<_> = row.split('\t').collect();
+                    assert_eq!(fields.len(), 7);
+                    let bits = fields.get(1).ok_or("input bits")?;
+                    assert_eq!(bits.len(), if suffix.is_empty() { 16 } else { 8 });
+                    assert!(u64::from_str_radix(bits, 16).is_ok());
+                }
+            }
+        }
+        assert_eq!(
+            text.lines()
+                .filter(|row| row.starts_with("Error\t"))
+                .count(),
+            4
+        );
+        Ok(())
+    }
+}
+
+const INPUTS: &[(&str, &[&str], &[i64])] = &[
+    (
+        "round_decimals",
+        &[
+            "-0.0",
+            "-0.045",
+            "-0.1",
+            "-0.125",
+            "-0.3",
+            "-0.5",
+            "-1.005",
+            "-1.5",
+            "-1.7976931348623157e+308",
+            "-1000000000000000.5",
+            "-123456.789",
+            "-1250.0",
+            "-1350.0",
+            "-1e+22",
+            "-1e-07",
+            "-2.5",
+            "-2.675",
+            "-4.35",
+            "-49.0",
+            "-5e-324",
+            "-9.99",
+            "-9.995",
+            "-99.5",
+            "-inf",
+            "0.0",
+            "0.045",
+            "0.04500000178813934",
+            "0.0999",
+            "0.1",
+            "0.10000000149011612",
+            "0.125",
+            "0.3",
+            "0.5",
+            "1.0",
+            "1.0049999952316284",
+            "1.005",
+            "1.1754943508222875e-38",
+            "1.401298464324817e-45",
+            "1.5",
+            "1.7976931348623157e+308",
+            "1000000000000000.5",
+            "123456.789",
+            "1250.0",
+            "1350.0",
+            "16777216.0",
+            "1e+22",
+            "1e-07",
+            "1e-5",
+            "1e21",
+            "2.2250738585072014e-308",
+            "2.5",
+            "2.674999952316284",
+            "2.675",
+            "3.4028234663852886e38",
+            "4.35",
+            "49.0",
+            "5e-324",
+            "9.99",
+            "9.995",
+            "99.5",
+            "NaN",
+            "inf",
+        ],
+        &[
+            -2147483648,
+            -1101,
+            -1100,
+            -309,
+            -3,
+            -2,
+            -1,
+            0,
+            1,
+            2,
+            3,
+            8,
+            324,
+            1100,
+            1101,
+            2147483647,
+        ],
+    ),
+    (
+        "round_significant",
+        &[
+            "-0.0",
+            "-0.045",
+            "-0.1",
+            "-0.125",
+            "-0.3",
+            "-0.5",
+            "-1.005",
+            "-1.5",
+            "-1.7976931348623157e+308",
+            "-1000000000000000.5",
+            "-123456.789",
+            "-1250.0",
+            "-1350.0",
+            "-1e+22",
+            "-1e-07",
+            "-2.5",
+            "-2.675",
+            "-4.35",
+            "-49.0",
+            "-5e-324",
+            "-9.99",
+            "-9.995",
+            "-99.5",
+            "-inf",
+            "0.0",
+            "0.045",
+            "0.0999",
+            "0.1",
+            "0.125",
+            "0.3",
+            "0.5",
+            "1.0",
+            "1.005",
+            "1.1754943508222875e-38",
+            "1.401298464324817e-45",
+            "1.5",
+            "1.7976931348623157e+308",
+            "1000000000000000.5",
+            "123456.789",
+            "1250.0",
+            "1350.0",
+            "1e+22",
+            "1e-07",
+            "1e-5",
+            "1e21",
+            "2.2250738585072014e-308",
+            "2.5",
+            "2.675",
+            "3.4028234663852886e38",
+            "4.35",
+            "49.0",
+            "5e-324",
+            "9.99",
+            "9.995",
+            "99.5",
+            "NaN",
+            "inf",
+        ],
+        &[
+            0, 1, 2, 3, 6, 7, 15, 17, 309, 1000, 1074, 1100, 1400, 4294967295,
+        ],
+    ),
+    (
+        "write_fixed",
+        &[
+            "-0.0",
+            "-0.004",
+            "-2.675",
+            "-9.99",
+            "-inf",
+            "0.0",
+            "0.045",
+            "0.0999",
+            "0.1",
+            "0.125",
+            "0.3",
+            "0.5",
+            "1.0",
+            "1.005",
+            "1.1754943508222875e-38",
+            "1.401298464324817e-45",
+            "1.5",
+            "1.7976931348623157e+308",
+            "1000000000000000.5",
+            "123456.789",
+            "1250.0",
+            "1350.0",
+            "1e+22",
+            "1e-07",
+            "1e-5",
+            "1e21",
+            "2.2250738585072014e-308",
+            "2.5",
+            "2.675",
+            "3.4028234663852886e38",
+            "4.35",
+            "49.0",
+            "5e-324",
+            "9.99",
+            "9.995",
+            "99.5",
+            "NaN",
+            "inf",
+        ],
+        &[0, 1, 2, 3, 17, 1100, 1101, 4294967295],
+    ),
+    (
+        "write_scientific",
+        &[
+            "-0.0",
+            "-0.004",
+            "-2.675",
+            "-9.99",
+            "-inf",
+            "0.0",
+            "0.045",
+            "0.0999",
+            "0.1",
+            "0.125",
+            "0.3",
+            "0.5",
+            "1.0",
+            "1.005",
+            "1.1754943508222875e-38",
+            "1.401298464324817e-45",
+            "1.5",
+            "1.7976931348623157e+308",
+            "1000000000000000.5",
+            "123456.789",
+            "1250.0",
+            "1350.0",
+            "1e+22",
+            "1e-07",
+            "1e-5",
+            "1e21",
+            "2.2250738585072014e-308",
+            "2.5",
+            "2.675",
+            "3.4028234663852886e38",
+            "4.35",
+            "49.0",
+            "5e-324",
+            "9.99",
+            "9.995",
+            "99.5",
+            "NaN",
+            "inf",
+        ],
+        &[0, 1, 2, 3, 17, 1100, 1101, 4294967295],
+    ),
+];
