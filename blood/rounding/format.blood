@@ -13,7 +13,7 @@ priv fn zeros<W: Write>(mut out: W, count: u64) fails { Error } {
     for _ in 0..count { out.write_str("0") catch { _ => { fail Error.Write } } }
 }
 
-priv fn format_digits<W: Write>(mut out: W, d: Digits, from: u64, to: u64, width: u64) fails { Error } {
+priv fn digits<W: Write>(mut out: W, d: Digits, from: u64, to: u64, width: u64) fails { Error } {
     let end = std.num.min(to, d.len)
     let text = ""
     if from <= end { for i in from..end { text.push_byte(d.text[i]) } }
@@ -47,10 +47,10 @@ pub fn write_fixed<W: Write>(x: f64, decimals: u32, mode: Mode, reading: Reading
     if negative { out.write_str("-") catch { _ => { fail Error.Write } } }
     let first = if point > 0 { point - 1 } else { 0 }
     for i in 0..point { if d.text[i] != 48 { first = i; break } }
-    format_digits(mut out, d, first, point, point - first)?
+    digits(mut out, d, first, point, point - first)?
     if places > 0 {
         out.write_str(".") catch { _ => { fail Error.Write } }
-        format_digits(mut out, d, point, cut, places)?
+        digits(mut out, d, point, cut, places)?
     }
 }
 
@@ -80,10 +80,10 @@ pub fn write_scientific<W: Write>(x: f64, decimals: u32, mode: Mode, reading: Re
             zeros(mut out, places)?
         }
     } else {
-        format_digits(mut out, d, first, first + 1, 1)?
+        digits(mut out, d, first, first + 1, 1)?
         if places > 0 {
             out.write_str(".") catch { _ => { fail Error.Write } }
-            format_digits(mut out, d, first + 1, first + 1 + places, places)?
+            digits(mut out, d, first + 1, first + 1 + places, places)?
         }
     }
     out.write_str("e${exponent}") catch { _ => { fail Error.Write } }
@@ -108,10 +108,10 @@ pub fn write_fixed_f32<W: Write>(x: f32, decimals: u32, mode: Mode, reading: Rea
     if negative { out.write_str("-") catch { _ => { fail Error.Write } } }
     let first = if point > 0 { point - 1 } else { 0 }
     for i in 0..point { if d.text[i] != 48 { first = i; break } }
-    format_digits(mut out, d, first, point, point - first)?
+    digits(mut out, d, first, point, point - first)?
     if places > 0 {
         out.write_str(".") catch { _ => { fail Error.Write } }
-        format_digits(mut out, d, point, cut, places)?
+        digits(mut out, d, point, cut, places)?
     }
 }
 
@@ -141,10 +141,10 @@ pub fn write_scientific_f32<W: Write>(x: f32, decimals: u32, mode: Mode, reading
             zeros(mut out, places)?
         }
     } else {
-        format_digits(mut out, d, first, first + 1, 1)?
+        digits(mut out, d, first, first + 1, 1)?
         if places > 0 {
             out.write_str(".") catch { _ => { fail Error.Write } }
-            format_digits(mut out, d, first + 1, first + 1 + places, places)?
+            digits(mut out, d, first + 1, first + 1 + places, places)?
         }
     }
     out.write_str("e${exponent}") catch { _ => { fail Error.Write } }

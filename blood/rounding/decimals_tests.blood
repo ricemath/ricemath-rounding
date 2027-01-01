@@ -30,7 +30,7 @@ priv fn decimal_edges_f64() fails { Error } {
     for places in [1101i32, -1101, -2147483648] {
         assert (try round_decimals(1.0, places, .HalfEven, .Exact)).err() == .Some(Error.InvalidInput { name: "decimals", reason: "must be from -1100 to 1100" })
     }
-    assert (try round_decimals(std.f64.MAX, -38, .Up, .Exact)).err() == .Some(Error.Overflow { function: "round_decimals" })
+    assert (try round_decimals(std.f64.MAX, -308, .Up, .Exact)).err() == .Some(Error.Overflow { function: "round_decimals" })
 }
 test "decimal edge and error cases f64" { assert (try decimal_edges_f64()).is_ok() }
 
